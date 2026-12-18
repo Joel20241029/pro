@@ -1,10 +1,13 @@
+import { endlessStage } from "../game/Endless";
+import { endlessDelivery } from "./AirdropVisuals";
+import { ENDLESS } from "../config/EndlessConfig";
 import { clinicDay } from "../game/Clinic";
 import { PATROL } from "../config/PatrolConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { specialPreview } from "./SpecialNightView";
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { FEATURE_WINS, featureUnlocked } from "../config/DailyTaskConfig";
-import { ITEMS, REWIND, PERMIT } from "../config/ShopConfig";
+import { ITEMS, REWIND, PERMIT, XUCHAO_CALL } from "../config/ShopConfig";
 import { BLAST_TACTIC, DRAGON_POISON, tacticDefinition } from "../config/TacticConfig";
 import { dailyTasksClaimable } from "../game/DailyTaskState";
 import { HUD, LAYOUT } from "./config/HudConfig";
@@ -73,7 +76,11 @@ export class GameHud {
     startButton: Laya.Sprite | null = null;
     tacticBadge: Laya.Sprite | null = null;
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private panels: GamePanels, private refresh: () => void) { }
+    private streamBag?: Laya.Text;
+    private delivery?: () => void;
     clear() {
+        this.streamBag = undefined;
+        this.delivery = undefined;
         this.gateGauge = this.gateShield = null;
         this.drawnGate = undefined;
         this.nightControls = null;
@@ -336,8 +343,9 @@ export class GameHud {
             b.name = `TowerHotspot:${i}`;
             // 塔面板只使用 open/close 配对管理的 CHOICE 暂停。
             this.ui.bindClick(b, () => this.panels.open({ type: "tower", index: i }));
-            this.node.addChild(b);
+            if (!this.game.endless) this.node.addChild(b);
             if (!t.kind) {
+                if (this.game.endless) continue;
                 const hint = HUD.towerBuildHint;
                 // 只缩放石圈上的十字；引导高亮与整块点击区不变。
                 const depth = scene.perspective ? scene.towerScales[i] / scene.towerScale : 1;
@@ -402,8 +410,7 @@ export class GameHud {
             const reward = this.node.addChild(new Laya.Sprite()).pos(info.x, y).size(info.width, info.height);
             reward.name = "NightRewardChip";
             reward.mouseEnabled = false;
-            const radius = info.radius;
-            reward.graphics.drawRoundRect(0, 0, info.width, info.height, radius, radius, radius, radius, C.cream, C.outline, 2);
+            this.art.panel(reward, "panel_card", info.width, info.height);
             this.ui.iconValue(reward, "icon_coin", `基础结算 +${amount(e.total, true)}`, 0, 0, info.width, info.height, C.ink, info.font);
             const preview = this.ui.button(this.node, `来敌 ${amount(incoming, true)} ›`, wave.x, bottomY + wave.y, wave.width,
                 () => this.panels.open({ type: "nightDetails", back: { type: "start" } }), C.muted, wave.height);
@@ -417,17 +424,57 @@ export class GameHud {
             primary.name = "button:开始守村";
             const face = primary.getChildByName("buttonFace") as Laya.Sprite;
             face.graphics.clear();
-            this.ui.image(face, HUD.roundButtonSkin, 0, 0, start.size, start.size, false).name = "buttonSkin";
-            this.ui.image(face, "icon_night_shield", (start.size - start.icon) / 2, start.iconY, start.icon).name = "buttonIcon";
+            const skin = face.addChild(new Laya.Sprite()).pos(2, 34);
+            skin.name = "buttonSkin";
+            this.art.panel(skin, "panel_button_gold", 168, 132);
+            this.ui.image(face, "gate_stone_closed", 34, start.iconY, start.icon, 80).name = "buttonIcon";
             const caption = this.ui.label(face, "开始守村", start.textX, start.textY, start.textWidth, start.font, C.ink, true, start.textHeight);
             caption.name = "buttonText"; caption.align = "center"; caption.wordWrap = false; caption.overflow = Laya.Text.SHRINK;
             caption.stroke = 0; caption.strokeColor = C.outline;
             if (s.wave?.special) specialPreview(this.ui, primary, start.size / 2);
+            else if (!this.game.temporaryTestActive && s.legacy.bestNight >= ENDLESS.unlock && !this.panels.guideSeen("endless")) {
+                const badge = face.addChild(new Laya.Sprite()).pos(-5, -36);
+                badge.name = "EndlessUnlocked";
+                this.art.panel(badge, "panel_card", 182, 54);
+                this.ui.image(badge, "panel_anchored_tip_tail", 81, 48, 20, 14);
+                this.ui.label(badge, "∞", 13, 0, 42, 39, C.green, true, 53).align = "center";
+                this.ui.label(badge, "无尽开启", 55, 1, 112, 25, C.ink, true, 52).align = "center";
+            }
         }
         else if (s.phase === "NIGHT") {
             this.nightControls = new NightControls(this.game, this.ui, this.panels, this.refresh);
             this.nightControls.node.y = bottomY;
             this.node.addChild(this.nightControls.node);
+            const r = this.game.endless;
+            if (r) {
+                if (r.step === "fight" && !r.flow) {
+                    const stage = endlessStage(r), left = ENDLESS.boss - r.won % ENDLESS.boss - 1;
+                    const strip = this.node.addChild(new Laya.Sprite()).pos(status.x, status.y + top.statusHeight + 5);
+                    strip.name = "EndlessStage";
+                    strip.graphics.drawRoundRect(0, 0, statusWidth, 46, 15, 15, 15, 15, "#513529d9");
+                    const hint = this.ui.label(strip, stage || ("距首领 " + left + " 波"), 5, 1, statusWidth - 10, 20,
+                        left ? C.lightEdge : "#ffe590", true, 29);
+                    hint.align = "center";
+                    const w = (statusWidth - 24) / ENDLESS.boss;
+                    for (let i = 0; i < ENDLESS.boss; i++) strip.graphics.drawRoundRect(10 + i * w, 32, w - 4, 7, 3, 3, 3, 3,
+                        i <= r.won % ENDLESS.boss ? "#ffd678" : "#93745d");
+                }
+                const review = this.ui.button(this.node, "强化 ›", 16, bottomY + 12, 149, () => {
+                    if (this.game.endlessBlocked) return;
+                    this.game.endlessReview = true; this.refresh();
+                }, C.muted, 52, !this.game.endlessBlocked);
+                const face = review.getChildByName("buttonFace") as Laya.Sprite;
+                const label = face.getChildByName("buttonText") as Laya.Text;
+                label.x += 18; label.fontSize = 24;
+                this.ui.image(face, "chicken_streak_chest_open", 11, 7, 38);
+                this.ui.image(this.node, "icon_backpack", 20, bottomY + 73, 49);
+                const n = Object.values(r.loot).reduce((a, b) => a + b, 0);
+                const count = this.ui.label(this.node, n + " 件", 78, bottomY + 73, 99, 24, C.lightEdge, true, 48);
+                if (r.flow) this.streamBag = count;
+                count.stroke = 3; count.strokeColor = C.ink;
+                if (((r.step === "drop" || this.game.flightBox) && !this.game.endlessPicker && !this.game.endlessReview || this.game.endlessLast) && this.art.ready("night"))
+                    this.delivery = endlessDelivery(this.game, this.art, this.ui, this.node, layout.mapTop, bottomY);
+            }
             if (s.night?.battleItem?.id === PERMIT.id) {
                 // 使用后竹匾消失。反馈层独立保留，重绘时直接按本场施放时刻还原。
                 const node = this.node.addChild(new Laya.Sprite()).pos(LAYOUT.width / 2, layout.mapTop + (layout.gateY - layout.mapTop) * .38);
@@ -465,7 +512,7 @@ export class GameHud {
                 const tip = this.ui.label(node, "", mid - 81, size - 1, 162, 22, C.lightEdge, true, 31);
                 tip.html = true; tip.align = "center"; tip.stroke = 4; tip.strokeColor = C.ink; tip.mouseEnabled = false;
                 this.ui.bindClick(node, () => this.game.useBattleItem(battle), face);
-                this.itemSlot = { node, face, icon, tip, teach: !this.panels.guideSeen(s.night.battleItem.id === PERMIT.id ? "usePermit" : s.night.battleItem.id === REWIND.id ? "rewindTape" : "callPager") };
+                this.itemSlot = { node, face, icon, tip, teach: !this.panels.guideSeen(s.night.battleItem.id === XUCHAO_CALL.id ? "callHero" : s.night.battleItem.id === PERMIT.id ? "usePermit" : s.night.battleItem.id === REWIND.id ? "rewindTape" : "callPager") };
             }
         }
         if (s.phase === "NIGHT") return;
@@ -473,7 +520,7 @@ export class GameHud {
         HUD.navigation.forEach(({ title, panel, icon }, i) => {
             const width = nav.width;
             const button = this.ui.button(this.node, title, nav.xs[i], bottomY + nav.y, width,
-                () => this.panels.open({ type: panel }), C.muted, nav.height);
+                () => this.panels.open({ type: panel }), C.muted, nav.height, true, true);
             const face = button.getChildByName("buttonFace") as Laya.Sprite;
             const text = face.getChildByName("buttonText") as Laya.Text;
             text.fontSize = nav.font;
@@ -499,6 +546,11 @@ export class GameHud {
         const s = this.game.state, battle = this.game.battle;
         if (!s)
             return;
+        this.delivery?.();
+        if (this.streamBag && this.game.endless?.flow) {
+            const total = Object.values(this.game.endless.loot).reduce((n, x) => n + x, 0) + this.game.pendingStreamLoot;
+            this.streamBag.text = total + " 件";
+        }
         this.nightControls?.update();
         if (this.itemSlot && battle) {
             const { node, face, icon, tip, teach } = this.itemSlot;
@@ -508,7 +560,8 @@ export class GameHud {
             face.alpha = ready ? 1 : .56;
             icon.y = ready ? 13 - 2 * Math.sin(4 * battle.tick * RULE.step / battle.normalPace) : 13;
             const drop = battle.airdrop;
-            const hint = s.night?.battleItem?.id === PERMIT.id ?
+            const hint = s.night?.battleItem?.id === XUCHAO_CALL.id ? (ready && teach ? "点我叫兄弟" : "") :
+                s.night?.battleItem?.id === PERMIT.id ?
                 (battle.permitPending ? "选第二招" : ready ? "点我特批" : !battle.bellTicks && teach ? "先放战技" : "") :
                 s.night?.battleItem?.id === REWIND.id ?
                 (ready ? (teach ? "点我倒带" : "") : !battle.battleItemReady ? "等待来敌" : "") :
@@ -566,14 +619,15 @@ export class GameHud {
                     tactic?.effect === "DAMAGE_SHARE" ? `群内 ${battle.groupSize} 只` :
                     tactic?.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
                     tactic?.effect === "MIND_LOCK" ? "全场定身" : tactic?.effect === "TIMED_BLAST" ? "即将引爆" :
-                        tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic?.effect === "LAOTANER_CHARGE" ? "队员冲撞" : tactic && "multiplier" in tactic ?
+                        tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic?.effect === "LAOTANER_CHARGE" ? "粪球滚动" : tactic && "multiplier" in tactic ?
                         `${tactic?.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
                 const second = battle.extraCast;
                 const duration = ` · 还剩 ${seconds}秒`;
-                this.nightStatus.text = this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` :
+                this.nightStatus.text = this.game.endless?.flow ? `击杀 ${this.game.endless.kills} 只` : this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` :
                     ringing && second ? `${tactic!.name} ${seconds}秒 · ${second.tactic.name} ${Math.ceil(second.bellTicks * RULE.step / this.game.battleSpeed)}秒` :
                     battle.permitPending ? `选另一种战技 · 还剩 ${seconds}秒` : ringing && tactic ?
-                    `${tactic.name} · ${effect}${duration}` : `守村中 · 已守 ${amount(s.completed)} 波`;
+                            `${tactic.name} · ${effect}${duration}` : this.game.endless ?
+                                `无尽 · 第${this.game.endless.won + (this.game.endless.step === "drop" ? 0 : 1)}波` : `守村中 · 已守 ${amount(s.completed)} 波`;
             }
             if (this.hp)
                 this.hp.text = `${amount(battle.effectiveGate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, "");

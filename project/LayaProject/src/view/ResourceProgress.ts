@@ -3,7 +3,7 @@ import { C } from "./UiTheme";
 
 const themes = {
     launcher: { text: C.cream, background: "#79451e", trim: "#582e12", fill: "#83ce26" },
-    panel: { text: C.ink, background: C.blueArt, trim: C.lockedRim, fill: C.blue }
+    panel: { text: C.ink, background: "#f0dbac", trim: "#a97135", fill: "#86c64f" }
 } as const;
 
 /** 只在整数百分比或提示变化时改绘制，守夜等待期间保持列表和按钮原位。 */

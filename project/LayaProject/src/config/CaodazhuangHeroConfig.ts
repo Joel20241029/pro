@@ -1,8 +1,10 @@
 import { LONGLONG } from "./LonglongHeroConfig";
 
-/** 曹大壮首版战前快照。与龙龙同档、同基础攻速与射程，一星单发伤害按确认的强力远程设定。 */
+/** 曹大壮战前快照。与龙龙同档、同基础攻速，一星单发伤害按确认的强力远程设定。 */
 export const CAODAZHUANG = {
-    rule: "CAODAZHUANG_BURST_V1",
+    // V1 的普攻和连发沿用原龙龙射程，V2 独立调整。按开夜时的版本恢复，已射出的追踪弹继续飞行。
+    rule: "CAODAZHUANG_BURST_V2",
+    legacy: { rule: "CAODAZHUANG_BURST_V1", range: LONGLONG.note.range },
     actorId: "Hero:caodazhuang",
     name: "伦巴腰王·曹大壮",
     givenName: "大壮",
@@ -15,7 +17,8 @@ export const CAODAZHUANG = {
     damage: 120,
     // interval 沿用战斗秒。其余时间是审定 GIF 常速实秒，四格普攻第 3 格离手，飞行 7 格（20 fps）。
     shot: {
-        range: LONGLONG.note.range, interval: LONGLONG.note.interval,
+        // 按新版弹弓审定的主弹锁定距离（地图单位），不影响命中点选取分弹的半径。
+        range: 175, interval: LONGLONG.note.interval,
         draw: .15, windup: .40, recover: .55, pose: .75, flight: .35,
     },
     burst: {

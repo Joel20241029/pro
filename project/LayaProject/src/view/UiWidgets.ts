@@ -55,6 +55,38 @@ export class UiWidgets {
         }
         s.pos(x, y); s.size(w, h); s.mouseEnabled = false; parent.addChild(s); return s;
     }
+    /** 云山飘带的文字中线在图高的 54%。题签、星饰和两侧操作各占独立区域。 */
+    ribbon(parent: Laya.Sprite, title: string, centerY: number, pin: string, gold = false, controls = 0) {
+        const w = parent.width, h = Math.min(136, w * .235);
+        const top = centerY - h * .54;
+        this.image(parent, gold ? "ui_crown_gold" : "ui_crown_blue", 0, top, w, h, false).name = "PanelRibbon";
+        const size = Math.min(w * .132, 86);
+        const pinX = w * .162;
+        if (pin === "ui_pin_crate" || pin === "ui_pin_treasure") {
+            // 两种箱子共用伞面和六根绳。在原稿 120×144 坐标内，箱盖分别压住绳尾 1、4 像素。
+            const k = size / 144, wide = pin === "ui_pin_treasure";
+            this.image(parent, "ui_pin_canopy", pinX - 60 * k, top, 120 * k, 83 * k, false).name = "SupplyCanopy";
+            const boxWidth = wide ? 90 : 68;
+            this.image(parent, pin, pinX - boxWidth * k / 2, top + (wide ? 79 : 82) * k,
+                boxWidth * k, (wide ? 65 : 60) * k, false).name = "PanelPin";
+        } else {
+            this.image(parent, pin, pinX - size / 2, top + 1, size).name = "PanelPin";
+        }
+        const half = Math.min(.29 * w, w / 2 - controls - 8);
+        const stars = title.replace(/<[^>]*>/g, "").length <= 8 && half > 124;
+        const lane = half - (stars ? 39 : 0);
+        const heading = this.label(parent, title, w / 2 - lane, 0, lane * 2, UI.title + 4, "#ffffff", true, 54);
+        heading.name = "PanelHeaderTitle";
+        heading.align = "center"; heading.valign = "middle"; heading.wordWrap = false;
+        heading.stroke = 3; heading.strokeColor = gold ? "#a25814" : "#2352a3";
+        heading.overflow = Laya.Text.SHRINK;
+        heading.y = centerY - this.glyphInk(heading).center;
+        if (stars) {
+            const offset = Math.min(lane, heading.textWidth / 2) + 23;
+            for (const side of [-1, 1]) this.image(parent, "ui_pin_star", w / 2 + side * offset - 15, centerY - 12, 30);
+        }
+        return heading;
+    }
     /** 底栏、备战和训练共用双人旋转标志，按底栏 80×72 的图文留白等比绘制。 */
     patrolPair(parent: Laya.Sprite, x: number, y: number, width: number) {
         const mark = parent.addChild(new Laya.Sprite()).pos(x, y).size(80, 72).scale(width / 80, width / 80);
@@ -225,7 +257,7 @@ export class UiWidgets {
         } else if (title) {
             // 小型按钮使用紧凑字号，标准按钮保持原有阅读尺寸。
             const insetY = h < 48 ? UI.frameText.compactY : h <= 60 ? 9 : 14;
-            const textColor = !enabled ? C.muted : C.ink;
+            const textColor = !enabled ? C.muted : color === C.red && !card ? "#ffffff" : C.ink;
             const t = this.label(face, title, 16, insetY, w - 32, h <= 60 ? 26 : UI.button, textColor, true, h - insetY * 2);
             if (h < 44) t.fontSize = 22;
             t.name = "buttonText";
@@ -240,6 +272,12 @@ export class UiWidgets {
                 t.fontSize = 24;
                 t.pos(UI.frameText.compactX, 8);
                 t.size(w - 2 * UI.frameText.compactX, h - 16);
+            }
+            if (!title.includes("\n")) {
+                // 厚底不计入内容中线，关闭符号也按实际字形定位。
+                if (textColor === "#ffffff") { t.stroke = 2; t.strokeColor = "#962d21"; }
+                t.y = Math.max(UI.frameText.compactY, Math.min(h - t.height - UI.frameText.compactY,
+                    h / 2 - (card ? 0 : Math.min(3, h * .04)) - this.glyphInk(t).center));
             }
         }
         if (enabled)

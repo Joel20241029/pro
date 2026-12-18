@@ -42,6 +42,8 @@ export function erbaiRecruitmentReason(state: GameState) {
 }
 
 export class ErbaiSortie {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    swingBonus = 0;
     basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
@@ -172,7 +174,7 @@ export class ErbaiSortie {
         const skill = this.fieldErbaiHeavy;
         const enemy = primary.target.enemy;
         const heavy = !this.basicOnly && this.skillClock && tick >= this.heavyReadyAt &&
-            appearanceSeed(HEAVY_SWING_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.chance;
+            appearanceSeed(HEAVY_SWING_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.chance + this.swingBonus;
         if (heavy) this.heavyReadyAt = tick + this.skillClock!(skill.cooldown);
         const capacity = heavy ? skill.targets : erbaiTargets(inReach.length);
         const damage = heavy ? this.damage * (100 + skill.damageBonus) / 100 : this.damage;

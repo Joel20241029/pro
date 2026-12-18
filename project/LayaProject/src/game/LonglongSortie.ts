@@ -23,6 +23,8 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const live = (target: HeroTarget, tick: number) => target.enemy.hp > 0 && !zhaoAirborne(target.enemy, tick);
 
 export class LonglongSortie implements FieldActor {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    danceBonus = 0; endlessSpeed = 1; endlessReach = 1;
     readonly position = { ...HERO.restPoint };
     private readonly baseFieldSpeed: number;
     fieldMoveScale = 1;
@@ -45,7 +47,7 @@ export class LonglongSortie implements FieldActor {
         this.random = new SeededRandom(appearanceSeed(this.dance.rules.randomDomain, seed, day));
     }
 
-    fieldImpactDelay() { return (ticks(C.note.windup) + ticks(C.note.flight)) * RULE.step; }
+    fieldImpactDelay() { return (ticks(C.note.windup / this.endlessSpeed) + ticks(C.note.flight)) * RULE.step; }
     fieldBusy(tick: number) { return this.dance.active(tick) || !!this.attack && tick < this.attack.finish; }
     fieldContact(tick: number): FieldContact | undefined {
         // 追踪弹没有固定落点，调度器按目标序号预留伤害，避免把移动中的敌人误判为脱靶。
@@ -111,7 +113,7 @@ export class LonglongSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= note.damage ?? this.damage;
                 event = { type: "longlongHit", at: target.at, hurt: [{ ...target.enemy }], tick };
-                if (!this.basicOnly && !order.charmed && !order.returningFromTeleport && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance)
+                if (!this.basicOnly && !order.charmed && !order.returningFromTeleport && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance + this.danceBonus)
                     this.dance.startAfterHit(tick);
             }
         }
@@ -128,7 +130,7 @@ export class LonglongSortie implements FieldActor {
             return event;
         }
         if (this.attack && tick < this.attack.finish) {
-            this.motionSeconds = (tick - this.attack.start) * RULE.step;
+            this.motionSeconds = (tick - this.attack.start) * RULE.step * this.endlessSpeed;
             if (tick === this.attack.release) this.note = { origin: { ...this.position }, aim: this.attack.aim,
                 direction: this.direction, seq: this.attack.seq, thrown: tick, contact: tick + ticks(C.note.flight),
                 ...(this.attack.damage === undefined ? {} : { damage: this.attack.damage }) };
@@ -152,16 +154,17 @@ export class LonglongSortie implements FieldActor {
             this.motion = "walk";
         }
         const target = order.target;
-        if (tick >= this.fieldReadyAt && target && live(target, tick) && distance(this.position, target.at) <= C.note.range) {
+        if (tick >= this.fieldReadyAt && target && live(target, tick) && distance(this.position, target.at) <= C.note.range * this.endlessReach) {
             const aim = { ...(order.aim ?? target.at) };
             this.direction = walkDirection(aim.x - this.position.x, aim.y - this.position.y, this.direction);
             this.motion = "attack";
             const boost: HeroAttackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
             const damage = Math.floor(boostedHeroDamage(this.damage, boost));
-            this.attack = { start: tick, release: tick + ticks(C.note.windup), finish: tick + ticks(C.note.pose), seq: target.enemy.seq, aim,
+            this.attack = {
+                start: tick, release: tick + ticks(C.note.windup / this.endlessSpeed), finish: tick + ticks(C.note.pose / this.endlessSpeed), seq: target.enemy.seq, aim,
                 ...(damage === this.damage ? {} : { damage }) };
-            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.beforePrayer ? boost.attackSpeed / boost.beforePrayer.attackSpeed : 1) /
-                (boost.totemAttackSpeed ?? 1) / (1 + (boost.airdrop?.speed ?? 0) / 100));
+            this.fieldReadyAt = tick + Math.max(ticks(C.note.flight), ticks(C.note.interval / this.endlessSpeed / (boost.beforePrayer ? boost.attackSpeed / boost.beforePrayer.attackSpeed : 1) /
+                (boost.totemAttackSpeed ?? 1) / (1 + (boost.airdrop?.speed ?? 0) / 100)));
         }
         return event;
     }

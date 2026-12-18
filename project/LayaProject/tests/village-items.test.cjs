@@ -9,7 +9,7 @@ const { GameSession } = read('game/GameSession');
 const { grantTestHero } = read('game/TestTools');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
-const { SHOP_PRODUCTS, HANDA_NIGHT, ITEMS, PAGER, REWIND, PERMIT, LIANG_ESSENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
+const { SHOP_PRODUCTS, HANDA_NIGHT, ITEMS, PAGER, REWIND, PERMIT, XUCHAO_CALL, LIANG_ESSENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
 const unrelated = 'daidai_village.device_settings';
@@ -190,7 +190,7 @@ test('backpack and shop are available before the first night, with only configur
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
     const { INCENSE, ENVELOPE, HORN } = read('config/ShopConfig');
-    assert.deepEqual(SHOP_PRODUCTS, [HANDA_NIGHT, INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, REWIND, PERMIT, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
+    assert.deepEqual(SHOP_PRODUCTS, [HANDA_NIGHT, INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, REWIND, PERMIT, XUCHAO_CALL, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
     assert.deepEqual(Object.keys(ITEMS).sort(), [...SHOP_PRODUCTS.map(x=>x.id),'gate_kit'].sort());
     assert.deepEqual(ITEMS.gate_kit, { name: '修门工具', description: '使用后修复一次城门耐久', icon: 'icon_build' });
 });

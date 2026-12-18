@@ -1,4 +1,3 @@
-import { battleActorScale } from "./BattleProjection";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { ErbaiHit } from "../game/ErbaiSortie";
@@ -118,7 +117,7 @@ export class ErbaiVisuals {
         const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
         const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+        const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking, travel: heroWalkTravel(active, this.stroll) },
             root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
@@ -137,7 +136,8 @@ export class ErbaiVisuals {
         if (!this.quip) return [];
         const age = Math.max(0, time - this.quip.time), t = age / QUIP.seconds;
         const point = current ?? this.quip.at;
-        const at = projectHeroPoint(layout, point), scale = battleActorScale(layout, point.y);
+        const at = projectHeroPoint(layout, point);
+        const { size: scale } = heroBodyAppearance(layout, at.y, point);
         const pop = 1 - (1 - Math.min(1, age / QUIP.pop)) ** 2;
         const settle = Math.max(0, Math.min(1, (age - QUIP.pop) / QUIP.settle));
         const size = (.73 + .37 * pop - .10 * settle) * scale;
@@ -146,9 +146,8 @@ export class ErbaiVisuals {
         const extraWidth = 20, halfWidth = (this.quipFace.textWidth / 2 + extraWidth + lean * this.quipFace.textHeight / 2) * size;
         const halfHeight = (this.quipFace.textHeight / 2 + lean * (this.quipFace.textWidth / 2 + extraWidth)) * size;
         const x = Math.max(QUIP.edge + halfWidth, Math.min(LAYOUT.width - QUIP.edge - halfWidth, at.x));
-        const { size: bodyScale } = heroBodyAppearance(layout, at.y, point);
         const y = Math.max(layout.mapTop + QUIP.edge + halfHeight,
-            at.y - WORLD_ART.heroStandingHeight * bodyScale - QUIP.buffClearance - halfHeight - 26 * t * scale);
+            at.y - WORLD_ART.heroStandingHeight * scale - QUIP.buffClearance - halfHeight - 26 * t * scale);
         this.quipNode.rotation = angle;
         this.quipNode.scale(size, size);
         this.quipNode.alpha = Math.min(1, age / .036, (QUIP.seconds - age) / QUIP.fade);

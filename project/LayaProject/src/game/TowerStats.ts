@@ -18,5 +18,10 @@ export function towerStats(s: GameState, kind: TowerKind, level: number) {
         * (straight ? STRAIGHT_NIGHT.towerDamage : 1);
     const extra = !s.night || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule
         ? TOWER_AMMO_HIT_BONUS.damage[kind] : 0;
+    const b = s.endless?.boosts;
+    if (b) return {
+        damage: (damage + extra) * (1 + ((b.power || 0) + (b["hit:" + kind] || 0)) / 100), interval: interval / (1 + (b.haste || 0) / 100),
+        range: range * (1 + (b.range || 0) / 100), slow, splash: t.splash
+    };
     return { damage: damage + extra, interval, range, slow, splash: t.splash };
 }

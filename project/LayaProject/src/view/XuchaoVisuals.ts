@@ -8,7 +8,7 @@ import type { RoadPoint } from "../game/BattleRoad";
 import type { XuchaoSortie } from "../game/XuchaoSortie";
 import { EnemyVisuals } from "./EnemyVisuals";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, heroGateLift, projectHeroPoint } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, projectHeroPoint } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -23,8 +23,8 @@ export const XUCHAO_STROLL = [{ x: 312, y: 966 }, { x: 314, y: 1017 }, { x: 260,
 const LOOK = { intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .59, waveHeight: .52,
     textLift: 100, textFrame: "fx_telang_instant_kill", textWidth: 112, ghostLift: 26,
     intakeTextDelay: .23 } as const;
-// 165×120 的普攻第三格，相对足点的掌心。正面和侧面让发光球芯贴在掌外，背面由人物遮住内侧。
-const PALM = { DOWN: [-17, -30], RIGHT: [25, -30], LEFT: [-25, -30], UP: [23, -33] } as const;
+// 徐超第三格推掌按审片画布减半，坐标相对运行图脚点 (72,107.5)，只影响光球显示起点。正面和侧面让发光球芯贴在掌外，背面由人物遮住内侧。
+const PALM = { DOWN: [-18, -33.5], RIGHT: [36, -36], LEFT: [-36, -36], UP: [34, -53.5] } as const;
 /** 约 0.9 个常速实秒。近一个渲染间隔保留双锤接触格；裂面以右向命中格实宽定标。 */
 const CRACK = { ...GROUND_CRACK, contactHold: .04, width: 1.7,
     reference: "hero_telang_right_slam_2" } as const;
@@ -145,7 +145,6 @@ export class XuchaoVisuals {
             const t = Math.max(0, Math.min(1, (tick - 1 - wave.start) / (wave.contact - wave.start)));
             const point = { x: wave.origin.x + (wave.aim.x - wave.origin.x) * t, y: wave.origin.y + (wave.aim.y - wave.origin.y) * t };
             const at = projectBattlePoint(layout, point), depthScale = battleActorScale(layout, point.y);
-            at.y -= heroGateLift(layout, wave.origin) * (1 - t);
             const [hx, hy] = PALM[wave.direction];
             const originScale = heroAttachedScale(layout, wave.origin);
             const handScale = originScale * width / this.art.contentBounds(C.spritePrefix + "_down_idle").sourceSize.w;
@@ -174,7 +173,6 @@ export class XuchaoVisuals {
                 const point = { x: capture.from.x + (capture.to.x - capture.from.x) * progress,
                     y: capture.from.y + (capture.to.y - capture.from.y) * progress };
                 const at = projectBattlePoint(layout, point), scale = battleActorScale(layout, point.y);
-                at.y -= heroGateLift(layout, capture.to) * progress;
                 const y = at.y - companionHeight * LOOK.mouthHeight * progress * scale - LOOK.ghostLift * Math.sin(t * Math.PI);
                 const { enemy } = capture;
                 this.swallowed.draw(enemy.kind, enemy.appearanceSeed, enemy.walkDistance, false);
@@ -225,7 +223,7 @@ export class XuchaoVisuals {
         const attack = attacking ? this.art.animation(root + (slam ? "_slam" : "_attack")) : null;
         // 攻击期间登记停步，收招后从相邻过脚相位起步，避免累加攻击经过的时间。
         const walking = pose ? pose.motion === "walk" : this.stroll.walking;
-        let frame = walk.frameAt(node.name, { ...at, direction, walking, travel: heroWalkTravel(pose) },
+        let frame = walk.frameAt(node.name, { ...at, direction, walking, travel: heroWalkTravel(pose, this.stroll) },
             root + "_walk", width, layout, time);
         if (attack && node === this.companion) {
             const elapsed = pose!.motionSeconds;

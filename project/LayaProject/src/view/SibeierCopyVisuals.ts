@@ -13,6 +13,7 @@ import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { applyHeroFrame, heroBodyAppearance, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
+import { displayedHeroDistance } from "../game/HeroWalkStep";
 import { heroWalkTravel, heroWheelFrame, WalkAnimation } from "./WalkAnimation";
 import { ZHAO_WHEEL_PHASES } from "./ZhaoVisuals";
 import type { WorldItem } from "./WorldInteraction";
@@ -58,7 +59,7 @@ export class SibeierCopyVisuals {
         let frame: string;
         let lift = 0;
         if (id === ZHAO.actorId && "flight" in actor && "walking" in actor) {
-            const phase = heroWheelFrame(pose.walkDistance, ZHAO_WHEEL_PHASES);
+            const phase = heroWheelFrame(displayedHeroDistance(pose), ZHAO_WHEEL_PHASES);
             frame = heading === "right" ? root + "_roll_0" + phase : root + "_idle";
             if (heading === "right" && actor.attackAt !== null && tick > actor.attackAt)
                 frame = root + "_attack_0" + (actor.flight ? 2 + Number(tick > actor.flight.start) : 1);
@@ -87,6 +88,8 @@ export class SibeierCopyVisuals {
                 }
             } else if (id === SONGLEI.actorId && "motionSeconds" in pose && "motion" in pose && pose.motion === "attack") {
                 frame = this.art.frameId(root + "_single_attack", pose.motionSeconds);
+            } else if ("punchFrame" in pose) {
+                if (pose.motion === "attack") frame = pose.punchFrame < 0 ? root + "_idle" : this.art.animation(root + "_attack").frameIds[pose.punchFrame];
             } else if ("motion" in pose && pose.motion === "attack") {
                 const clip = this.art.animation(root + "_attack");
                 if (id === HERO.actorId) width *= clip.canvas.w / this.art.animation(root + "_walk").canvas.w;

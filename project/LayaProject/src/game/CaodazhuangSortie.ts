@@ -25,8 +25,11 @@ export type CaodazhuangHit = {
 };
 
 export class CaodazhuangSortie implements FieldActor {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    burstBonus = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
     readonly projectiles: CaodazhuangShot[] = [];
+    readonly fieldReach: { windup: number; hit: number };
     readonly fieldReleaseDelay: number;
     fieldMoveScale = 1;
     walkDistance = 0;
@@ -47,7 +50,10 @@ export class CaodazhuangSortie implements FieldActor {
     private burstShots = 0;
 
     constructor(readonly damage: number, private readonly road: BattleRoad, seed: number, day: number,
-        private readonly baseSpeed: number, private readonly pace: number, private readonly openingCoins: number) {
+        private readonly baseSpeed: number, private readonly pace: number, private readonly openingCoins: number,
+        rule: typeof CAODAZHUANG.rule | typeof CAODAZHUANG.legacy.rule = CAODAZHUANG.rule) {
+        const range = rule === CAODAZHUANG.rule ? shot.range : CAODAZHUANG.legacy.range;
+        this.fieldReach = { windup: range, hit: range };
         this.random = new SeededRandom(appearanceSeed(burst.randomDomain, seed, day));
         this.fieldReleaseDelay = this.ticks(shot.windup);
     }
@@ -116,7 +122,7 @@ export class CaodazhuangSortie implements FieldActor {
         const target = order.target;
         if (!canFire || tick < this.fieldReadyAt || !target || !live(target, tick)) return hits;
         const boost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
-        if (distance(this.position, target.at) > shot.range * boost.range) return hits;
+        if (distance(this.position, target.at) > this.fieldReach.windup * boost.range) return hits;
         const aim = order.aim ?? target.at;
         this.direction = walkDirection(aim.x - this.position.x, aim.y - this.position.y, this.direction);
         this.motion = "attack";
@@ -141,7 +147,7 @@ export class CaodazhuangSortie implements FieldActor {
             if (!target) continue;
             target.enemy.hp -= p.damage;
             hits.push({ type: "caodazhuangHit", kind: p.kind, at: target.at, hurt: [{ ...target.enemy }], tick });
-            if (p.kind === "normal" && canFire && tick >= this.fieldSkillReadyAt && this.random.range(100) < burst.chance) {
+            if (p.kind === "normal" && canFire && tick >= this.fieldSkillReadyAt && this.random.range(100) < burst.chance + this.burstBonus) {
                 // 开战余额为上限。演出长度按可买的主弹对数裁剪，空拍不续时、不花钱。
                 const budget = Math.min(burst.maximum, (this.openingCoins - this.coinsSpent) * burst.shotsPerCoin);
                 this.burstStartedAt = tick + 1;
@@ -175,7 +181,7 @@ export class CaodazhuangSortie implements FieldActor {
         if (recent) this.attackFrame = (phase + period) % period < this.ticks(burst.recoil) ? 2 : 3;
         if (phase < -this.ticks(burst.draw) || phase > 0 || this.coinsSpent >= this.openingCoins || this.burstShots >= burst.maximum) return;
         const boost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
-        const target = this.volleyTarget(tick, targets, shot.range * boost.range);
+        const target = this.volleyTarget(tick, targets, this.fieldReach.windup * boost.range);
         if (!target) return;
         this.burstTarget = target.enemy.seq;
         this.direction = walkDirection(target.at.x - this.position.x, target.at.y - this.position.y, this.direction);

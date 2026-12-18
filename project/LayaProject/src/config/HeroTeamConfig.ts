@@ -1,3 +1,4 @@
+import { ERJIE } from "./ErjieHeroConfig";
 import { SIBEIER } from "./SibeierHeroConfig";
 import { CAODAZHUANG } from "./CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "./MaguochengHeroConfig";
@@ -30,7 +31,7 @@ export const HERO_BASE_DAMAGE = {
     [LONGLONG.actorId]: LONGLONG.damage,
     [ZHOUBO.actorId]: ZHOUBO.damage,
     [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent,
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent, [ERJIE.actorId]: ERJIE.damage,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -41,14 +42,14 @@ const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
     [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage,
     [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent, [ERJIE.actorId]: ERJIE.damage
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
     [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage,
     [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent, [ERJIE.actorId]: ERJIE.damage
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
@@ -78,6 +79,7 @@ export const HERO_TEAM = {
         [XUCHAO.actorId]: XUCHAO.tour,
         [LONGLONG.actorId]: LONGLONG.tour,
         [MINGBO.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
+        [ERJIE.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [MAGUOCHENG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [CAODAZHUANG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [SIBEIER.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
@@ -133,6 +135,8 @@ export const HERO_TACTICS = {
     routeLookSeconds: .45, // 比较预计脚点的短时段，避开同行锁步和路径交叉。
     regroupSeconds: 2.4, // 接敌间隙先守原地，当前常速约 1 秒，避免每次击杀后立即折返回守望点。
     companionGap: XUCHAO.summon.fieldArrival.sideGap, // 复用已验证的 78 像素错位间距，窄处和紧急接触可缩短。
+    // 额外空降席停在中央与右席之间，沿用路宽比例，避免改变正式三席站位。
+    reinforcementOffset: .19,
     formationOffsets: [-.38, .38, 0], // 以路宽百分比安排三个独立守望席，换屏时不变。
     watchDepth: { rear: .65, front: 1.15, companion: 1.55 }, // 乘以旧守望纵深。远程靠后，召唤物在另一侧靠前。
     // 确定致死优先于只打一点伤害，座位和朝向权重只用于可行候选之间的选择。

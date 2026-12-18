@@ -18,16 +18,6 @@ export function villageGateStage(ctx: PanelContext, parent: Laya.Sprite, x: numb
     return { outside, lawn };
 }
 
-/** 波次横幅的星芒，按标题文字宽度让开中心。 */
-export function waveTitleTrim(box: Laya.Sprite, offset: number) {
-    const trim = box.addChild(new Laya.Sprite()).pos(box.width / 2, 57);
-    trim.mouseEnabled = false;
-    for (const sign of [-1, 1]) {
-        trim.graphics.drawPoly(sign * offset, 0, [0, -10, 3, -3, 9, 0, 3, 3, 0, 10, -3, 3, -9, 0, -3, -3], "#ffe9a9");
-        trim.graphics.drawPoly(sign * (offset + 14), 0, [0, -2, sign * 26, 0, 0, 2], "#ffe1a1");
-    }
-}
-
 /** 纯色卡片中的插画衬底，尺寸用逻辑像素。留足描边，不改变图片或交互热区。 */
 export function cardArt(ctx: PanelContext, parent: Laya.Sprite, image: string, x: number, y: number, width: number, height = width, tint = C.petal, headOnly = false) {
     const radius = Math.min(33, width * .24, height * .24);

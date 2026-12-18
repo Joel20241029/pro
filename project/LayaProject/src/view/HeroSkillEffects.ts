@@ -62,7 +62,7 @@ export class HeroSkillEffects {
             const t = (time - impact.from) / (TAIL[impact.kind] * NIGHT_PACE.presentationRate);
             if (t >= 1) { this.impacts.splice(i, 1); continue; }
             const { x, y: ground } = projectBattlePoint(layout, impact.at), scale = battleActorScale(layout, impact.at.y);
-            depth = Math.max(depth, ground, ...impact.targets.map(at => layout.worldY(at.y)));
+            depth = Math.max(depth, ground, ...impact.targets.map(at => projectBattlePoint(layout, at).y));
             const fade = 1 - t;
             if (impact.kind === "electric") {
                 const flash = Math.max(0, 1 - t * 1.8);
@@ -82,8 +82,9 @@ export class HeroSkillEffects {
                 g.drawEllipse(x, ground, 13 + 7 * t, 4, null, `rgba(151,175,66,${fade * .8})`, 2);
             } else {
                 const heavy = impact.kind === "heavy", facing = FACING[impact.direction!];
-                const arc: number[] = [], r = (heavy ? 40 : 31) * (1 + .5 * t) * scale;
-                const y = ground - (heavy ? 22 : 19) * heroAttachedScale(layout, impact.at);
+                const bodyScale = heroAttachedScale(layout, impact.at);
+                const arc: number[] = [], r = (heavy ? 40 : 31) * (1 + .5 * t) * bodyScale;
+                const y = ground - (heavy ? 22 : 19) * bodyScale;
                 for (let point = 0; point <= 8; point++) {
                     const angle = facing + (point / 8 - .5) * (heavy ? 2 : 1.65) + (t - .4) * .55;
                     arc.push(Math.cos(angle) * r, Math.sin(angle) * r * .67);

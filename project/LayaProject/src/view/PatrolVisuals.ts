@@ -41,7 +41,7 @@ export class PatrolVisuals {
         this.mudPlane.visible = this.mudPlane.mouseEnabled = this.mudDisc.mouseEnabled = false;
         this.world.addChild(this.mudPlane);
     }
-    get hasLanding() { return this.cue.impact !== null || this.cue.hasRapidWords; }
+    get hasLanding() { return this.cue.impact !== null || this.cue.hasRapidImpact; }
     get launchAngle() { return this.cue.orbitAngle; }
     destroy() {
         this.cue.dispose();

@@ -1,3 +1,4 @@
+import { CAODAZHUANG_RELEASE } from "./CaodazhuangVisuals";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import { SIBEIER as C } from "../config/SibeierHeroConfig";
@@ -10,7 +11,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import { SibeierCopyVisuals } from "./SibeierCopyVisuals";
 import type { SpriteFrames } from "./SpriteFrames";
 import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
@@ -77,7 +78,7 @@ export class SibeierVisuals {
             const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
             // 起步和停步始终采过脚格，施法遮挡时同样登记停步，避免首个恢复帧跳过半步。
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero, this.stroll) },
                 root + "_walk", width * frameScale, layout, hero ? tick * dt : time);
             if (hero?.cast) {
                 const { action, start } = hero.cast, elapsed = tick - start;
@@ -123,11 +124,6 @@ export class SibeierVisuals {
             const f = Math.min(3, Math.floor(age * 12));
             this.place(this.front, "fx_sibeier_halo_" + f, target.x, top - .19*h,
                 h * (.91 - .36*entry + .025*Math.sin(age*8)), glow);
-            for (const sign of [-1, 1]) {
-                const u = (age * 1.5 + sign*.21 + 1) % 1;
-                this.place(this.front, "fx_sibeier_halo_0", target.x + sign*h*(.35 + .07*Math.sin(u*5)),
-                    target.y - h*(.23+.8*u), .5*h, glow*Math.sin(Math.PI*u));
-            }
             if (age < C.prayer.tipSeconds) {
                 if (this.speakingAt !== p.from || !this.tip.visible) {
                     this.speakingAt = p.from;
@@ -173,11 +169,21 @@ export class SibeierVisuals {
         const shot = "note" in a ? a.note : "egg" in a ? a.egg : "ball" in a ? a.ball : "projectile" in a ? a.projectile :
             "projectiles" in a ? a.projectiles[0] : "flight" in a ? a.flight : undefined;
         if (!shot) return;
-        const from = projectHeroPoint(layout, "origin" in shot ? shot.origin : shot.from);
+        const origin = "origin" in shot ? shot.origin : shot.from;
+        const from = projectHeroPoint(layout, origin);
         const to = projectBattlePoint(layout, "aim" in shot ? shot.aim : "at" in shot ? shot.at : shot.point);
         const start = "thrown" in shot ? shot.thrown : "release" in shot ? shot.release : shot.start;
         const u = clamp((tick-start) / (("landing" in shot ? shot.landing : shot.contact) - start));
-        const x = from.x + u*(to.x-from.x), y = from.y + u*(to.y-from.y) - WORLD_ART.heroStandingHeight * (.46 + Math.sin(u*Math.PI)*.32);
+        // 复制体也从弹弓叉口离手。其余职业保持原有起点和抛物线。
+        const height = WORLD_ART.heroStandingHeight;
+        if ("projectiles" in a) {
+            const kidney = a.projectiles[0];
+            const [dx, dy] = CAODAZHUANG_RELEASE[kidney.direction];
+            const size = height * heroAttachedScale(layout, kidney.origin);
+            from.x += dx * size;
+            from.y += dy * size;
+        } else from.y -= height * .46;
+        const x = from.x + u*(to.x-from.x), y = from.y + u*(to.y - height*.46 - from.y) - height*Math.sin(u*Math.PI)*.32;
         const id = "egg" in a ? "fx_mengzhaoyi_egg" : "projectiles" in a ? "fx_caodazhuang_kidney" :
             "main" in a ? "fx_handa_bra" : "walking" in a && copy.id !== ZHAO.actorId ? "delivery_bag" : "fx_sibeier_portal_0";
         this.place(this.front, id, x, y, id === "fx_sibeier_portal_0" ? 76 : 30, 1);

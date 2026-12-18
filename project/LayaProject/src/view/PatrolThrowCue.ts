@@ -1,4 +1,5 @@
-import { battleActorScale, battleScreenX, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleScreenX, battleScreenY, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
+import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import { PATROL } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
@@ -11,11 +12,24 @@ import { LandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
 
 // 矮寨门横梁距门脚约 53 逻辑像素，炮身转轴、射击起点和起手区均以这里为准。
 export const RAPID_ROOF_LIFT = 53;
+/** 炮口在门楼上，子弹沿门外道路飞行。取触门线外侧的单位比例换算方向，
+ * 避免把门楼自身的高度算进斜射角度。瞄准、松手和下一次点射共用这组比例。 */
+function rapidRoadScale(layout: GameLayout) {
+    const { center, wallY } = STRAIGHT_ROAD;
+    return { x: battleScreenX(layout, center + 1, wallY) - center,
+        y: battleScreenY(layout, wallY) - battleScreenY(layout, wallY - 1) };
+}
 /** 触点和枪口先在画面中对齐，再转换成战斗使用的地图单位。 */
 export function rapidProjection(layout: GameLayout, ux: number, uy: number) {
     const x = PATROL.rapid.origin.x, y = layout.gateY - RAPID_ROOF_LIFT;
     const origin = unprojectBattlePoint(layout, { x, y });
     const muzzle = unprojectBattlePoint(layout, { x: x + ux * PATROL.rapid.muzzleDistance, y: y + uy * PATROL.rapid.muzzleDistance });
+    if (layout.battlePerspective) {
+        const scale = rapidRoadScale(layout);
+        // 从实际枪口反推起点，确保首帧仍在炮管末端。
+        origin.x = muzzle.x - ux * PATROL.rapid.muzzleDistance / scale.x;
+        origin.y = muzzle.y - uy * PATROL.rapid.muzzleDistance / scale.y;
+    }
     const dx = muzzle.x - origin.x, dy = muzzle.y - origin.y;
     const muzzleDistance = Math.hypot(dx, dy);
     return { origin, direction: { x: dx / muzzleDistance, y: dy / muzzleDistance }, muzzleDistance };
@@ -23,10 +37,13 @@ export function rapidProjection(layout: GameLayout, ux: number, uy: number) {
 
 /** 枪管始终沿准星的画面方向，短屏的纵向比例在墙上方和墙下方各自求出。 */
 export function rapidScreenDirection(layout: GameLayout, direction: RoadPoint) {
+    if (layout.battlePerspective) {
+        const scale = rapidRoadScale(layout);
+        return { x: direction.x * scale.x, y: direction.y * scale.y };
+    }
     const x = PATROL.rapid.origin.x, y = layout.gateY - RAPID_ROOF_LIFT;
     const origin = unprojectBattlePoint(layout, { x, y });
-    const span = layout.battlePerspective ? PATROL.rapid.muzzleDistance : 1;
-    const end = projectBattlePoint(layout, { x: origin.x + direction.x * span, y: origin.y + direction.y * span });
+    const end = projectBattlePoint(layout, { x: origin.x + direction.x, y: origin.y + direction.y });
     return { x: end.x - x, y: end.y - y };
 }
 
@@ -37,7 +54,9 @@ const LOOK = { dragThreshold: 12, arrowGap: 43, arrowMin: 66, arrowGrowth: 130,
     // 门楼前保留炮架热区，炮架往下使用整幅画面，下方操作控件优先。
     rapidHalfWidth: 124, rapidAbove: 124,
     // 落地沿用 .72 表现秒；空砸沿用十颗小尘粒。群怪共用一团命中尘土。
-    dustCount: 10, cueSeconds: LANDING_DUST_SECONDS, wordWidth: 173, hitWordScale: .66 } as const;
+    dustCount: 10, cueSeconds: LANDING_DUST_SECONDS,
+    // 延续每匣第一次命中后原有的收尾窗口，按可暂停的表现时钟推进，调整会改变结算等待。
+    rapidImpactSeconds: .36 } as const;
 const bound = (value: number) => Math.max(0, Math.min(1, value));
 
 /** 淡紫儿连发保留实心黄箭头。 */
@@ -105,11 +124,9 @@ export class PatrolThrowCue {
             this.rapidRearRegion.contains(x, y) && !this.overTacticButton(x, y))
     };
     private capture = new Laya.Sprite();
-    private word?: Laya.Sprite;
-    // 每个弹匣只在首次命中时弹字，空枪不消耗本轮反馈。
-    private rapidWordMagazine = -1;
-    private rapidWords: { node: Laya.Sprite; at: RoadPoint; started: number; side: number }[] = [];
-    get hasRapidWords() { return this.rapidWords.some(word => word.node.visible); }
+    private rapidImpactMagazine = -1;
+    private rapidImpactUntil = -Infinity;
+    hasRapidImpact = false;
     private layout: GameLayout | null = null;
     private booth?: RoadPoint;
     private battle: BattleSimulation | null = null;
@@ -300,26 +317,16 @@ export class PatrolThrowCue {
         if (battle !== this.battle) {
             this.battle = battle; this.impact = null; this.cancel();
             this.mudRing.texture = this.swirl.texture = this.sketchArrow.texture = null;
-            this.rapidWordMagazine = -1;
-            for (const word of this.rapidWords) word.node.visible = false;
+            this.rapidImpactMagazine = -1;
+            this.rapidImpactUntil = -Infinity;
         }
         for (const event of events) {
             if (event.type === "patrol" && battle?.patrol?.rapid && this.art.ready("night")) {
                 const magazine = Math.floor(event.index / battle.patrol.rapid.capacity);
-                if (magazine <= this.rapidWordMagazine) continue;
-                this.rapidWordMagazine = magazine;
-                let word = this.rapidWords.find(entry => !entry.node.visible);
-                if (!word) {
-                    const node = this.aim.addChild(new Laya.Sprite());
-                    node.name = "PatrolRapidHitWord";
-                    node.mouseEnabled = false;
-                    this.art.applyFrame(node, "fx_patrol_uh", LOOK.wordWidth);
-                    word = { node, at: event.at, started: time, side: 1 };
-                    this.rapidWords.push(word);
+                if (magazine > this.rapidImpactMagazine) {
+                    this.rapidImpactMagazine = magazine;
+                    this.rapidImpactUntil = time + LOOK.rapidImpactSeconds;
                 }
-                word.at = event.at; word.started = time;
-                word.side = event.index % 2 ? -1 : 1;
-                word.node.visible = true;
             }
             if (event.type !== "patrolLanding") continue;
             // 追帧时同批可含不同战斗步。命中取这次旋甩的实际结算，怪物此时可能已经被击飞或移除。
@@ -340,18 +347,7 @@ export class PatrolThrowCue {
         }
         const g = this.aim.graphics;
         g.clear();
-        if (this.word) this.word.visible = false;
-        for (const word of this.rapidWords) {
-            if (!word.node.visible) continue;
-            const t = bound((time - word.started) / .36), node = word.node;
-            if (t >= 1) { node.visible = false; continue; }
-            const scale = (.7 + .45 * Math.sin(Math.PI / 2 * bound(t / .22)) - .15 * bound((t - .22) / .3)) * LOOK.hitWordScale;
-            node.scale(scale, scale);
-            node.alpha = 1 - bound((t - .46) / .54);
-            const w = node.width * scale / 2, h = node.height * scale / 2;
-            node.pos(Math.max(w, Math.min(PATROL.spin.map.width - w, battleScreenX(layout, word.at.x, word.at.y) + word.side * (18 + 12 * t))),
-                Math.max(layout.mapTop + h, Math.min(layout.footerTop - h, layout.worldY(word.at.y) - 22 - 26 * t)));
-        }
+        this.hasRapidImpact = time < this.rapidImpactUntil;
         this.mudAim.visible = !!(enabled && spin && this.preview);
         if ((enabled || this.press) && spin) {
             const center = projectBattlePoint(layout, spin.center), { y } = center, radius = PATROL.spin.shoulder;
@@ -443,19 +439,5 @@ export class PatrolThrowCue {
             }
             g.restore();
         }
-        if (!this.art.ready("night")) return;
-        if (!this.word) {
-            this.word = this.aim.addChild(new Laya.Sprite());
-            this.word.name = "PatrolBang";
-            this.word.mouseEnabled = false;
-        }
-        if (!this.word.texture) this.art.applyFrame(this.word, "fx_patrol_bang", LOOK.wordWidth);
-        const scale = (.7 + .45 * Math.sin(Math.PI / 2 * bound(t / .22)) - .15 * bound((t - .22) / .30)) * (hit ? LOOK.hitWordScale : .76);
-        this.word.visible = true;
-        this.word.scale(scale, scale);
-        this.word.alpha = hit ? 1 - bound((t - .32) / .38) : 1 - bound((t - .62) / .31);
-        const halfWidth = this.word.width * scale / 2, halfHeight = this.word.height * scale / 2;
-        this.word.pos(Math.min(PATROL.spin.map.width - halfWidth, Math.max(halfWidth, battleScreenX(layout, at.x, at.y) + (hit ? 39 : 9))),
-            Math.min(layout.footerTop - halfHeight, Math.max(layout.mapTop + halfHeight, layout.worldY(at.y) - (hit ? 100 : 72) - 28 * t)));
     }
 }

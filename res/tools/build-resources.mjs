@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { nativeAtlasFormat } from './prepare-native-subpackages.mjs';
 import { buildEnemyLayouts } from './build-enemy-layouts.mjs';
 import { atlasGroup, atlasGroups, checkHeroSideAssets, syncGameplayAssets, writeBundles } from './resource-bundles.mjs';
 import { buildBuildingLayouts } from './build-building-layouts.mjs';
@@ -115,7 +116,7 @@ for (const a of recipe.assets) {
             '-background', 'none', '-gravity', 'center', '-extent', originalSize, '-depth', '8', 'rgba:-']);
         const originalAsset = { id: a.id, ...original };
         const bounds = alphaBounds(originalAsset, reference);
-        if (a.id.endsWith('_down_idle')) standingWidthRatio = original.width / bounds.h;
+        if (a.id.endsWith('_down_idle')) standingWidthRatio = original.width / (runtimeTextureSizes.standingReference[a.id] ?? bounds.h);
         if (!a.groundContact) {
             const point = heroGroundContact(originalAsset, reference, bounds.y + bounds.h - 1);
             const scale = compactActorScales.get(a.id);
@@ -158,7 +159,7 @@ for (const a of recipe.assets) {
     syncWorkshopTexture(root, a, out);
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
     const bounds = alphaBounds(a, pixels);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng|caodazhuang|sibeier)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng|caodazhuang|sibeier|erjie)_/.test(a.id)
         ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;
@@ -239,11 +240,23 @@ for (const [group, { category, standalone, jpegQuality }] of Object.entries(atla
     // 村内特效的大环决定最窄边，尝试把小图填入该宽度的空位。
     const envelopes = group === 'village_effects'
         ? [[items[0]._trim.w + padding * 2, pageSize], ...pageEnvelopes] : pageEnvelopes;
-    if (!standalone) for (const [width, height] of envelopes) for (const rotate of [false, true]) {
+    // 只对两组守夜特效扩展候选。最窄可行边由总占位面积决定，按 2 像素步进试排两种方向。
+    // 优先减少实际 ASTC 块数，块数相同时沿用原来的矩形面积与页数比较。
+    const nightFx = group === 'night_effects' || group === 'night_bursts';
+    const block = nightFx ? nativeAtlasFormat(group).block : 1;
+    const cost = list => list.reduce((sum, p) => sum + Math.ceil(p.width / block) * Math.ceil(p.height / block), 0);
+    const candidates = [...envelopes];
+    if (nightFx && baseline.length === 1) {
+        const occupied = items.reduce((sum, a) => sum + (a._trim.w + padding * 2) * (a._trim.h + padding * 2), 0);
+        for (let edge = pageSize - 2; edge * pageSize >= occupied; edge -= 2)
+            candidates.push([edge, pageSize], [pageSize, edge]);
+    }
+    if (!standalone) for (const [width, height] of candidates) for (const rotate of [false, true]) {
         const candidate = pack(items, width, height, rotate);
         if (!candidate || candidate.length > baseline.length) continue;
-        if (atlasArea(candidate) < atlasArea(groupPages) ||
-            (atlasArea(candidate) === atlasArea(groupPages) && candidate.length < groupPages.length)) groupPages = candidate;
+        const delta = cost(candidate) - cost(groupPages);
+        if (delta < 0 || (delta === 0 && (atlasArea(candidate) < atlasArea(groupPages) ||
+            (atlasArea(candidate) === atlasArea(groupPages) && candidate.length < groupPages.length)))) groupPages = candidate;
     }
     for (const [index, p] of groupPages.entries()) {
         const id = `${group}_${index}`, { width: pageWidth, height: pageHeight } = p;

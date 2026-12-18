@@ -1,45 +1,37 @@
-import { SIBEIER } from "../config/SibeierHeroConfig";
+import { LAOTANER, LAOTANER_TACTIC } from "../config/TacticConfig";
+import { setHeroCombatRules } from "./HeroCombatRules";
 import { AIRDROP } from "../config/AirdropConfig";
-import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
-import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
-import { HANDA } from "../config/HandaHeroConfig";
 import { depletedTowerAmmo, initialAmmoSupply } from "./AmmoSupply";
-import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
-import { MINGBO } from "../config/MingboHeroConfig";
 import { BATTLE_LOOT } from "../config/BattleLootConfig";
-import { ZHOUBO, ZHOUBO_DEMON } from "../config/ZhouboHeroConfig";
-import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { BOSS_ROTATION, BOSS_INTERVAL_NIGHTS, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
-import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
-import { ERBAI, ERBAI_COMBAT } from "../config/ErbaiHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
 import { erbaiRecruitmentReason } from "./ErbaiSortie";
 import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ernanRecruitmentReason } from "./ErnanSortie";
-import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
+import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { zhaoRecruitmentReason } from "./DeliverySortie";
 import { TOWERS, TowerKind } from "./GameConfig";
 import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
 import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { BATTLE_LIGHTING, naturalBattleLighting } from "./EnemySeed";
-import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
-import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
+import { HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
+import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, nightReturnPoint } from "./GameState";
 import { spendHeroCards } from "./HeroCollection";
 import { drawCardBatch } from "./CardDraw";
 import { patrolSkillStars, patrolStarCardCost } from "./PatrolSkills";
-import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam, xuchaoSummonAttackAt } from "./HeroTeam";
+import { heroAvailable, heroUpgradeQuote, selectedHeroes, validHeroTeam } from "./HeroTeam";
 import { planVillageNight } from "./WaveGenerator";
 import { gateCapacity, gateRepairQuote, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "./Growth";
 import { populationCounts } from "./Population";
@@ -47,7 +39,7 @@ import { dailyGiftAvailable } from "./DailyRation";
 import { economy } from "./VillageQueries";
 import { requireRule, spend } from "./VillageStateOps";
 import { patrolUpgradeReason, patrolCost, patrolSkillUpgradeReason } from "./PatrolRules";
-import { applyTactic, unlockTacticSlot } from "./Tactics";
+import { applyTactic, equippedTactics, unlockTacticSlot } from "./Tactics";
 /** 原村务 API 保持不变；内部模块只依赖具体实现，禁止反向引用此入口。 */
 export { createGame } from "./VillageCreation";
 export { finishNight } from "./VillageLifecycle";
@@ -326,45 +318,18 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.combatRules = PERCENT_COMBAT_RULES;
                 s.night.enemyMovementRules = REDUCED_ENEMY_MOVEMENT.rule;
                 s.night.lizardChargeRules = LIZARD_CHARGE.rule;
-                if (s.wave.entries.some(enemy => enemy.kind === NANLOU_BOSS.kind)) s.night.nanlouBossRules = NANLOU_BOSS.rule;
-                if (s.wave.entries.some(enemy => enemy.kind === PRINCESS_BOSS.kind)) s.night.princessBossRules = PRINCESS_BOSS.rule;
-                if (s.wave.entries.some(enemy => enemy.kind === STUMP_BOSS.kind)) s.night.stumpBossRules = STUMP_BOSS.rule;
-                if (s.wave.entries.some(enemy => enemy.kind === FLOATFACE_BOSS.kind)) s.night.floatfaceBossRules = FLOATFACE_BOSS.rule;
-                if (s.wave.entries.some(enemy => enemy.kind === TRACTOR_BOSS.kind)) s.night.tractorBossRules = TRACTOR_BOSS.rule;
+                // 连续挑战没有预制敌群，按闯关实际开放范围初始化首领机制。
+                const roster = s.endless?.flow ? BOSS_ROTATION.filter((_, i) => (i + 1) * BOSS_INTERVAL_NIGHTS <= s.legacy.bestNight) :
+                    s.wave.entries.map(enemy => enemy.kind);
+                if (roster.includes(NANLOU_BOSS.kind)) s.night.nanlouBossRules = NANLOU_BOSS.rule;
+                if (roster.includes(PRINCESS_BOSS.kind)) s.night.princessBossRules = PRINCESS_BOSS.rule;
+                if (roster.includes(STUMP_BOSS.kind)) s.night.stumpBossRules = STUMP_BOSS.rule;
+                if (roster.includes(FLOATFACE_BOSS.kind)) s.night.floatfaceBossRules = FLOATFACE_BOSS.rule;
+                if (roster.includes(TRACTOR_BOSS.kind)) s.night.tractorBossRules = TRACTOR_BOSS.rule;
             }
-            if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
-            if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;
-            if (heroes.includes(ERBAI.actorId)) {
-                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) s.night.erbaiCombat = ERBAI_COMBAT.rule;
-            }
-            if (heroes.length) s.night.heroSkills = HERO_SKILL_RULES;
-            for (const id of heroes) {
-                const level = heroLevelForNight(s, id);
-                if (level !== undefined) {
-                    (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
-                    if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
-                    if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
-                    if (id === HANDA.actorId) s.night.handa = HANDA.rule;
-                    if (id === MAGUOCHENG.actorId) s.night.maguochengCombat = MAGUOCHENG.slam.rule;
-                    if (id === SIBEIER.actorId) s.night.sibeierPrayer = SIBEIER.rule;
-                    if (id === CAODAZHUANG.actorId) s.night.caodazhuangCombat = CAODAZHUANG.rule;
-                    if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
-                    if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.placementRule;
-                    if (id === XUCHAO.actorId) s.night.xuchao = {
-                        rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
-                    };
-                }
-            }
-            if (heroes.includes(DELIVERY_HERO.actorId)) {
-                s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
-                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) {
-                    s.night.deliveryExpress = DELIVERY_EXPRESS.rule;
-                    s.night.deliveryRoadside = DELIVERY_ROAD_CENTER_PARKING;
-                    s.night.deliveryGateEntry = DELIVERY_GATE_ENTRY;
-                }
-            }
-            if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
+            setHeroCombatRules(s, heroes);
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
+            if (equippedTactics(s).includes(LAOTANER_TACTIC)) s.night.dungRollRules = LAOTANER.scatter.rule;
             s.night.patrolSkillStars = patrolSkillStars(s, PATROL_MODE.spin);
             if (s.night.patrolSkillStars > 0) {
                 s.night.patrolSquad = true;

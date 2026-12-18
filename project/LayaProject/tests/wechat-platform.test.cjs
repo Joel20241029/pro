@@ -139,7 +139,7 @@ function gameView(session, platform) {
     const { UiWidgets } = require(path.join(compiled, 'view/UiWidgets.js'));
     const ui = { art: { contentBounds: () => ({ rect: { w: 64, h: 64 } }) },
         image(parent,id,x,y,w,h=w) { return parent.addChild(new Sprite().pos(x,y).size(w,h)); },
-        iconValue: UiWidgets.prototype.iconValue,
+        ribbon: UiWidgets.prototype.ribbon, iconValue: UiWidgets.prototype.iconValue,
         actionBadge(button, name) { const dot = (button.getChildByName('buttonFace') || button).addChild(new Sprite()); dot.name = name; return dot; },
         buttonIcon() {}, patrolPair() {},
         starRank: UiWidgets.prototype.starRank,
@@ -154,6 +154,7 @@ function gameView(session, platform) {
     village.enemyVisuals = [];
     village.projectileVisuals = { releaseBattle() {} };
     village.airdrop = { reset() {} };
+    village.heroChest = { reset() {} };
     village.villageBuildingAmbient = { reset() {} };
     Object.assign(village, { game: session, layout, scene, walkNavigation: new VillageNavigation(scene.props, scene.landscape, scene.bounds),
         feedback: { hasPatrolImpact: false, deaths: new Map() }, syncRoad() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, walkers: [{stroll:{reset(){}}}], heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, xuchaoVisuals: { stroll: { reset() {} } }, longlongVisuals: { stroll: { reset() {} } }, zhouboVisuals: { stroll: { reset() {} } }, mingboVisuals: { stroll: { reset() {} } }, maguochengVisuals: { hasImpact: false, stroll: { reset() {} } }, caodazhuangVisuals: { hasImpact: false, stroll: { reset() {} } }, mengzhaoyiVisuals: { stroll: { reset() {} } }, handaVisuals: { hasImpact: false, stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });

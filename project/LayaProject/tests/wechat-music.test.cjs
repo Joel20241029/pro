@@ -331,3 +331,17 @@ test('收币复用黄金串声音，活动关闭和战斗释放不会截断，�
     music.destroy();
     assert.equal(calls.created, calls.destroy);
 });
+
+test('dung roll and burst use separate one-shots, throttle collisions and release both tracks', () => {
+    const {music, calls, tracks} = setup();
+    music.setEnabled(true); music.setBattle(true); music.interact();
+    music.dungSound(false);
+    for (let i=0; i<12; i++) music.dungSound(true);
+    assert.deepEqual(tracks.slice(1).map(t => t.src), ['resources/music/dung_roll.mp3','resources/music/dung_splat.mp3']);
+    assert(tracks.slice(1).every(t => t.played.length === 1 && !t.loop));
+    music.suspend(); music.dungSound(false);
+    assert(tracks.slice(1).every(t => t.stops === 1 && t.played.length === 1));
+    music.releaseNightSounds();
+    assert.equal(calls.destroy, 2);
+    music.destroy();
+});

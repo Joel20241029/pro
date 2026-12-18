@@ -1,3 +1,4 @@
+import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { StoragePort } from "../storage/SaveStore";
 import { MenuBounds, WindowMetrics } from "../view/GameLayout";
 import { SHARE } from "../config/ShareConfig";
@@ -35,6 +36,13 @@ export class WechatPlatform implements StoragePort {
     get window() { return wx.getWindowInfo(); }
     get menu() { return wx.getMenuButtonBoundingClientRect(); }
     private notifiedBest = 0;
+    private notifiedEndless = 0;
+    syncBestEndless(record: { kills: number; team: string[] }) {
+        if (this.testEntryEnabled || record.kills <= this.notifiedEndless) return;
+        this.notifiedEndless = record.kills;
+        const team = record.team.map(id => HERO_CARD_ROSTER.find(hero => hero.actorId === id)!.name.split("·").pop()).join("·");
+        this.postRanking({ bestEndless: record.kills, team });
+    }
     private shareRegistered = false;
     /** 稳定引用用于精确解绑；每次返回新对象，微信侧修改不会污染下一次分享。 */
     private readonly shareMessage = () => ({ title: SHARE.title, imageUrl: SHARE.imageUrl });
@@ -80,9 +88,9 @@ export class WechatPlatform implements StoragePort {
     }
     postRanking(message: object, request: string | null = null): void {
         try {
-            const payload = { ...message } as { bestNight?: number; diagnosticRequest?: string };
+            const payload = { ...message } as { bestNight?: number; bestEndless?: number; team?: string; diagnosticRequest?: string };
             // 打开和刷新好友榜也会发送成绩。测试进度只可读榜，所有同类消息都在此移除分数。
-            if (this.testEntryEnabled) delete payload.bestNight;
+            if (this.testEntryEnabled) { delete payload.bestNight; delete payload.bestEndless; delete payload.team; }
             if (request) payload.diagnosticRequest = request;
             this.rankingCanvas.context.postMessage(payload);
             // 仅说明主域调用返回；不是开放域已绘制、成绩已上传或好友数据已读取的确认。

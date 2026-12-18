@@ -1,3 +1,5 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
+import type { LAOTANER } from "../config/TacticConfig";
 import type { SIBEIER } from "../config/SibeierHeroConfig";
 import type { BattleItemId } from "../config/ShopConfig";
 import type { AirdropRule } from "../config/AirdropConfig";
@@ -31,7 +33,7 @@ import type { CardBatch } from "./CardDraw";
 import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 import type { BattleLighting } from "./EnemySeed";
 
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId | typeof CAODAZHUANG.actorId | typeof SIBEIER.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId | typeof CAODAZHUANG.actorId | typeof SIBEIER.actorId | typeof ERJIE.actorId;
 /** 年龄下标为已度过的胜利夜数。收益和展示回执分开，关闭弹窗不会清空余额。 */
 export interface VillagePopulation {
     ages: number[];
@@ -55,6 +57,9 @@ export interface Wave {
     rhythm?: WaveRhythm;
 }
 export interface Legacy {
+    /** 同一存档的无尽纪录独立于正式最高波，重新开村仍保留最佳阵容。 */
+    endlessKillBest?: { kills: number; team: HeroChoice[] };
+    endlessBest?: { waves:number; team:HeroChoice[] };
     births: number; retirees: number; bestNight: number; nextRun: number;
     /** 每日村礼最后成功入档的本地日历日期 YYYY-MM-DD；null 表示未领过，每次新开村清空。 */
     lastRationDate: string | null;
@@ -69,6 +74,8 @@ export interface ChickenStreak {
     failed?: true;
 }
 export interface GameState {
+    /** 可选无尽关口，和本波入库的杂物共用村庄提交。 */
+    endless?: import("./Endless").EndlessRun;
     /** 上次结算附加关的正式波号。挑战结束至正式波结算之间可以等于 day。 */
     lastSpecialDay?: number;
     /** 引怪香已选玩法，排入正式波次时移入 wave.special。 */
@@ -139,7 +146,7 @@ export interface GameState {
         expressDropRule?: typeof import("../config/XuyongExpressConfig").XUYONG_EXPRESS.dropRule;
         /** 本场空投规则及单件战斗道具。携带时冻结背包前值，实际使用才在胜败提交中扣一件。 */
         airdropRule?: AirdropRule;
-        battleItem?: { id: BattleItemId; stock: number };
+        battleItem?: { id: BattleItemId; stock: number; reinforcement?: HeroChoice | null };
         /** 开战锁定是否启用竹蜻蜓，旧快照不重新抽取。 */
         bambooRule?: typeof BAMBOO_COPTER.rule;
         /** 新守村启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
@@ -154,6 +161,8 @@ export interface GameState {
         enemyMovementRules?: typeof REDUCED_ENEMY_MOVEMENT.rule;
         /** 冲锋规则随战前状态冻结；已开战的旧夜沿用原移动。 */
         lizardChargeRules?: typeof LIZARD_CHARGE.rule;
+        /** 缺少标记的旧夜按原固定阵列重演，保留已记录操作的碰撞结果。 */
+        dungRollRules?: typeof LAOTANER.scatter.rule;
         /** 新开守夜才启用南楼大叔的投掷与布偶，已有守夜依原快照重演。 */
         nanlouBossRules?: typeof NANLOU_BOSS.rule;
         /** 滨湖大耍的飞吻和移速按开战时冻结；此前的守夜续接原机制。 */
@@ -179,9 +188,10 @@ export interface GameState {
         xuchao?: XuchaoNight;
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
+        erjieCombat?: typeof ERJIE.rule | typeof ERJIE.legacy.rule;
         maguochengCombat?: MaguochengCombatRule;
         /** 只固化腰爆规则。额度来自 returnPoint.coins，已发射的组数随战斗演算，不写入中途存档。 */
-        caodazhuangCombat?: typeof CAODAZHUANG.rule;
+        caodazhuangCombat?: typeof CAODAZHUANG.rule | typeof CAODAZHUANG.legacy.rule;
         sibeierPrayer?: typeof SIBEIER.rule;
         mingboCoins?: MingboCoinRule;
         handa?: typeof HANDA.rule;

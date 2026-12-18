@@ -87,7 +87,7 @@ export class ZhouboVisuals {
             const mirror = direction === "LEFT";
             const root = base + "_" + (mirror ? "right" : direction.toLowerCase());
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero, this.stroll) },
                 root + "_walk", width, layout, time);
             if (hero?.motion === "attack") {
                 const clip = this.art.animation(root + "_attack");

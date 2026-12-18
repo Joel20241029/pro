@@ -1,11 +1,13 @@
-import { HERO_CARDS, HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import type { EndlessRun } from "../../game/Endless";
+import { BATTLE_LOOT, battleLootItem } from "../../config/BattleLootConfig";
+import { HERO_CARDS, HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { itemDefinition } from "../../config/ShopConfig";
 import type { BattleSimulation } from "../../game/BattleSimulation";
 import type { GameState } from "../../game/GameState";
 import { GATE_CLOSED_FRAME } from "../BuildingLayout";
 import { C, UI } from "../UiTheme";
 import type { PanelContext } from "./PanelContext";
-import { confirmLine, villageGateStage, waveTitleTrim } from "./PanelCards";
+import { confirmLine, villageGateStage } from "./PanelCards";
 
 /** 落盘后只留下本场战报，不让面板持有已释放的整场战斗，也不把展示操作写回村庄。 */
 export function defeatReport(battle: BattleSimulation, state: GameState) {
@@ -31,18 +33,16 @@ export function defeatReport(battle: BattleSimulation, state: GameState) {
 }
 
 /** 失守插画按备战页的村口尺寸排版。短屏优先缩景，保留实际战绩、名单和两个按钮。 */
-export function drawDefeat(ctx: PanelContext, report: ReturnType<typeof defeatReport>, leave: (retry: boolean) => void, safeHeight: number) {
+export function drawDefeat(ctx: PanelContext, report: ReturnType<typeof defeatReport>, leave: (retry: boolean) => void, safeHeight: number, endless?: EndlessRun) {
     const { wave, kills, remaining, total, notices } = report;
     const { inset, contentWidth: width, action } = UI;
     const top = 115, scene = 316, lineHeight = 36, bottom = 42;
-    const footer = 77 + notices.length * lineHeight + action.pairHeight + bottom;
+    const footer = 77 + (endless ? 350 : 0) + notices.length * lineHeight + action.pairHeight + bottom;
     const sceneHeight = Math.min(scene, Math.max(0, safeHeight - 24 - top - footer));
     const height = top + sceneHeight + footer;
-    const box = ctx.modal("守村失败", "", false, { width: UI.panelWidth, height });
-    const heading = box.getChildByName("PanelHeaderTitle") as Laya.Text;
-    heading.text = `第 ${wave} 波 · 守村失败`;
-    heading.y = 58 - ctx.ui.glyphInk(heading).center;
-    waveTitleTrim(box, Math.max(210, Math.min(240, heading.textWidth / 2 + 28)));
+    const title = endless?.flow ? `无尽守村 · 击杀 ${kills} 只` : endless ? `无尽守村 · 守住 ${wave} 波` : `第 ${wave} 波 · 守村失败`;
+    const box = ctx.modal(title, "", false, { width: UI.panelWidth, height });
+    box.name = "panel:守村失败";
 
     const scale = sceneHeight / scene;
     const { outside, lawn } = villageGateStage(ctx, box, (box.width - width * scale) / 2, top, scene);
@@ -77,16 +77,49 @@ export function drawDefeat(ctx: PanelContext, report: ReturnType<typeof defeatRe
 
     const badge = lawn.addChild(new Laya.Sprite()).pos(47, 239);
     badge.graphics.drawRoundRect(0, 0, 274, 52, 26, 26, 26, 26, "#543528", "#ffe0a4", 2);
-    ui.image(badge, "icon_night_shield", -5, -3, 51, 58);
-    confirmLine(ctx, badge, "村庄进度已保留", 43, 26, 218, 27, C.lightEdge);
+    ui.image(badge, "gate_stone_closed", -5, -3, 51, 58);
+    confirmLine(ctx, badge, endless?.record ? "刷新最高纪录" : "村庄进度已保留", 43, 26, 218, 27, C.lightEdge);
 
     const scoreY = top + sceneHeight + 37;
+    if (endless) {
+        confirmLine(ctx, box, `${endless.flow ? "最高击杀 " + (ctx.game.state!.legacy.endlessKillBest?.kills ?? 0) + " 只" : "击败 " + kills + " 只"}   ·   坚守 ${Math.floor(endless.seconds / 60)} 分 ${endless.seconds % 60} 秒`, inset, scoreY, width, 28);
+        const loot = box.addChild(new Laya.Sprite()).pos(inset, scoreY + 34);
+        ctx.art.panel(loot, "panel_card", width, 165);
+        const n = Object.values(endless.loot).reduce((a, b) => a + b, 0);
+        confirmLine(ctx, loot, `杂物已入库 · ${n} 件`, 8, 39, 320, 27);
+        ui.iconValue(loot, "icon_coin", "可售 " + n * BATTLE_LOOT.saleCoins, 324, 13, 242, 52, C.green, 26, "center");
+        const icons = [...new Set(Object.keys(endless.loot).map(id => battleLootItem(id)!.icon))].slice(0, 6);
+        icons.forEach((icon, i) => ui.image(loot, icon, width / 2 + (i - (icons.length - 1) / 2) * 90 - 37, 71, 74));
+        if (!n) confirmLine(ctx, loot, "本次没有带回杂物", 0, 110, width, 25, C.muted);
+        const summary = box.addChild(new Laya.Sprite()).pos(inset, scoreY + 210).size(width, 151);
+        summary.name = "EndlessReportUpgrades";
+        ctx.art.panel(summary, "panel_card", width, 151);
+        confirmLine(ctx, summary, "出战英雄", 9, 34, 198, 24);
+        endless.team.forEach((id, i) => {
+            const hero = HERO_CARD_ROSTER.find(h => h.actorId === id)!;
+            ui.image(summary, heroFullPortrait(hero), 78 + (i - (endless.team.length - 1) / 2) * 59, 54, 58, 82);
+        });
+        summary.graphics.drawLine(215, 25, 215, 125, "#dab683", 2);
+        const topUpgrades = ctx.game.endlessUpgrades.sort((a, b) =>
+            (endless.levels?.[b.id] || 0) - (endless.levels?.[a.id] || 0) || Number(!!b.golden) - Number(!!a.golden)).slice(0, 3);
+        confirmLine(ctx, summary, "本局强化", 225, 34, 160, 24);
+        if (topUpgrades.length) {
+            confirmLine(ctx, summary, "查看全部 ›", 414, 34, 158, 22, C.green);
+            topUpgrades.forEach((a, i) => {
+                const x = 237 + i * 114;
+                ui.image(summary, a.icon, x + 27, 53, 52);
+                confirmLine(ctx, summary, a.stat + (endless.levels ? " " + endless.levels[a.id] + "级" : ""), x, 118, 108, 19);
+            });
+            ui.bindClick(summary, () => { ctx.game.endlessReview = true; ctx.game.changed(); });
+        } else confirmLine(ctx, summary, "暂无持续强化", 225, 92, 348, 24, C.muted);
+    } else {
     const rate = Math.floor(100 * kills / total);
     confirmLine(ctx, box, `击败 ${kills} 只  ·  剩余 ${remaining} 只  ·  击败率 ${rate}%`, inset, scoreY, width, 29);
     notices.forEach((line, i) => {
         confirmLine(ctx, box, line, inset, scoreY + 40 + i * lineHeight, width, 25, C.muted);
     });
+    }
     const half = (width - 20) / 2, buttonY = height - action.pairHeight - bottom;
     ctx.ui.button(box, "回村调整", inset, buttonY, half, () => leave(false), C.green, action.pairHeight);
-    ctx.ui.button(box, "再战本波", inset + half + 20, buttonY, half, () => leave(true), C.gold, action.pairHeight);
+    ctx.ui.button(box, endless ? "再来一局" : "再战本波", inset + half + 20, buttonY, half, () => leave(true), C.gold, action.pairHeight);
 }

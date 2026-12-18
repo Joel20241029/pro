@@ -9,8 +9,8 @@ export const BATTLE_LOOT_V1 = {
 } as const;
 
 export const BATTLE_LOOT = {
-    // 新开战斗从 V5 起加入已解锁的四辈儿。英雄总数影响按种子抽取的名称，不改变掉率和单价。
-    rule: "BATTLE_LOOT_V5",
+    // 新开战斗从 V6 起加入已解锁的二姐。英雄总数影响按种子抽取的名称，不改变掉率和单价。
+    rule: "BATTLE_LOOT_V6",
     // 每只实际击杀的怪物独立抽取。前十波平均出场 78.8 只，全部击杀时预计 2.36 件。
     killPercent: 3,
     // 每件同价，掉落物的名称和图案只用于展示。
@@ -25,10 +25,12 @@ export const BATTLE_LOOT_V2 = "BATTLE_LOOT_V2" as const;
 export const BATTLE_LOOT_V3 = "BATTLE_LOOT_V3" as const;
 /** V4 已开场的名单截止曹大壮，重放不加入四辈儿。 */
 export const BATTLE_LOOT_V4 = "BATTLE_LOOT_V4" as const;
-export type BattleLootRule = typeof BATTLE_LOOT_V4 | typeof BATTLE_LOOT_V1.rule | typeof BATTLE_LOOT_V2 | typeof BATTLE_LOOT_V3 | typeof BATTLE_LOOT.rule;
+/** 已开场的 V5 抽取到四辈儿为止，不改变旧快照的种子结果。 */
+export const BATTLE_LOOT_V5 = "BATTLE_LOOT_V5" as const;
+export type BattleLootRule = typeof BATTLE_LOOT_V5 | typeof BATTLE_LOOT_V4 | typeof BATTLE_LOOT_V1.rule | typeof BATTLE_LOOT_V2 | typeof BATTLE_LOOT_V3 | typeof BATTLE_LOOT.rule;
 
 export function isBattleLootRule(rule: unknown): rule is BattleLootRule {
-    return rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V4 || rule === BATTLE_LOOT_V3 || rule === BATTLE_LOOT_V2 || rule === BATTLE_LOOT_V1.rule;
+    return rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V5 || rule === BATTLE_LOOT_V4 || rule === BATTLE_LOOT_V3 || rule === BATTLE_LOOT_V2 || rule === BATTLE_LOOT_V1.rule;
 }
 
 export const BATTLE_LOOT_ITEMS = {

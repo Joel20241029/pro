@@ -1,5 +1,5 @@
 import { AIRDROP } from "../config/AirdropConfig";
-import { LIANG_ESSENCE, PERMIT } from "../config/ShopConfig";
+import { LIANG_ESSENCE, PERMIT, XUCHAO_CALL } from "../config/ShopConfig";
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { AMMO_SUPPLY, POPCORN, STARFRUIT_WHEEL, TOWER_AMMO, TOWER_AMMO_HIT_BONUS } from "../config/DefenseConfig";
@@ -72,6 +72,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "守住城门就是胜利", body: `防塔建好后会自动攻击射程内的敌人。敌人到达城门会造成伤害并离场；清完本波全部敌人且城门仍有耐久，就算守住一波。正式失守后城门留 ${DEFEAT_GATE} 点耐久，村民不长年龄，全体在世英雄老一天。本场无收益，已用道具和已开火弹药照扣。可回村修门、调整阵容，免费再战本波。` },
         { title: "老六空投", body: `守住第 ${AIRDROP.unlockWaves} 波后，带英雄出战，常速第 ${AIRDROP.first} 秒免费投放一次，错过不补。落地前点伞或宝箱，全体出战英雄和召唤物共享加成。金伞必出全村狂暴。` },
         { title: "战斗道具", body: "守村准备时点「道具」，查看效果后点「确认携带」。再点道具图标可改选或选「不携带」。每场限带一件，只能使用一次。正式守村用过即消耗，未使用不扣。点淡紫儿左侧竹匾使用 BP 机加叫金伞，漏接也消耗。重来或回村撤销。两次空投不叠加，先用 BP 机时免费箱会顺延。" },
+        { title: "徐超的召唤", body: `守住第 ${XUCHAO_CALL.unlockWaves} 波后，点竹匾呼叫援军。老六随机送来一名未上阵的在世英雄，点援军箱立即落地，不点也会自动开箱。落地后支援 ${XUCHAO_CALL.seconds} 秒，英雄星级、技能和花费照常。成功呼叫即使用，英雄不足时不扣。免费箱只发补给。` },
         { title: "四辈儿的特批条", body: `守住第 ${PERMIT.unlockWaves} 波后，装上两种不同战技即可携带。首招生效时点竹匾，再选另一种就绪战技。埋弹要点中路面才算成功。首招先结束会取消待选，不消耗。成功后两招分别计时，均结束后才能再放。重来或回村撤销。` },
         { title: "龙龙的旧磁带", body: "守住第 12 波后可选，不用带英雄。点竹匾让当时在路上的小怪后退全程的 30%，首领和巨型怪退 10%。横穿、被抓和新出场的怪不退。没有能退的怪时不消耗，免费空投照常。" },
         { title: "空投补给", body: AIRDROP.supplies.map(item => `${item.name} · ${item.tip}，持续 ${item.seconds} 秒（${item.weight}%）`).join("。") + "。" },
@@ -90,10 +91,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { tactic: BLAST_TACTIC, title: tacticDefinition(BLAST_TACTIC).name, body: pace => `点下战技按钮，再点友谊路埋弹。${secondsAtBattlePace(CARD_TACTIC_EFFECTS.blast.delaySeconds, pace)} 秒后引爆，圈内普通怪扣 ${PERCENT_TACTIC_DAMAGE.blastOrdinary}%，首领扣 ${PERCENT_TACTIC_DAMAGE.blastBoss}% 最大生命。每场可用 ${tacticDefinition(BLAST_TACTIC).usesPerNight} 次。埋下后冷却 ${tacticDefinition(BLAST_TACTIC).cooldownSeconds} 秒，埋下前再点一次战技按钮可取消。` },
         { tactic: MIND_LOCK_TACTIC, title: tacticDefinition(MIND_LOCK_TACTIC).name, body: pace => `全场怪物停步 ${secondsAtBattlePace(tacticDefinition(MIND_LOCK_TACTIC).ticks * RULE.step, pace)} 秒，首领和这段时间新入场的怪物也受影响。塔可照常攻击，首领仍会召唤或干扰防塔。冷却结束后可再次使用。` },
         { tactic: DRAGON_POISON_TACTIC, title: tacticDefinition(DRAGON_POISON_TACTIC).name, body: pace => `发动时在场的敌人立刻染毒，本波后续来敌也会在入场时染毒。每只敌人的毒效基础持续 ${secondsAtBattlePace(tacticDefinition(DRAGON_POISON_TACTIC).ticks * RULE.step, pace)} 秒。每 ${secondsAtBattlePace(CARD_TACTIC_EFFECTS.poison.intervalTicks * RULE.step, pace)} 秒扣小怪${CARD_TACTIC_EFFECTS.poison.smallPermille / 10}%、首领${CARD_TACTIC_EFFECTS.poison.bossPermille / 10}%最大生命。每击杀一只中毒来敌，其余中毒目标延长一个扣血间隔，累计最多延长 ${secondsAtBattlePace(CARD_TACTIC_EFFECTS.poison.maxExtraSeconds * CARD_TACTIC_EFFECTS.poison.intervalTicks * RULE.step, pace)} 秒。每场可用一次。` },
-        { tactic: LAOTANER_TACTIC, title: tacticDefinition(LAOTANER_TACTIC).name, body: `守住 ${LAOTANER.unlockWaves} 波后可在商城抽到。点下战技按钮，${tacticDefinition(LAOTANER_TACTIC).summary} 每位队员撞中一次后退场，冷却 ${LAOTANER.cooldownSeconds} 秒。` },
+        { tactic: LAOTANER_TACTIC, title: tacticDefinition(LAOTANER_TACTIC).name, body: `守住 ${LAOTANER.unlockWaves} 波后可在商城抽到。点下战技按钮，${tacticDefinition(LAOTANER_TACTIC).summary} 每颗粪球撞中一只怪就炸开，冷却 ${LAOTANER.cooldownSeconds} 秒。` },
         { tactic: GROUP_CHAT_TACTIC, title: tacticDefinition(GROUP_CHAT_TACTIC).name, body: `随机选 ${GROUP_CHAT.minGroup}～${GROUP_CHAT.maxGroup} 只怪，只有 ${GROUP_CHAT.minReady}～${GROUP_CHAT.minGroup - 1} 只时全部入群。头顶出现绿色链环，退场后不补人。每 ${GROUP_CHAT.intervalSeconds} 秒合计其他群员挨打掉的血，小怪额外扣其中的 ${GROUP_CHAT.ordinaryPercent}%，首领扣 ${GROUP_CHAT.bossPercent}%。共享伤害不再转发。共 ${GROUP_CHAT.rounds} 轮，冷却 ${GROUP_CHAT.cooldownSeconds} 秒。` },
         { title: "守村与暂停", body: "守村以固定节奏进行。装备的战技在下方，倒计时显示当前节奏下还剩几秒。按住淡紫儿瞄准时战场放慢，松手恢复。点守村底栏右上角的“暂停”可以休息，再点“继续”即可恢复。打开面板也会临时暂停。" },
-        { title: "今晚有点怪", body: "第8波起可能遇到附加关，至少间隔4波，避开首领夜。守住给奖励并结算本场消耗，失守无奖无损。回村可再挑战。结算后仍要守本波，连胜、城门耐久和英雄寿命不变。特殊追加按基础奖励计算，钱袋按实收结算。" },
+        { title: "无尽守村", body: "守住第12波后，从开始守村进入无尽模式。出战英雄全程固定，只使用已解锁的内容。怪物持续进场，击杀后有机会迎来空投。点箱子暂停并选择强化，每60杀迎战首领。强化仅本局有效。每20杀和选择后保存进度，杂物可在背包出售。不会推进闯关、消耗村庄库存或扣除英雄寿命。" },
+        { title: "这波有点怪", body: "第8波起可能遇到附加关，至少间隔4波，避开首领夜。守住给奖励并结算本场消耗，失守无奖无损。回村可再挑战。结算后仍要守本波，连胜、城门耐久和英雄寿命不变。特殊追加按基础奖励计算，钱袋按实收结算。" },
         { title: "持续守村", body: "普通守村中，同种来敌的血量随波次增长，移速和撞门伤害固定。特殊守村按当晚的规则变化。" }
     ] }
 ];

@@ -21,7 +21,7 @@ for(const [id,f]of Object.entries(frames)){art.layouts.set(id,f);art.textures.se
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 test('all nine-slice surfaces preserve drawing state and leave a positive center at actual button sizes',()=>{
  for(const id of Object.keys(frames).filter(id=>frames[id].nineSlice))for(const [w,h]of [[54,54],[110,44],[192,104],[600,78],[584,208],[668,860]]){
-  const calls=[],s=new Sprite();s.size(w,h);s.graphics={save(){calls.push('save');},scale(x,y){calls.push([x,y]);},draw9Grid(t,x,y,w,h,g){calls.push({w,h,g});},restore(){calls.push('restore');}};
+  const calls=[],s=new Sprite();s.size(w,h);s.graphics={drawRoundRect(x,y,iw,ih){near(x*2+iw,w);near(y*2+ih,h);},save(){calls.push('save');},scale(x,y){calls.push([x,y]);},draw9Grid(t,x,y,w,h,g){calls.push({w,h,g});},restore(){calls.push('restore');}};
   art.panel(s,id,w,h);assert.equal(calls[0],'save');assert.equal(calls[3],'restore');const scale=calls[1][0],draw=calls[2];
   near(draw.w*scale,w);near(draw.h*scale,h);assert(draw.w>draw.g[1]+draw.g[3]);assert(draw.h>draw.g[0]+draw.g[2]);assert.equal(s.width,w);assert.equal(s.height,h);assert.equal(s.children.length,0);
  }
@@ -84,5 +84,21 @@ test('currency aligns to the ink of the final shrunk line and keeps the flight a
   delete Text.prototype.typeset;
   delete global.Laya.FillTextCmd;
   delete global.Laya.Browser;
+ }
+});
+
+test('airdrop ribbons share a canopy, keep the two boxes attached and reserve the title lane', () => {
+ const ui = new UiWidgets(art, () => {});
+ for (const gold of [false, true]) {
+  const panel = new Sprite().size(668, 574);
+  const title = ui.ribbon(panel, gold ? '金色空投 · 选择强化' : '选择强化', 46, gold ? 'ui_pin_treasure' : 'ui_pin_crate', gold);
+  const canopy = panel.getChildByName('SupplyCanopy'), box = panel.getChildByName('PanelPin');
+  assert.equal(canopy.texture, art.get('ui_pin_canopy'));
+  assert.equal(box.texture, art.get(gold ? 'ui_pin_treasure' : 'ui_pin_crate'));
+  near(canopy.x + canopy.width / 2, box.x + box.width / 2);
+  assert(canopy.y + canopy.height >= box.y && canopy.y + canopy.height - box.y < 3);
+  assert(box.x + box.width < title.x);
+  assert(panel.getChildByName('PanelRibbon').y < 0);
+  assert(title.y + title.height < 110);
  }
 });

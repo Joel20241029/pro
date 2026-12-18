@@ -60,7 +60,7 @@ test('龙龙普攻和舞步共用符头锚点，弧线加速、暂停不积尾�
     assert(view.basic.scaleX < 0 && view.basic.x < origin.x);
     assert.equal(view.basic.texture.id, 'fx_longlong_gold');
     draw(7);
-    assert(view.flyingNote.graphics.specks.length > 0);
+    assert.equal(view.flyingNote.graphics.specks.length, 4);
     hero.note = null;
     dance.startAfterHit(10);
     hero.motion = 'dance';
@@ -87,9 +87,19 @@ test('龙龙普攻和舞步共用符头锚点，弧线加速、暂停不积尾�
     draw(34);
     assert.equal(view.music.graphics.specks.length, 0);
     assert(view.violet.visible && view.gold.visible);
+    assert(view.title.visible, "title remains visible across the opening beats");
     hero.motion = 'idle';
     draw(251);
     assert(!view.music.visible && !view.title.visible && !view.danceFloor.visible);
+    assert(dance.startAfterHit(260));
+    hero.motion = 'dance';
+    hero.motionSeconds = RULE.step;
+    battle.tick = dance.startsAt + 2;
+    view.update(battle, layout, []);
+    assert(view.danceFloor.visible && view.violet.visible && view.gold.visible);
+    assert(!view.title.visible, 'second dance keeps notes but skips title');
+    view.update({ ...battle }, layout, []);
+    assert(view.title.visible, 'a new battle shows its first dance title');
 });
 
 test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights keep their whirlwind rules', () => {
@@ -177,15 +187,15 @@ test('the painted throw hands the bag to one upright projectile that moves strai
                 releasePoint = { x: bag.x, y: bag.y };
                 baseWidth = bag.width;
                 assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
-                assert.equal(view.body.scaleX, mirror ? -1 : 1);
-                assert.equal(Math.sign(bag.scaleX), view.body.scaleX);
+                assert.equal(view.body.scaleX, mirror ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
+                assert.equal(Math.sign(bag.scaleX), Math.sign(view.body.scaleX));
                 assert.equal(hero.flight.direction, direction.toUpperCase());
                 // Independent measurements from the release-pose hand and the transparent projectile's handle.
-                const hands = { up: [-27.56, -62.04], down: [24.72, -39.18],
-                    left: [-36.6, -29.78], right: [36.6, -29.78] };
+                const hands = { up: [-73, -90], down: [57, -60],
+                    left: [-79, -68], right: [79, -68] };
                 const [handX, handY] = hands[direction];
-                assert(Math.abs(bag.x - bag.scaleX * bag.width * 10.875/59 - view.body.x - handX*view.body.width/127.5)<.25);
-                assert(Math.abs(bag.y - bag.width * bag.scaleY * 20.635/59 - hero.position.y - handY*view.body.width/127.5)<.25);
+                assert(Math.abs(bag.x - bag.scaleX * bag.width * 10.875/59 - view.body.x - handX*view.body.width*WORLD_ART.heroMapScale/308)<.25);
+                assert(Math.abs(bag.y - bag.width * bag.scaleY * 20.635/59 - hero.position.y - handY*view.body.width*WORLD_ART.heroMapScale/308)<.25);
             }
             if (hero.flight) {
                 const { start, landing, at } = hero.flight;
@@ -201,7 +211,7 @@ test('the painted throw hands the bag to one upright projectile that moves strai
             }
             if (event?.type === 'deliveryHit') {
                 assert.equal(view.body.frame, root + '_idle');
-                assert.equal(view.body.scaleX, mirror ? -1 : 1);
+                assert.equal(view.body.scaleX, mirror ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
                 break;
             }
         }
@@ -237,15 +247,15 @@ test('four directional painted melee clips show their contact poses on simulated
         const id = model.spritePrefix + '_' + (mirror ? 'right' : direction) + (model === HERO ? '_attack' : '_single_attack');
         const clip = art.animation(id);
         const view = new HeroVisuals(world, art, model);
-        assert.equal(clip.frameIds.length, 4);
+        assert.equal(clip.frameIds.length, model === HERO ? 4 : 5);
         const landed = new Set();
         for (let tick = 0; tick < Math.round(HERO.extendedSortieSeconds / RULE.step) && landed.size < 2; tick++) {
             const hit = hero.advance(tick, [target]);
             if (!hit) continue;
             assert.equal(hero.direction, direction.toUpperCase());
             view.update({ hero, tick, outcome: null, heroReady: () => true, meleeHero: () => hero }, layout, [{ ...hit, type: 'heroHit' }], tick * RULE.step);
-            assert.equal(view.body.frame, clip.frameIds[1]);
-            assert.equal(view.body.scaleX, mirror ? -1 : 1);
+            assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
+            assert.equal(view.body.scaleX, mirror ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
             landed.add(hit.strike);
         }
         assert.deepEqual([...landed], [0, 1], id);
@@ -276,12 +286,12 @@ test('智卓和四辈儿的复制体每走 42 单位换两步，传送不计步�
             twin.update(copy, tick, layout, []);
             for (const body of [view.body, nodes.get('SibeierDouble')]) {
                 assert.equal(body.frame, expected);
-                assert.equal(body.scaleX, direction === 'left' ? -1 : 1);
+                assert.equal(body.scaleX, direction === 'left' ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
                 assert(Math.abs(body.width / frames[expected].sourceSize.w - width / walk.canvas.w) < 1e-10);
             }
             for (const shadow of [nodes.get('HeroShadow:zhizhuo'), nodes.get('SibeierDoubleShadow')]) {
                 const idle = frames[root + '_idle'];
-                assert(Math.abs(shadow.y - hero.position.y - (idle.groundContact.y - idle.pivot.y) * width / walk.canvas.w) < 1e-10);
+                assert(Math.abs(shadow.y - hero.position.y - (idle.groundContact.y - idle.pivot.y) * width * WORLD_ART.heroMapScale / walk.canvas.w) < 1e-10);
             }
         };
         Object.assign(hero.position, { x: 360, y: 560 });
@@ -329,17 +339,17 @@ test('Songlei uses the one-strike contact cel in each direction and mirrors the 
         const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 200, progress: 100, appearanceSeed: 17 },
             at: { x: hero.position.x + dx * 10, y: hero.position.y + dy * 10 } };
         const clip = art.animation(root + '_single_attack');
-        assert.equal(clip.frameIds.length, 4);
-        assert.equal(clip.contactFrame, 1);
-        assert.equal(clip.fps, 4);
+        assert.equal(clip.frameIds.length, 5);
+        assert.equal(clip.contactFrame, 2);
+        assert.equal(clip.fps, 5);
         let count = 0;
         for (let tick = 0; tick < hero.attackTicks; tick++) {
             const hit = hero.advance(tick, [target]);
             if (!hit) continue;
             view.update({ tick, outcome: null, heroReady: () => true, meleeHero: () => hero }, { worldY: y => y },
                 [{ ...hit, type: 'heroHit' }], tick * RULE.step);
-            assert.equal(view.body.frame, clip.frameIds[1]);
-            assert.equal(view.body.scaleX, mirror ? -1 : 1);
+            assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
+            assert.equal(view.body.scaleX, mirror ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
             assert.deepEqual(hit.hurt.map(e => e.hp), [198]);
             count++;
         }
@@ -479,10 +489,10 @@ test(`Zhizhuo ${enhanced ? HERO_SKILL_RULES : rules} sweeps the intended targets
                 const turnTicks = 12;
                 const index = (rotation.indexOf(direction) * 2 + Math.floor(elapsed * spin.frameIds.length / turnTicks)) % spin.frameIds.length;
                 assert.equal(view.body.frame, spin.frameIds[index]);
-                assert.equal(view.body.scaleX, index >= 6 ? -1 : 1);
+                assert.equal(view.body.scaleX, index >= 6 ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
                 assert.deepEqual(hero.position, anchor);
                 const ghosts = nodes.get('HeroBottleSwings').textures;
-                assert.equal(ghosts.length, 5);
+                assert.equal(ghosts.length, 2);
                 assert(ghosts.every(([texture,,,length]) => texture.id === 'fx_zhizhuo_bottle_trail' && length === ghosts[0][3]));
                 assert(ghosts.every((ghost, i) => i === 0 || ghost[5].tx > ghosts[i - 1][5].tx));
                 if (event?.phase === 'pulse') {
@@ -590,6 +600,7 @@ test('seat changes switch directly between riding and standing by the same bike'
         hero.phase = phase;
         view.update(battle, layout, [], clock, tick + 1, false, false);
         assert.equal(view.body.y, hero.position.y);
+        assert.equal(view.body.scaleY, WORLD_ART.heroMapScale);
     };
     draw('ridingOut', 0);
     assert.equal(view.body.frame, 'hero_delivery_up_ride');
@@ -598,8 +609,9 @@ test('seat changes switch directly between riding and standing by the same bike'
     draw('fighting', 1);
     assert.equal(view.body.frame, 'hero_delivery_up_idle');
     assert.equal(bike.visible, true);
-    const heroScale = WORLD_ART.heroStandingHeight / WORLD_ART.villageActor.standingHeight;
-    assert(Math.abs(bike.width * heroScale - view.body.width) < 1e-9);
+    // 空车沿用原车图的 168/137，骑行和下车共用定稿站姿 308/184，英雄倍率只作用于人物节点。
+    assert(Math.abs(bike.width - WORLD_ART.villageActor.standingHeight * 168 / 137) < 1e-9);
+    assert(Math.abs(view.body.width - WORLD_ART.heroStandingHeight * 308 / 184) < 1e-9);
     assert.deepEqual([bike.x, bike.y], [hero.parked.x, hero.parked.y]);
     const stoodBeside = view.body.x;
     assert(stoodBeside > bike.x);
@@ -671,10 +683,10 @@ test('hero ground shadow follows painted contact under different scales and mirr
     const point = { graphics: { clear() {}, drawTexture() {}, drawTriangles() { return {}; } }, pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, originalWidth, standingHeight, originalOffset] of [
         // 宋磊按正面站姿的非零轮廓定标，背向两次抬脚沿用背向站姿鞋底中点。
-        ['hero_songlei_up_walk_0', 342, 220, 0], ['hero_songlei_up_walk_6', 342, 220, 0],
-        ['hero_songlei_right_single_attack_1', 342, 220, 5.5], ['hero_delivery_right_walk_0', 168, 137, -5],
-        // 智卓侧身站姿末七行鞋底中心在制作画布 x=89，较角色轴线偏右 5 像素。
-        ['hero_zhizhuo_right_idle', 168, 140, 5], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
+        ['hero_songlei_up_walk_0', 342, 184, .5], ['hero_songlei_up_walk_3', 342, 184, .5],
+        ['hero_songlei_right_single_attack_2', 342, 184, -6], ['hero_delivery_right_walk_0', 308, 184, 0],
+        // 智卓双瓶定稿按 152 定标。侧身站姿末七行鞋底中心在 x=88.5，较角色轴线偏右 4.5 像素。
+        ['hero_zhizhuo_right_idle', 168, 152, 4.5], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
         ['hero_ernan_down_idle', 200, 96, 0]
     ]) {
         const { sourceSize, pivot, groundContact } = art.contentBounds(id);
@@ -694,8 +706,12 @@ test('Song Lei and his copy use the approved strike timing including the recover
     for (const direction of ['up', 'down', 'right']) {
         const id = 'hero_songlei_' + direction + '_single_attack';
         const clip = art.animation(id);
-        assert.deepEqual(clip.frameStartSeconds, [0, .25, .44, .58]);
-        for (const [time, i] of [[0, 0], [.249, 0], [.25, 1], [.439, 1], [.44, 2], [.579, 2], [.58, 3], [.999, 3]]) {
+        // 1.1.0206 的四个切换时点保持原位，新增格仅补起手。
+        const starts = [0, .15, .25, .44, .58];
+        assert.deepEqual(clip.frameStartSeconds, starts);
+        assert.equal(clip.frameIds.at(-1), clip.restFrame);
+        for (const [i, time] of starts.entries()) {
+            if (i) assert.equal(art.frameId(id, time - .001), clip.frameIds[i - 1]);
             assert.equal(art.frameId(id, time), clip.frameIds[i]);
             assert.equal(art.frameId(id, time, false), clip.restFrame);
         }
@@ -761,8 +777,8 @@ test('a winning melee contact shows the real final pose, then clears on the pres
         view.update(battle, layout, [hit], 1);
         const clip = art.animation(model.spritePrefix + (model === HERO ? '_right_attack' : '_right_single_attack'));
         assert.equal(view.body.visible, true);
-        assert.equal(view.body.frame, clip.frameIds[1]);
-        assert.equal(view.body.scaleX, -1);
+        assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
+        assert.equal(view.body.scaleX, -WORLD_ART.heroMapScale);
         assert.deepEqual([view.body.x, view.body.y], [at.x, at.y]);
         view.update(battle, layout, [], 1.05);
         assert.equal(view.body.visible, true);
@@ -793,7 +809,7 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
                 Object.assign(owner, { motion, motionSeconds });
                 view.update(battle, layout, [], at);
                 assert.equal(view.body.frame, expected);
-                assert.equal(view.body.scaleX, direction === 'left' ? -1 : 1);
+                assert.equal(view.body.scaleX, direction === 'left' ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
                 assert.deepEqual([view.body.x, view.body.y], [325, 550]);
             };
             const passing = walk.frameIds[half ? 5 : 2];
@@ -851,7 +867,7 @@ test('four-way launches stay on Xu Chao’s palm and Zhao’s wheel hub through 
         const depth = caster.update(step, layout, [], 1);
         const [x, h, radius] = caster.effects.circles[2];
         const unit = Math.abs(caster.body.scaleX);
-        const [palmX, palmY] = { up: [23,-33], down: [-17,-30], right: [25,-30], left: [-25,-30] }[axis];
+        const [palmX, palmY] = { up: [34,-53.5], down: [-18,-33.5], right: [36,-36], left: [-36,-36] }[axis];
         const pixel = caster.body.width * unit / frames[caster.body.frame].sourceSize.w;
         assert(Math.hypot(x - caster.body.x - palmX * pixel, h - caster.body.y - palmY * pixel) < radius);
         assert.equal(depth.find(it => it.node === caster.effects).y < caster.body.y, axis === 'up');
@@ -979,7 +995,7 @@ test('Erbai shows one non-mirrored quip per successful swing roll and keeps the 
         const layers=view.update(battle,layout,[],time+.10);
         assert.equal(layers.filter(x=>x.id===word.name).length,1);
         assert.equal(word.children[1].text,phrase);
-        assert.equal(view.body.scaleX,-1);
+        assert.equal(view.body.scaleX, -WORLD_ART.heroMapScale);
         assert(word.scaleX>0 && word.x>=word.children[1].textWidth*word.scaleX/2);
         assert(word.y < view.body.y);
         const pose=[word.x,word.y,word.alpha,word.scaleX];

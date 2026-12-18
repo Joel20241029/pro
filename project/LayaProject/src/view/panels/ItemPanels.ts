@@ -1,6 +1,6 @@
 import { AMMO_SUPPLY, TOWER_AMMO, PEA_BURST, STARFRUIT_WHEEL } from "../../config/DefenseConfig";
 import { AIRDROP } from "../../config/AirdropConfig";
-import { PAGER, REWIND, PERMIT, battleItemUnlock, itemDefinition, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE, HANDA_NIGHT } from "../../config/ShopConfig";
+import { PAGER, REWIND, PERMIT, XUCHAO_CALL, battleItemUnlock, itemDefinition, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE, HANDA_NIGHT } from "../../config/ShopConfig";
 import { SPECIAL_NIGHTS } from "../../config/SpecialNightConfig";
 import { RULE } from "../../config/RuleConfig";
 import { activeDailyTasks, favorTargets } from "../../game/DailyTaskState";
@@ -20,7 +20,7 @@ import { replayButtonPress } from "../ButtonFeedback";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount } from "../ViewText";
-import { confirmBenefit, confirmLayout, confirmLine, waveTitleTrim } from "./PanelCards";
+import { confirmBenefit, confirmLayout, confirmLine } from "./PanelCards";
 import { drawShopStall, drawShopTile, shopBalance } from "./ShopStall";
 import { rosterText, ROSTER_VIEW } from "./HeroRosterArt";
 import { Panel, PanelContext } from "./PanelContext";
@@ -59,6 +59,7 @@ const SHOP_EFFECT: Record<Product["id"], string> = {
     [LIANG_ESSENCE.id]: `英雄延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`,
     [PAGER.id]: `金伞 · 全村狂暴 ${AIRDROP.frenzy.seconds} 秒`,
     [REWIND.id]: `小怪退 ${REWIND.ordinary * 100}% · 首领和巨怪退 ${REWIND.boss * 100}%`,
+    [XUCHAO_CALL.id]: `空降候补英雄 · 支援 ${XUCHAO_CALL.seconds} 秒`,
     [PERMIT.id]: "两种战技同时生效",
     ice_ammo: TOWER_AMMO.SLOW.effect,
     bamboo_ammo: TOWER_AMMO.PIERCE.effect,
@@ -76,6 +77,7 @@ function shopStatus(state: GameState, id: Product["id"]) {
 
 /** 购买确认卡的两行短说明与商品列表描述对应，使用同一商品 ID。只控制分行和显示单位。 */
 const PURCHASE_COPY: Partial<Record<Product["id"], { heading: string; detail: string }>> = {
+    [XUCHAO_CALL.id]: { heading: "获得 1 台召唤对讲机", detail: "呼叫成功即消耗，英雄不足不扣\n英雄技能花费照常" },
     [PERMIT.id]: { heading: "获得 1 张特批条", detail: "需装配两种战技\n第二招成功发动才消耗" },
     [REWIND.id]: { heading: "获得 1 盘旧磁带", detail: "每波限带 1 件\n点竹匾让怪物沿原路倒退" },
     [PAGER.id]: { heading: "获得 1 台 BP 机", detail: "每波限带 1 件\n呼叫即消耗，漏接不退还" },
@@ -234,7 +236,6 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
             holder.mouseEnabled = true;
             holder.addChild(box).pos(0, 0).scale(scale, scale);
         }
-        waveTitleTrim(box, 76);
         if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true));
         const tab = panel.tab ?? 0, tabs = spec.shopTabs;
         const inventory = canOperate && tab !== SHOP_DRAW_TAB ? backpackInventory(ctx.game) : undefined;
@@ -295,11 +296,14 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
                 .pos(left + i % columns * columnStep, 6 + row * step);
             tile.name = `ShopProduct:${id}`;
             const unlock = battleItemUnlock(id);
-            drawShopTile(ctx, tile, ITEMS[id], chosen === product, combatPage, !!ammo,
-                unlock !== undefined && state.completed < unlock ? unlock : undefined, inventory && (inventory[id] ?? 0),
-                ammo ? ammoRemaining(state, ammo) : 0, coins, state.coins >= coins);
+            drawShopTile(ctx, tile, ITEMS[id], {
+                selected: chosen === product, battle: combatPage, ammo: !!ammo,
+                unlock: unlock !== undefined && state.completed < unlock ? unlock : undefined,
+                stock: inventory && (inventory[id] ?? 0), remaining: ammo ? ammoRemaining(state, ammo) : 0,
+                price: coins, affordable: state.coins >= coins
+            });
             ui.bindClick(tile, () => {
-                if (ctx.current !== panel || ctx.game.state !== state || selection[tab] === i) return;
+                if (ctx.current !== panel || ctx.game.state !== state || chosen === product) return;
                 selection[tab] = i;
                 ctx.refresh();
             });
@@ -493,6 +497,7 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
             display.graphics.drawEllipse(UI.contentWidth / 2, 133, 119, 109, "#ffe3ce", null, 0);
             ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
             const detail = offer.ammo ? `${item.description}\n同种弹药全村共享，每场首次开火扣 1 场。`
+                : offer.id === INCENSE.id && state.reservedSpecial ? `${item.description}排入后可再次预约。`
                 : battleItemUnlock(offer.id) !== undefined ? `${item.description}\n每波限带 1 件，备战时选择。` : item.description;
             const copy = ctx.ui.label(box, detail, UI.inset, 393, UI.contentWidth, 26, C.ink, true, 148);
             copy.align = "center"; copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;

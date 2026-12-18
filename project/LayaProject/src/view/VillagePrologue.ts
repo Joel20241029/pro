@@ -227,7 +227,7 @@ export class VillagePrologue {
         // 与分镜稿相同的固定尘埃分布，切后台、旋转屏幕与重绘都不会重新随机。
         let seed = 9782;
         const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-        for (let i = 0; i < 74; i++) {
+        for (let i = 0; i < 36; i++) {
             const x0 = random() * 850 - 65, y0 = random() * 1500, phase = random() * 6.283, size = random(), rate = random();
             const k = t * (.28 + rate * .46) + phase;
             const y = (y0 + 1600 - t * (8 + 20 * rate) - max(0, t - 13.2) * 44 * ease(t, 13.2, 14.6)) % 1600 - 130;

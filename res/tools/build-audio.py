@@ -262,6 +262,8 @@ hero_draw = [build(f'hero_draw_{cue}', short_cue_samples) for cue in ('flush', '
 if sum(track['bytes'] for track in hero_draw) > 12_000:
     raise ValueError('Hero draw audio exceeded the 12 KB target')
 tracks.extend(hero_draw)
+# 屎来运转的滚动起音与短爆裂，使用现有单声道合成器，独立于各活动音轨。
+tracks.extend(build(f'dung_{cue}', short_cue_samples) for cue in ('roll', 'splat'))
 # 521 的带刹车机械转动约 2.64 秒，另有两个短结果提示。单独控制新增首包体积。
 game521 = [build(f'game521_{cue}', short_cue_samples) for cue in ('spin', 'jackpot', 'miss')]
 if sum(track['bytes'] for track in game521) > 18_000:

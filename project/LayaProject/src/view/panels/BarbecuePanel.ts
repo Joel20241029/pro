@@ -178,6 +178,7 @@ export function drawBarbecue(ctx: GamePanels, s: GameState, panel: Panel) {
         g.restore();
     }
     function skin(id: string, x: number, y: number, w: number, h: number, corner: number) {
+        if (id === "card" || id === "parchment") rect(x + 1, y + 1, w - 2, h - 2, corner, "#fffaf0", "#fffaf0");
         const grid = art.contentBounds("panel_" + id).nineSlice;
         const k = corner / grid.left;
         g.save();
@@ -423,10 +424,6 @@ export function drawBarbecue(ctx: GamePanels, s: GameState, panel: Panel) {
             if (a === 1) actor(0,180,475,64);
             else local(180,433,k,-.18*(1-a),() => actor(0,0,42,64),a);
             layer(5);
-            for (let j=0;j<12;j++) {
-                const angle = j*PI/6+(t+300)*.023, radius = 80+9*sin(j+t*.2);
-                sparkle(180+radius*cos(angle),431+radius*sin(angle),2+3*(1+sin(j*3+t*.4)));
-            }
             feedback("腰子之王",180,342,"#ffe36d",27);
         }
         info(t > revealFrame ? (panel.bbqTest ? "测试演示 · 二楠英雄卡 ×1" : "获得二楠英雄卡 ×"+BBQ.reward) : "挑战成功");
@@ -476,8 +473,10 @@ export function drawBarbecue(ctx: GamePanels, s: GameState, panel: Panel) {
             g.drawImage(art.get("bbq_plate"),-130.5,-74.57,261,149.14);
         },q);
         layer(3);
-        const ratio = (301+49*q)/2150;
-        g.drawImage(art.get("bbq_sign"),180-1086*ratio,165-100*q-332.5*ratio,2172*ratio,724*ratio);
+        const bannerY = 165 - 100 * q;
+        g.drawImage(art.get("ui_crown_blue"), 10, bannerY - 39, 340, 74);
+        label("有钱就得吃腰子", 180, bannerY + 1, 19, "#ffffff", 3);
+        for (const x of [88, 256]) g.drawImage(art.get("ui_pin_star"), x, bannerY - 7, 16, 16);
         if (q < 1) invitation(f,q);
         if (q > .5) local(0,0,1,0,() => hud(round),(q-.5)*2);
         if (q > .5) {

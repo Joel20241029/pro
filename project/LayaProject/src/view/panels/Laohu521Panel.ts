@@ -12,7 +12,7 @@ import type { Panel, PanelContext } from "./PanelContext";
 /** 机身、CRT开口和鼠标对应母图中的位置。全板等比缩放以适配短屏。 */
 const L = {
     width: 622, height: 924, machine: { x: 17, y: 52, w: 588, h: 735 },
-    cabinetTop: 145, sign: { y: 55, w: 445, h: 151 },
+    cabinetTop: 145, titleY: 18, cost: { y: 105, w: 224, h: 62 },
     screen: { x: 70, y: 242, w: 338, h: 287, gutter: 6, corner: 49 },
     mouse: { x: 429, y: 642, w: 152, h: 126 }, signboard: { x: 53, y: 762, w: 516, h: 141 }
 } as const;
@@ -181,16 +181,20 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         ], { fillStyle: "#ffffff" });
     }
     casing.mask = shell;
-    ctx.ui.image(root, "game521_sign", (L.width - L.sign.w) / 2, L.sign.y, L.sign.w, L.sign.h).name = "ActivityHeaderTitle";
+    ctx.ui.ribbon(root, LAOHU521.title, L.titleY, "laohu521_mouse", false, 126).name = "ActivityHeaderTitle";
     const marquee = root.addChild(new Laya.Sprite());
     marquee.name = "LaohuMarqueeLights";
     marquee.mouseEnabled = false;
 
-    const counter = new Laya.Sprite().pos(25, 16).size(192, 42);
+    // 标题横跨纸张上缘。价格占用横幅与 CRT 之间的独立一行，不随中奖灯光移动。
+    const cost = L.cost;
+    const counter = new Laya.Sprite().pos((L.width - cost.w) / 2, cost.y).size(cost.w, cost.h);
+    counter.name = "LaohuCost";
     root.addChild(counter);
-    counter.graphics.drawRoundRect(0, 0, 192, 42, 20, 20, 20, 20, "#fff3ca", "#caa76c", 2);
+    ctx.art.panel(counter, "panel_card", cost.w, cost.h);
     const affordable = state.coins >= LAOHU521.price;
-    ctx.ui.iconValue(counter, "icon_coin", `开机 ${LAOHU521.price}`, 0, 0, 192, 42, affordable ? C.ink : C.red, 24);
+    center(ctx, counter, "开机", 15, 6, 80, 48, 28, C.ink);
+    ctx.ui.iconValue(counter, "icon_coin", String(LAOHU521.price), 95, 6, cost.w - 114, 48, affordable ? C.ink : C.red, 29);
     const mouseHit = root.addChild(new Laya.Sprite().pos(mouse.x, mouse.y).size(mouse.w, mouse.h));
     mouseHit.name = "LaohuMouse";
     const mouseFace = mouseHit.addChild(new Laya.Sprite().size(mouse.w, mouse.h));
@@ -336,7 +340,7 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
                     ray.drawPoly(x, y, [-size, 0, 0, -size * 2, size, 0, 0, size * 2], "#fff1bb");
             }
             marquee.alpha = pulse;
-            for (const [x, y] of [[112, 77], [145, 58], [291, 58], [389, 65], [465, 112], [73, 159]]) {
+            for (const [x, y] of [[94, 72], [157, 110], [118, 143], [466, 110], [503, 143], [529, 72]]) {
                 const w = 3 + 5 * pulse;
                 marquee.graphics.drawPoly(x, y, [-w, 0, 0, -w * 1.6, w, 0, 0, w * 1.6], "#ffe6a5");
             }

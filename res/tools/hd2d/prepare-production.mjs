@@ -148,9 +148,6 @@ for (const spec of panelCells) {
     importImage({ ...spec, source: generated('ui/bright_skins'), category: 'ui/panels', width: 256,
         pivot: { x: 128, y: spec.height }, alphaCutoff: 0 });
 }
-// 保留当前月亮盾牌的原画裁片和抗锯齿边缘。
-importImage({ id: 'icon_night_shield', source: 'source/ui/circular-footer/round-button-and-shield.png', crop: [1087, 180, 485, 521],
-    category: 'ui/icons', width: 128, height: 128, pivot: { x: 64, y: 128 }, fitWidth: 128, fitHeight: 128, alphaCutoff: 16 });
 // 守夜三按钮：完整圆钮与冠心分离，沿用白天384/128的高清采样；灰态和倒计时由Laya绘制。
 importImage({ id: 'button_heart_round', source: 'source/ui/night-controls/gold-button-and-heart.png', crop: [77, 83, 714, 718],
     category: 'ui/buttons', width: 384, height: 384, pivot: { x: 192, y: 384 }, fitWidth: 384, fitHeight: 384, alphaCutoff: 16 });

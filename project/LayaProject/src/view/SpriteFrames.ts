@@ -158,14 +158,20 @@ export class SpriteFrames {
     }
     walk(character: string, direction: WalkDirection) { const pose = this.directions[character]?.[direction]; if (!pose) throw new Error(`未声明的方向：${character}/${direction}`); return pose; }
     enemyMirror(kind: string, dx: number) { return dx > 0 && this.enemyFacing[kind] === "LEFT"; }
-    panel(sprite: Laya.Sprite, id: string, width: number, height: number) {
+    panel(sprite: Laya.Sprite, id: string, width: number, height: number, top = 0) {
         const grid = this.layouts.get(id)?.nineSlice;
         if (!grid) throw new Error("未声明的高清面板：" + id);
         // 只缩放高清背景的绘制坐标。短按钮缩小边宽时，图标/字体/点击尺寸保持原值。
         const scale = Math.min(grid.scale, width / (grid.left + grid.right + 1), height / (grid.top + grid.bottom + 1));
+        // AIArt 纸面保留半透明的纸色和高光。内衬避开圆角，滚动和战斗时不透出后景。
+        if (id === "panel_parchment" || id === "panel_card") {
+            const radius = grid.top * scale * .8;
+            const paper = id === "panel_parchment" ? "#fff1cb" : "#fffaf0";
+            sprite.graphics.drawRoundRect(3, top + 3, width - 6, height - 6, radius, radius, radius, radius, paper);
+        }
         sprite.graphics.save();
         sprite.graphics.scale(scale, scale);
-        sprite.graphics.draw9Grid(this.get(id), 0, 0, width / scale, height / scale, [grid.top, grid.right, grid.bottom, grid.left, grid.repeat]);
+        sprite.graphics.draw9Grid(this.get(id), 0, top / scale, width / scale, height / scale, [grid.top, grid.right, grid.bottom, grid.left, grid.repeat]);
         sprite.graphics.restore();
     }
     releaseNight(root: Laya.Sprite) {

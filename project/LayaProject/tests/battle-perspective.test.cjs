@@ -9,7 +9,7 @@ const { battleActorScale, battleCircleArc, drawBattleCircle, drawBattleGround, p
     require(path.join(build, "view/BattleProjection"));
 const { layoutVillage, VillageNavigation } = require(path.join(build, "view/VillageScene"));
 const { ProjectileMotion, PROJECTILE_STYLE } = require(path.join(build, "view/ProjectileMotion"));
-const { rapidProjection, RAPID_ROOF_LIFT } = require(path.join(build, "view/PatrolThrowCue"));
+const { rapidProjection, rapidScreenDirection, RAPID_ROOF_LIFT } = require(path.join(build, "view/PatrolThrowCue"));
 const { centeredSixTowerRoad, sixTowerRoad } = require(path.join(build, "game/BattleRoad"));
 const { STRAIGHT_ROAD, SPREAD_STRAIGHT_ENTRY_Y } = require(path.join(build, "config/StraightRoadConfig"));
 const { PATROL } = require(path.join(build, "config/PatrolConfig"));
@@ -64,7 +64,7 @@ test("road perspective remains invertible while range circles keep the same scre
         const edgeWidths = centeredSixTowerRoad.profile.slice(0, 2).map(([y, left, right]) =>
             projectBattlePoint(screen, { x: right, y }).x - projectBattlePoint(screen, { x: left, y }).x);
         assert.deepEqual(edgeWidths, [180, 316]);
-        for (const y of [140, 198, 500, 790, 830, 865, 900, 1038]) {
+        for (const y of [140, 198, 500, 789, 790, 791, 810, 829, 830, 865, 900, 1038]) {
             for (const x of [0, 42, 180, 235.9, 236, 360, 484, 484.1, 540, 720]) {
                 const original = { x, y }, point = unprojectBattlePoint(screen, projectBattlePoint(screen, original));
                 near(point.x, x);
@@ -88,6 +88,9 @@ test("road perspective remains invertible while range circles keep the same scre
         }
         for (const [ux, uy] of [[0, -1], [-.8, -.6], [1, 0], [.6, .8]]) {
             const ray = rapidProjection(screen, ux, uy);
+            const facing = rapidScreenDirection(screen, ray.direction);
+            near(facing.x / Math.hypot(facing.x, facing.y), ux);
+            near(facing.y / Math.hypot(facing.x, facing.y), uy);
             const muzzle = projectBattlePoint(screen, { x: ray.origin.x + ray.direction.x * ray.muzzleDistance,
                 y: ray.origin.y + ray.direction.y * ray.muzzleDistance });
             near(muzzle.x, PATROL.rapid.origin.x + ux * PATROL.rapid.muzzleDistance);
@@ -114,7 +117,7 @@ test("six tower rows and actors read far to near while earlier layouts keep thei
     assert.equal(battleActorScale(layout(390, 844, false), 198), 1);
 });
 
-test("hero perspective and the garden borders remain readable on short screens", () => {
+test("villager perspective and the garden borders remain readable on short screens", () => {
     for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
         const screen = layout(width, height);
         near(villageActorScale(screen, screen.gateY - 10), .96 * COMPACT_VILLAGE.actorScale);
@@ -139,7 +142,7 @@ test("hero perspective and the garden borders remain readable on short screens",
     }
 });
 
-test("a cached frame switches from village size to defense size on the first outdoor pose", () => {
+test("heroes retain village midground size on cached frames, turns and attacks at every depth", () => {
     for (const screen of [layout(390, 844), layout(320, 568)]) {
         const body = {};
         // The sprite renderer can keep the first quad until its texture changes.
@@ -151,7 +154,9 @@ test("a cached frame switches from village size to defense size on the first out
         for (const y of [960, 870, 790, 786, 759, 540, 300, 540, 759, 790, 960]) {
             const foot = y <= 790 ? {x: 360, y} : undefined;
             const appearance = heroBodyAppearance(screen, screen.worldY(y), foot);
-            const expected = foot ? battleActorScale(screen, y) : villageActorScale(screen, screen.worldY(y));
+            const expected = 1.092;
+            near(appearance.frameScale, expected);
+            near(appearance.size, expected);
             applyHeroFrame(art, body, "back", width, appearance.size, false);
             near(body.quad * body.scaleX, width * expected);
             near(body.quad * body.scaleY, width * expected);
@@ -165,7 +170,7 @@ test("a cached frame switches from village size to defense size on the first out
     }
 });
 
-test("the first visible foot is on the road and already uses full outdoor perspective", () => {
+test("hero attachment scale stays fixed from the first visible foot to the far end", () => {
     for (const screen of [layout(390, 844), layout(320, 568)]) {
         near(heroGateOpacity(screen), 1);
         for (const x of [315, 360, 405]) {
@@ -173,17 +178,19 @@ test("the first visible foot is on the road and already uses full outdoor perspe
                 near(heroGateOpacity(screen, {x, y}), 0);
             for (const y of [790, 789, 780, 759, 742, 545, 335]) {
                 near(heroGateOpacity(screen, {x, y}), 1);
-                near(heroAttachedScale(screen, {x, y}), battleActorScale(screen, y));
+                near(heroAttachedScale(screen, {x, y}), 1.092);
             }
         }
     }
 });
 
-test("the outdoor entrance clears the roof and joins the existing road without a hop", () => {
+test("the gate hides only the feet at contact and heroes move continuously onto the road", () => {
     for (const screen of [layout(320, 490), layout(320, 568), layout(390, 844), layout(430, 932)]) {
         const entry = { x: STRAIGHT_ROAD.center, y: centeredSixTowerRoad.endY };
         let previous = projectHeroPoint(screen, entry);
-        assert(previous.y < screen.gateY - HUD.gateAction.height);
+        const roof = screen.gateY - HUD.gateAction.height;
+        assert(previous.y > roof && previous.y < roof + 24);
+        near(previous.y, projectBattlePoint(screen, entry).y);
         for (let y = entry.y - 1; y >= 300; --y) {
             const point = { x: entry.x, y };
             const at = projectHeroPoint(screen, point), ground = projectBattlePoint(screen, point);
@@ -234,5 +241,29 @@ test("village road opens toward the last tower pair on short and tall screens", 
         const span = t => rows.find(r => Math.abs(t-r.t)<.001).width;
         assert(span(.16)<span(.43) && span(.43)<span(.65) && span(.65)<span(.83));
         assert(span(.94)>span(.65));
+    }
+});
+
+test("every vertical road step projects to equal travel from the closed gate through the first tower row",()=>{
+    for (const screen of [layout(320,490), layout(390,844),layout(430,932)]) {
+        const foot=y=>projectHeroPoint(screen,{x:360,y}).y;
+        const step=foot(STRAIGHT_ROAD.wallY)-foot(STRAIGHT_ROAD.wallY-1);
+        for(let y=STRAIGHT_ROAD.wallY-1;y>=SPREAD_STRAIGHT_ENTRY_Y;y--)near(foot(y)-foot(y-1),step);
+    }
+});
+
+test("contact actors stay on the same side of their target from the first tower to the gate", () => {
+    for (const [w, h] of [[320, 490], [320, 568], [390, 844], [430, 932]]) {
+        const screen = layout(w, h);
+        for (const y of [300, 450, 575, 650, 710, 750, STRAIGHT_ROAD.wallY]) {
+            const at = projectHeroPoint(screen, { x: 360, y });
+            for (const distance of [40, 52, 78, 175]) {
+                const target = projectBattlePoint(screen, { x: 360, y: y - distance });
+                assert(at.y > target.y);
+            }
+            const side = projectBattlePoint(screen, { x: 400, y });
+            near(at.y, side.y);
+            assert(at.x < side.x);
+        }
     }
 });

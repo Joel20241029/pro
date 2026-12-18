@@ -46,9 +46,10 @@ export class ZhouboSortie implements FieldActor {
     motionTicks = 0;
     ball: ShadowBall | null = null;
 
+    addTransformChance(amount: number) { this.chancePercent += amount; }
     constructor(readonly damage: number, private readonly road: BattleRoad, seed: number, day: number,
         pace: number, private readonly baseFieldSpeed: number, private readonly demonRules: DemonRules, readonly dance?: HeroDance,
-        private readonly chancePercent: number = demonRules.chancePercent) {
+        private chancePercent: number = demonRules.chancePercent) {
         this.flightTicks = ticks(demonRules.flight);
         this.rules = { range: C.shot.range, radius: demonRules.radius, splashTargets: Infinity,
             delay: (ticks(C.shot.windup) + this.flightTicks) * RULE.step };

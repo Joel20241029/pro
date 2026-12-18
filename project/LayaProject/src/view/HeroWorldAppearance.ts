@@ -1,8 +1,9 @@
+import { displayedHeroFoot } from "../game/HeroWalkStep";
 import type { RoadPoint } from "../game/BattleRoad";
 import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
-import { HUD, LAYOUT } from "./config/HudConfig";
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import { WORLD_ART } from "./config/WorldArtConfig";
+import { projectBattlePoint } from "./BattleProjection";
+import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 
 /** 现役六塔以守村路终点为出场线。排队、门内行程及传送回村期间都隐藏本体和斜影；
@@ -11,29 +12,19 @@ export function heroGateOpacity(layout: GameLayout, foot?: RoadPoint) {
     return layout.battlePerspective && foot && foot.y > STRAIGHT_ROAD.wallY ? 0 : 1;
 }
 
-/** 门楼高度固定，守村路纵向随屏高变化。以门顶及半个气泡间距为脚底净空，
- * 从路口向前用两倍遮挡距离接回原投影。近端保留一半步幅，避免多人卡在同一条水平线上。
- * 只用于英雄、坐骑和随身表现，分裂弹、图腾、敌人落点及战斗判定仍取原坐标。 */
-export function heroGateLift(layout: GameLayout, foot: RoadPoint) {
-    if (!layout.battlePerspective || foot.y > STRAIGHT_ROAD.wallY) return 0;
-    const entry = layout.worldY(STRAIGHT_ROAD.wallY);
-    const clearance = HUD.gateAction.height + HUD.gateAction.tipGap / 2;
-    return Math.max(0, entry - (layout.worldY(LAYOUT.referenceGate) - clearance) - (entry - layout.worldY(foot.y)) / 2);
-}
-
+/** 先取渲染帧插值后的英雄脚点，再与怪物及命中特效共用道路投影。 */
 export function projectHeroPoint(layout: GameLayout, foot: RoadPoint) {
-    const at = projectBattlePoint(layout, foot);
-    at.y -= heroGateLift(layout, foot);
-    return at;
+    return projectBattlePoint(layout, displayedHeroFoot(foot));
 }
 
-export function heroBodyAppearance(layout: GameLayout, screenY: number, foot?: RoadPoint) {
-    // 村内散步与守村不再穿门切换倍率，守村首帧直接按门外脚点使用战斗透视。
-    const size = foot ? battleActorScale(layout, foot.y) : villageActorScale(layout, screenY);
-    return { frameScale: size, size };
+// 地图只投影英雄脚点。画幅、斜影和点击范围共用同一倍率，换场景和转向也不随景深缩放。
+const HERO_APPEARANCE = { frameScale: WORLD_ART.heroMapScale, size: WORLD_ART.heroMapScale } as const;
+
+export function heroBodyAppearance(_layout: GameLayout, _screenY: number, _foot?: RoadPoint) {
+    return HERO_APPEARANCE;
 }
 
-/** Laya 会复用同一贴图的绘制顶点。画幅和足点只由原画决定，透视和镜像始终走节点变换。 */
+/** Laya 会复用同一贴图的绘制顶点。画幅和足点只由原画决定，缩放和镜像始终走节点变换。 */
 export function applyHeroFrame(art: SpriteFrames, body: Laya.Sprite, frame: string, baseWidth: number, size: number, mirror: boolean) {
     art.applyFrame(body, frame, baseWidth);
     body.scaleX = mirror ? -size : size;
@@ -41,8 +32,8 @@ export function applyHeroFrame(art: SpriteFrames, body: Laya.Sprite, frame: stri
 }
 
 /** 手、轮毂及随本体移动的表现使用完整英雄倍率。目标落点和地面范围继续读取原战场投影。 */
-export function heroAttachedScale(layout: GameLayout, foot: RoadPoint) {
-    return heroBodyAppearance(layout, layout.worldY(foot.y), foot).size;
+export function heroAttachedScale(_layout: GameLayout, _foot: RoadPoint) {
+    return WORLD_ART.heroMapScale;
 }
 
 /** 沿用飞蛋的出手遮挡。会穿过角色的弹体在前四成行程排到脚点之前，随后恢复各自的前景深度。 */

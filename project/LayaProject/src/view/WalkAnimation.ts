@@ -1,3 +1,5 @@
+import { displayedHeroDistance } from "../game/HeroWalkStep";
+import type { RoadPoint } from "../game/BattleRoad";
 import { HERO_WALK_CYCLE_DISTANCE } from "./config/WorldArtConfig";
 import { SpriteFrames } from "./SpriteFrames";
 import type { WalkDirection } from "./WalkDirection";
@@ -13,9 +15,11 @@ const WALK_SETTLE_SECONDS = .10;
 /** 沿用英雄逐步位移校验的地图距离精度。连续累加 2.1 后可能略低于整格边界，只在取帧时补偿。 */
 const TRAVEL_TOLERANCE = 1e-8;
 
-/** 守夜读取角色实际走过的路程，不把投影、传送或重绘当成走路。巡村沿用一秒一轮的时钟。 */
-export function heroWalkTravel(actor: { readonly walkDistance: number } | null | undefined) {
-    return actor ? { distance: actor.walkDistance, cycleDistance: HERO_WALK_CYCLE_DISTANCE } : undefined;
+/** 守夜读取角色实际走过的路程，不把投影、传送或重绘当成走路。巡村也用实际里程，停靠和绕行不按钟表空走。 */
+export function heroWalkTravel(actor: { readonly walkDistance: number; position: RoadPoint } | null | undefined,
+    stroll?: { readonly walkDistance: number }) {
+    const distance = actor ? displayedHeroDistance(actor) : stroll?.walkDistance;
+    return distance === undefined ? undefined : { distance, cycleDistance: HERO_WALK_CYCLE_DISTANCE };
 }
 
 /** 车轮按里程逐格滚动，静止和暂停时保留当前帧。 */

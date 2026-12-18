@@ -475,14 +475,11 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
             };
             const cue = new PatrolThrowCue(new Sprite(), { patrolDragReady: false }, art);
             const { back, front } = cue.dust;
-            const word = cue.word = { width: 173, height: 95, scale(x) { this.scaleX = x; }, pos(x,y) { this.x = x; this.y = y; } };
             const battle = {};
             cue.update(layout, battle, [...hits, landing], 1, false);
             const frames = [1, 1.28, 1.62].map(time => {
                 cue.update(layout, battle, [], time, false);
-                assert(cue.impact && word.visible);
-                assert(word.x - word.width * word.scaleX / 2 >= 0);
-                assert(word.y - word.height * word.scaleX / 2 >= layout.mapTop - 1e-6);
+                assert(cue.impact);
                 if (cue.impact.hit) {
                     assert(back.zIndex < 0 && front.parent === cue.aim);
                     for (const node of [back, front]) {
@@ -498,11 +495,10 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
             });
             cue.update(layout, battle, [], 2, false);
             assert.equal(cue.impact, null);
-            assert(!word.visible && !back.visible && !front.visible);
+            assert(!back.visible && !front.visible);
             assert.equal(back.calls.length + front.calls.length, 0);
-            word.texture = null;
             cue.update(layout, {}, [...hits, landing], 3, false);
-            assert.equal(word.texture, 'fx_patrol_bang');
+            assert.equal(back.visible, cue.impact.hit);
             return frames;
         } finally { global.Laya = previous; }
     };

@@ -45,7 +45,7 @@ function fixture(s = state()) {
 test('the production display names are separate from stable tactic IDs and the free tactic parameters', () => {
     assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, DRAGON_POISON_TACTIC, 'LAOTANER_CHARGE', 'GROUP_CHAT']);
     assert.deepEqual(production.map(t => t.name), [
-        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站', '过期卤汁', '召唤老坛儿', '拉个群'
+        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站', '过期卤汁', '屎来运转', '拉个群'
     ]);
     const t = production[0];
     assert.equal(t.coins + t.unlockWaves, 0);

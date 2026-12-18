@@ -1,3 +1,4 @@
+import { ERJIE } from "./ErjieHeroConfig";
 import { SIBEIER } from "./SibeierHeroConfig";
 import { CAODAZHUANG } from "./CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "./MaguochengHeroConfig";
@@ -27,7 +28,8 @@ export const HERO_CARD_ROSTER = [
     { ...HANDA, opensAfter: HANDA.recruitment.waves },
     { ...MAGUOCHENG, opensAfter: MAGUOCHENG.recruitment.waves },
     { ...CAODAZHUANG, opensAfter: CAODAZHUANG.recruitment.waves },
-    { ...SIBEIER, opensAfter: SIBEIER.recruitment.waves }
+    { ...SIBEIER, opensAfter: SIBEIER.recruitment.waves },
+    { ...ERJIE, opensAfter: ERJIE.recruitment.waves }
 ] as const;
 
 /** 已解锁的英雄在需要完整形象的界面共用独立全身立绘。 */

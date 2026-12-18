@@ -1,7 +1,7 @@
 import { SPREAD_STRAIGHT_ENTRY_Y, STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import type { RoadPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
-import { LAYOUT } from "./config/HudConfig";
+import { HUD, LAYOUT } from "./config/HudConfig";
 
 /** 六塔村庄昼夜共用的远近关系。宽度为逻辑像素，倍率乘在现有正立画幅上。 */
 export const BATTLE_PERSPECTIVE = {
@@ -50,12 +50,32 @@ export function battleScreenX(layout: GameLayout, x: number, y: number) {
     return layout.battlePerspective ? mapX(x, originalHalf, roadHalf(y)) : x;
 }
 
+// 沿用英雄出场时首排塔旁的对齐线。整条路同一斜率，触门时脚尖伸进瓦沿，门楼只遮住脚下。
+const ROAD_ALIGNMENT_Y = 300;
+// 按门楼顶部瓦片的可见厚度预留 18 逻辑像素遮挡。增大后门前的脚和身体会被遮住更多。
+const GATE_OVERLAP = 18;
+const GATE_CLEARANCE = HUD.gateAction.height - GATE_OVERLAP;
+
+/** 道路上的单位、弹道和命中点共用脚底线。触门线到墙脚之间连续接回村内坐标，
+ * 建筑、地表和血条仍用原始布局。反算须同步，避免拖拽落点和渲染错位。 */
+export function battleScreenY(layout: GameLayout, y: number) {
+    if (!layout.battlePerspective || y >= LAYOUT.referenceGate) return layout.worldY(y);
+    const end = layout.worldY(LAYOUT.referenceGate) - GATE_CLEARANCE;
+    if (y > wallY) return blend(end, layout.worldY(LAYOUT.referenceGate), (y - wallY) / (LAYOUT.referenceGate - wallY));
+    return blend(layout.worldY(ROAD_ALIGNMENT_Y), end, (y - ROAD_ALIGNMENT_Y) / (wallY - ROAD_ALIGNMENT_Y));
+}
+
 export function projectBattlePoint(layout: GameLayout, point: RoadPoint): RoadPoint {
-    return { x: battleScreenX(layout, point.x, point.y), y: layout.worldY(point.y) };
+    return { x: battleScreenX(layout, point.x, point.y), y: battleScreenY(layout, point.y) };
 }
 
 export function unprojectBattlePoint(layout: GameLayout, point: RoadPoint): RoadPoint {
-    const y = layout.referenceY(point.y);
+    let y = layout.referenceY(point.y);
+    if (layout.battlePerspective && point.y < layout.gateY) {
+        const start = layout.worldY(ROAD_ALIGNMENT_Y), end = layout.gateY - GATE_CLEARANCE;
+        y = point.y > end ? blend(wallY, LAYOUT.referenceGate, (point.y - end) / GATE_CLEARANCE)
+            : blend(ROAD_ALIGNMENT_Y, wallY, (point.y - start) / (end - start));
+    }
     return { x: layout.battlePerspective ? mapX(point.x, roadHalf(y), originalHalf) : point.x, y };
 }
 

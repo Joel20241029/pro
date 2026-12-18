@@ -11,7 +11,8 @@ export const MAGUOCHENG = {
     recruitment: MINGBO.recruitment,
     damage: MINGBO.damage,
     strike: {
-        windupRange: MINGBO.strike.windupRange, hitRange: MINGBO.strike.hitRange,
+        // V3 按新双拳动作收短距离（地图单位）。起手 40，接触和抓取另留 12 的移动余量，不缩小落地冲击。
+        windupRange: 40, hitRange: 52,
         sweep: MINGBO.strike.sweep, interval: MINGBO.strike.interval,
         // 按已确认的动作秒数取样。接触由相同阶段表驱动，避免画面与伤害错拍。
         frames: [0, .16, .26, .38, .55],
@@ -20,7 +21,7 @@ export const MAGUOCHENG = {
     },
     slam: {
         // 新场冻结规则；倍率以一整套双拳伤害为基准，距离用地图单位，时长用常速实秒。
-        rule: "MAGUOCHENG_COMBAT_V2", chance: 15, cooldown: 5, radius: 126,
+        rule: "MAGUOCHENG_COMBAT_V3", followsTarget: true, chance: 15, cooldown: 5, radius: 126,
         primaryDamage: 2, splashDamage: 1, stun: 1.7, bossStun: .4,
         name: "腾空坐摔", speech: "田文镜，我x你马！",
         // 各阶段来自坐摔审片，落地时才结算。随机域独立于其余英雄和世界随机。
@@ -31,8 +32,12 @@ export const MAGUOCHENG = {
 
 /** 已开战的 1.1.0090 快照按旧落点、时间、范围和眩晕重演。新开防守采用审定 GIF 的节拍和范围。 */
 export const MAGUOCHENG_SLAM_RULES = {
-    MAGUOCHENG_COMBAT_V1: { ...MAGUOCHENG.slam, rule: "MAGUOCHENG_COMBAT_V1", radius: 90, stun: 1,
+    // V2 与 V3 都在抓取后跟随目标落地，只有 V1 停在原位。
+    MAGUOCHENG_COMBAT_V2: { ...MAGUOCHENG.slam, rule: "MAGUOCHENG_COMBAT_V2" },
+    MAGUOCHENG_COMBAT_V1: { ...MAGUOCHENG.slam, rule: "MAGUOCHENG_COMBAT_V1", followsTarget: false, radius: 90, stun: 1,
         rise: .34, fall: .65, land: .87, recover: 1.08, end: 1.38 },
     [MAGUOCHENG.slam.rule]: MAGUOCHENG.slam
 } as const;
+// V1/V2 的拳距沿用当时明波的 46/64。旧夜调度、复制体和真实扣血取同一组数值。
+export const MAGUOCHENG_LEGACY_REACH = { windup: MINGBO.strike.windupRange, hit: MINGBO.strike.hitRange } as const;
 export type MaguochengCombatRule = keyof typeof MAGUOCHENG_SLAM_RULES;

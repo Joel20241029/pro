@@ -52,9 +52,13 @@ export const DRAGON_POISON = {
 } as const;
 /** 稳定存档标识。第 30 胜后加入商城卡池，抽到即学会。 */
 export const LAOTANER_TACTIC = "LAOTANER_CHARGE";
-/** 确认稿为四拨三列。间隔和速度使用常速实秒，路沿和碰撞尺寸均使用地图坐标。 */
+/** 屎来运转沿用旧队列的 3 路各 4 颗、碰撞和伤害。旧夜仍使用 groupGap 与 laneDelay 重演。
+ * 新夜采用独立 DUNG 随机域，各路在中心线左右 0.17 个半路宽内错开。门前展开至 42%，让相近的球分开。
+ * 常速每秒 48 步，首球依次错开 3 步，同行间隔 8~10 步，最迟第 36 步出门。
+ * 变动采样或步距会改变战斗结果，需另立规则版本。 */
 export const LAOTANER = {
     unlockWaves: 30, cooldownSeconds: 24, groups: 4, lanes: [-.68, 0, .68], groupGap: .16, laneDelay: [.02, .05, 0],
+    scatter: { rule: "DUNG_ROLL_V1", seedDomain: 0x44554e47, laneJitter: .17, entryShare: .42, firstGap: 3, gapMin: 8, gapMax: 10 },
     speed: 268, gateInset: 14, spreadDistance: 102, entryLaneShare: .18, foot: { halfWidth: 8, back: 0, front: 0 },
     ordinaryPercent: 10, bossPercent: 5, targetLimit: 3, ordinaryContact: { x: 26, y: 21 }, bossContact: { x: 36, y: 28 }
 } as const;
@@ -73,10 +77,11 @@ export const GROUP_CHAT = {
 function groupChatTicks(pace: number) {
     return Math.round(GROUP_CHAT.intervalSeconds * pace / RULE.step) * GROUP_CHAT.rounds;
 }
-/** 最末一列跑至入口的预估步数。若全员提前命中，战斗步会提前结束效果。 */
-export function laotanerChargeTicks(roadLength: number, pace: number = NIGHT_PACE.normal) {
-    const { gateInset, speed, groups, groupGap, laneDelay } = LAOTANER;
-    const lastStart = Math.round(((groups - 1) * groupGap + Math.max(...laneDelay)) * pace / RULE.step);
+/** 最后一颗滚至入口的最晚步数。若全部提前命中，战斗步会提前结束效果。 */
+export function laotanerChargeTicks(roadLength: number, pace: number = NIGHT_PACE.normal, scatter = true) {
+    const { gateInset, speed, groups, groupGap, laneDelay, scatter: timing } = LAOTANER;
+    const lastStart = scatter ? (groups - 1) * timing.gapMax + (laneDelay.length - 1) * timing.firstGap :
+        Math.round(((groups - 1) * groupGap + Math.max(...laneDelay)) * pace / RULE.step);
     return lastStart + Math.ceil((roadLength - gateInset) * pace / (speed * RULE.step)) + 1;
 }
 /** 爆弹伤害以敌人最大生命计，普通怪和首领使用各自比例。 */
@@ -140,9 +145,9 @@ export const TACTICS: readonly TacticDefinition[] = [{
     ...tacticLearning[6],
     effect: "DRAGON_POISON", ticks: DRAGON_POISON.seconds * DRAGON_POISON.intervalTicks, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
 }, {
-    id: LAOTANER_TACTIC, name: "召唤老坛儿", icon: "hd_blue_up_idle", order: 7,
-    summary: `召唤 ${LAOTANER.groups * LAOTANER.lanes.length} 位队员冲撞。每撞一次，普通怪扣 ${LAOTANER.ordinaryPercent}%、首领扣 ${LAOTANER.bossPercent}% 最大生命，同一目标最多被撞 ${LAOTANER.targetLimit} 次。`,
-    lore: "村口一声招呼，几排老坛儿队员齐齐背过身，沿友谊路就冲了出去。",
+    id: LAOTANER_TACTIC, name: "屎来运转", icon: "fx_dung_roll_0", order: 7,
+    summary: `滚出 ${LAOTANER.groups * LAOTANER.lanes.length} 颗粪球，沿路错开冲撞。每撞一次，普通怪扣 ${LAOTANER.ordinaryPercent}%、首领扣 ${LAOTANER.bossPercent}% 最大生命，同一目标最多被撞 ${LAOTANER.targetLimit} 次。`,
+    lore: "村里的旱厕三年没掏了。村长说，不能浪费，往外推。",
     unlockWaves: LAOTANER.unlockWaves, coins: 0,
     effect: "LAOTANER_CHARGE", ticks: laotanerChargeTicks(STRAIGHT_ROAD.wallY - SPREAD_STRAIGHT_ENTRY_Y), cooldownSeconds: LAOTANER.cooldownSeconds
 }, {

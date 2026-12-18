@@ -119,68 +119,12 @@
       128
     ]
   },
-  "panel_button_green": {
-    "sha256": "fb566aca0ba62a47ade8f95f1ed55a01c4726090ae853dbc6784b6e15d55e891",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      86,
-      86
-    ]
-  },
-  "panel_button_gold": {
-    "sha256": "1a383f19f7ae5dc19669fcca748d0a5ed7fb61f78aebbed3c084a4306b265494",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      94,
-      94
-    ]
-  },
-  "panel_button_red": {
-    "sha256": "429d72522e8efaeaf888b44d3a37c9aed2046ed364e3fce2520cf2dfa3258498",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      102,
-      102
-    ]
-  },
-  "panel_button_disabled": {
-    "sha256": "3fa3e47126b4c5fef192f6d067b032c024ae2f5f9fcf69a978660df220a3d796",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      86,
-      86
-    ]
-  },
-  "panel_card": {
-    "sha256": "e66241d66a9ec9e5fb1689017c066448a4651f05ea0518905bee1bf8c63fe239",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      106,
-      106
-    ]
-  },
   "panel_card_disabled": {
     "sha256": "1583dcf9ea22aef8b96d5024391742644ef7f8895bd96b603dfb1a6e41b20810",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       106,
       106
-    ]
-  },
-  "panel_parchment": {
-    "sha256": "219de2c97fbc6d6c471f43686c7b85878f456f2bb1821c34d6f0cfc5c62c267b",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      130,
-      130
-    ]
-  },
-  "panel_header": {
-    "sha256": "629456cd81844aeb8cb07a9674c21d153edc76912df86648f1123da5888509ad",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      118,
-      118
     ]
   },
   "panel_tip": {
@@ -213,14 +157,6 @@
     "size": [
       384,
       384
-    ]
-  },
-  "icon_night_shield": {
-    "sha256": "1d1b5fc4a6e3af30b94fd1bef59e5356d05c46c291a36b62fb3b1c9d6d9444cf",
-    "master": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-    "size": [
-      128,
-      128
     ]
   },
   "button_heart_round": {
@@ -1157,22 +1093,6 @@
     "size": [
       118,
       118
-    ]
-  },
-  "panel_header_fern": {
-    "sha256": "30a05e02d91727cf73d94d09cd1f1d305d952042307bf220eece7c2ef5851607",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      118,
-      118
-    ]
-  },
-  "panel_button_fern": {
-    "sha256": "92d4555f84893afef4d7f22a245ba2155743d800e64e1f147ea693cca122c6a1",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      86,
-      86
     ]
   },
   "panel_card_fern": {

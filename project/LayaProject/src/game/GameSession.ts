@@ -1,3 +1,10 @@
+import { XUCHAO } from "../config/XuchaoHeroConfig";
+import { HeroWalkStep } from "./HeroWalkStep";
+import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
+import { ERJIE } from "../config/ErjieHeroConfig";
+import { beginEndless, endlessField, nextFlight, supplyChoices, supplyPool, selectSupply, Supply } from "./Endless";
+import { ENDLESS } from "../config/EndlessConfig";
 import { CLINIC } from "../config/ClinicConfig";
 import { clinicDay, ClinicRound, createClinicPatient, issueClinicTicket } from "./Clinic";
 import { SIBEIER } from "../config/SibeierHeroConfig";
@@ -13,7 +20,7 @@ import { XUYONG_EXPRESS as EXPRESS } from "../config/XuyongExpressConfig";
 import { awardHeroCards, heroCardId, heroInfoUnlocked, revealHeroEffects } from "./HeroCollection";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
 import { clone, GameState, type HeroChoice, type ChickenStreak } from "./GameState";
-import { AMMO_SUPPLY, isPaidAmmo } from "../config/DefenseConfig";
+import { AMMO_SUPPLY, isPaidAmmo, STARTER_AMMO } from "../config/DefenseConfig";
 import { ammoRemaining, initialAmmoSupply } from "./AmmoSupply";
 import { RULE } from "./GameConfig";
 import { nightPace } from "../config/RuleConfig";
@@ -25,11 +32,12 @@ import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
 import { hasPermitPair } from "./Tactics";
-import { PAGER, REWIND, PERMIT, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE, HANDA_NIGHT } from "../config/ShopConfig";
+import { reinforcementForNight } from "./HeroTeam";
+import { XUCHAO_CALL, PAGER, REWIND, PERMIT, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE, HANDA_NIGHT } from "../config/ShopConfig";
 import { heroEssenceTargets, gateKitUnavailable, shopOffer, villageItemUnavailable, type VillageItemUse } from "./ShopRules";
 import { incenseChoices, incenseDay } from "./SpecialWave";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
-import { BLAST_TACTIC } from "../config/TacticConfig";
+import { BLAST_TACTIC, LAOTANER_TACTIC } from "../config/TacticConfig";
 import { gateCapacity, gateRepairQuote } from "./Growth";
 import { refreshPlannedWave } from "./WaveGenerator";
 import { earnCoins, spend, requireRule } from "./VillageStateOps";
@@ -81,20 +89,223 @@ export class GameSession {
     private combatFeedback: CombatFeedback[] = [];
     onPatrolLanding?: () => void;
     onPatrolRapidFire?: () => void;
+    onDungSound?: (impact: boolean) => void;
     onHeroHit?: () => void;
     onDeliveryHit?: () => void;
     takeCombatFeedback(): CombatFeedback[] { const events = this.combatFeedback; this.combatFeedback = []; return events; }
     readonly pauses = new Set<Pause>(); boot: LoadResult | null = null;
+    // 正式村庄只存 DAY 断点。展示层读取 NIGHT 副本，任何战斗中途事件都不能向正式档提交副本。
+    private endlessVillage: GameState | null = null;
+    endlessDraft: GameState | null = null;
+    endlessPicker = false;
+    endlessReview = false;
+    endlessElapsed = 0;
+    endlessLast?: Supply;
+    endlessAgain = false;
+    // 冷启动时记录本次模拟的起点。存档只提交新的掉落，不回放已经提交过的交易或击杀。
+    private streamStart = { kills: 0, seconds: 0, coins: 0, drops: 0, chiefKills: 0 };
+    get endless() { return this.endlessVillage?.endless?.flow && this.battle ? this.battle.base.endless : this.endlessVillage?.endless; }
+    get flightBox() { return this.endless?.step === "fight" ? this.endless.flow?.boxes[0] : undefined; }
+    get endlessGold() { return this.endless?.flow ? this.flightBox?.kind === "gold" : !!this.endless && this.endless.won % ENDLESS.gold === 0; }
+    get endlessBlocked() { return !!this.endless && (this.endless.step !== "fight" || (!!this.endlessLast && !this.endless.flow) || this.endlessReview || this.endlessPicker); }
+    get endlessOptions() { return this.endless ? supplyChoices(this.endlessVillage!, this.endless) : []; }
+    get pendingStreamLoot() {
+        return this.endless?.flow && this.battle?.loot ? this.battle.loot.drops.length - this.streamStart.drops : 0;
+    }
+    get endlessUpgrades() {
+        const r = this.endless;
+        return !r ? [] : supplyPool(this.endlessVillage!, r).filter(x => r.boosts[x.id]);
+    }
+    prepareEndless() {
+        if (this.state?.phase !== "DAY" || this.saves.pending || this.endless || this.temporaryTestActive || this.state.legacy.bestNight < ENDLESS.unlock) return;
+        const draft = this.endlessDraft = clone(this.state);
+        draft.gate = gateCapacity(draft);
+        delete draft.wave!.special;
+    }
+    startEndless() {
+        if (!this.endlessDraft || !this.state || this.endless || this.saves.pending || this.pauses.has("ASSETS")) return;
+        const next = clone(this.state);
+        try {
+            next.endless = beginEndless(this.endlessDraft, Date.now());
+            this.endlessDraft = null;
+            this.resume("CHOICE");
+            this.submit(next);
+        } catch (error) { this.error = String(error); this.changed(); }
+    }
+    private enterEndless(village: GameState) {
+        const r = village.endless!;
+        const field = endlessField(village, r);
+        applyCommand(field, { type: "NIGHT", useCherryForEmpty: true });
+        const night = field.night!;
+        delete night.expressDropRule; delete night.airdropRule;
+        if (r.flow) {
+            this.endlessLast = undefined;
+            this.streamStart = { kills: r.kills, seconds: r.seconds, coins: r.coins, drops: 0, chiefKills: 0 };
+            night.ammoSpent = r.flow.spent.slice();
+        }
+        if (!r.flow) for (const id of r.team) if (night.heroAttack?.[id]) {
+            const scale = 1 + ((r.boosts[id] || 0) + (id === SIBEIER.actorId ? 0 : r.boosts.all || 0)) / 100;
+            if (id === XUCHAO.actorId && night.xuchao)
+                night.xuchao.summonDamage = Math.ceil(night.xuchao.summonDamage * scale * (1 + (r.boosts["talent:" + id] || 0) / 100));
+            night.heroAttack[id] = Math.ceil(night.heroAttack[id]! * scale);
+        }
+        this.endlessVillage = village;
+        this.endlessPicker = this.endlessReview = false;
+        this.endlessElapsed = 0;
+        this.state = field; this.boot = null; this.error = "";
+        this.finishedBattle = null; this.taskCombat = null; this.dailyTaskRefresh = undefined;
+        this.pauses.delete("USER"); this.pauses.delete("CHOICE"); this.pauses.delete("SAVE_PENDING");
+        this.battleSaveMode = false; this.accumulator = this.specialIntroLeft = 0;
+        this.combatFeedback = []; this.aimingBlastIn = this.aimingPatrolIn = null;
+        this.battle = new BattleSimulation(field);
+        this.changed();
+    }
+    openEndlessDrop() {
+        if (this.flightBox) {
+            if (this.endlessBlocked || this.endlessLast || this.saves.pending || this.pauses.size || this.blastAiming || this.patrolAiming ||
+                this.endlessElapsed < ENDLESS.fly || !this.endlessOptions.length) return;
+            this.stopPatrolRapid();
+            this.endlessPicker = true;
+            this.changed();
+            return;
+        }
+        if (this.endless?.step !== "drop" || this.saves.pending || this.endlessPicker) return;
+        const choices = this.endlessOptions;
+        if (choices.length === 1) this.chooseEndless(choices[0].id);
+        else { this.endlessPicker = true; this.changed(); }
+    }
+    chooseEndless(id: string) {
+        const current = this.endless;
+        if (current?.flow) {
+            if (!this.endlessPicker || this.pauses.size || this.saves.pending || !this.flightBox || !this.endlessOptions.some(a => a.id === id)) return;
+            const battle = this.battle!;
+            this.endlessLast = selectSupply(this.endlessVillage!, current, id);
+            battle.applyFlightUpgrade(id, this.endlessLast.amount);
+            if (id.startsWith("ammo:")) for (const [index, t] of this.endlessVillage!.towers.entries()) {
+                if (t.kind && id === "ammo:" + t.kind) battle.base.towers[index].kind = t.kind;
+            }
+            this.state!.ammoSupply = clone(current.ammo);
+            this.state!.endless = clone(current);
+            this.endlessElapsed = 0;
+            this.endlessPicker = false;
+            while (current.flow.boxes.length && !this.endlessOptions.length) current.flow.boxes.shift();
+            this.saveStream(battle, false);
+            return;
+        }
+        if (this.endless?.step !== "drop" || this.saves.pending || !this.endlessOptions.some(a => a.id === id)) return;
+        const next = clone(this.endlessVillage!);
+        this.endlessLast = selectSupply(next, next.endless!, id);
+        this.submit(next);
+    }
+    leaveEndless(again: boolean) {
+        if (this.endless?.step !== "result" || this.saves.pending) return;
+        const next = clone(this.endlessVillage!);
+        delete next.endless;
+        this.endlessAgain = again;
+        this.submit(next);
+    }
+    /** 连续战斗的自动存档和选择共用一次事务，重试只提交原候选，绝不重建场上对象。 */
+    private saveStream(battle: BattleSimulation, finished: boolean) {
+        const village = clone(this.endlessVillage!), r = battle.base.endless!, f = r.flow!, start = this.streamStart;
+        const drops = battle.loot!.drops;
+        for (let i = start.drops; i < drops.length; i++) {
+            const { id } = drops[i], inventory = village.battleLoot ??= {};
+            inventory[id] = (inventory[id] || 0) + 1;
+            r.loot[id] = (r.loot[id] || 0) + 1;
+        }
+        start.drops = drops.length;
+        r.seconds = start.seconds + Math.round(battle.tick * RULE.step / battle.normalPace);
+        r.coins = Math.max(0, start.coins - battle.paidBurstCost);
+        for (const change of battle.pawnChanges ?? []) r.coins = Math.max(0, r.coins + change);
+        if (battle.endlessRescued) r.rescued = true;
+        f.spent = this.state!.night!.ammoSpent!.slice();
+        battle.recordEndlessUses();
+        if (r.kills > (village.legacy.endlessKillBest?.kills ?? 0)) {
+            r.record = true;
+            village.legacy.endlessKillBest = { kills: r.kills, team: r.team.slice() };
+        }
+        if (finished) {
+            r.step = "result";
+            this.endlessLast = undefined;
+            this.endlessPicker = false;
+        }
+        village.endless = clone(r);
+        this.submit(village, finished ? false : "ENDLESS_CHECKPOINT");
+    }
+    private advanceStream(battle: BattleSimulation, finished: boolean) {
+        const r = battle.base.endless!, f = r.flow!, start = this.streamStart, loot = battle.loot!, state = this.state!;
+        const oldTier = r.won, previous = f.boxes[0];
+        r.kills = start.kills + loot.killCount;
+        r.gate = Math.max(0, battle.gate);
+        r.ammo = state.ammoSupply!;
+        r.won = Math.floor(r.kills / ENDLESS.killsPerTier);
+        if (battle.endlessRescued) r.rescued = true;
+        if (r.won !== oldTier) {
+            battle.advanceEndlessTier();
+            state.night!.ammoSpent = [];
+            for (const [i, t] of this.endlessVillage!.towers.entries()) if (t.kind && isPaidAmmo(t.kind))
+                battle.base.towers[i].kind = ammoRemaining(state, t.kind) > 0 ? t.kind : STARTER_AMMO[0];
+        }
+        if (battle.paidBurstCost && !battle.pawnChanges?.length) r.coins = Math.max(0, start.coins - battle.paidBurstCost);
+        if (f.active.length) f.active = battle.enemies.filter(e => f.active.includes(e.kind) && e.hp > 0).map(e => e.kind);
+        if (loot.chiefKills > start.chiefKills) {
+            start.chiefKills = loot.chiefKills;
+            const kind = f.chiefs * ENDLESS.boss % ENDLESS.gold === 0 ? "gold" : "chief";
+            if (!f.boxes.some(box => box.kind === kind)) f.boxes.unshift({ kind, at: r.kills });
+        }
+        if (r.kills >= f.next) {
+            if (!f.boxes.some(box => box.kind === "normal")) f.boxes.push({ at: f.next, kind: "normal" });
+            f.next = nextFlight(r.seed, r.kills);
+        }
+        if (f.boxes[0] !== previous && !this.endlessLast) {
+            while (f.boxes.length && !this.endlessOptions.length) f.boxes.shift();
+            this.endlessElapsed = 0;
+        }
+        if (finished || oldTier !== r.won) {
+            this.saveStream(battle, finished);
+            return true;
+        }
+        if (previous !== f.boxes[0]) this.changed();
+        return false;
+    }
+    private finishEndless(battle: BattleSimulation, won: boolean) {
+        if (battle.base.endless?.flow) { this.advanceStream(battle, true); return; }
+        const next = clone(this.endlessVillage!), r = next.endless!;
+        r.kills += battle.loot!.killCount;
+        r.seconds += Math.round(battle.tick * RULE.step / battle.normalPace);
+        if (battle.endlessRescued) r.rescued = true;
+        if (won) {
+            r.won++;
+            r.gate = battle.effectiveGate;
+            r.coins -= battle.paidBurstCost;
+            for (const change of battle.pawnChanges ?? []) r.coins = Math.max(0, r.coins + change);
+            r.ammo = clone(this.state!.ammoSupply!);
+            for (const { id } of battle.loot!.drops) {
+                const items = next.battleLoot ??= {};
+                items[id] = (items[id] || 0) + 1;
+                r.loot[id] = (r.loot[id] || 0) + 1;
+            }
+            if (r.won > (next.legacy.endlessBest?.waves ?? 0)) {
+                r.record = true;
+                next.legacy.endlessBest = { waves: r.won, team: r.team.slice() };
+            }
+            r.step = "drop";
+            // 所有可用强化均达上限时直接进入下一波，不生成空选择页。
+            if (!supplyChoices(next, r).length) r.step = "fight";
+        } else r.step = "result";
+        this.submit(next);
+    }
     private currentError = "";
     /** 仅供表现层识别新提示；同文案再次报错也递增，不写入存档或参与业务判断。 */
     errorRevision = 0;
     get error() { return this.currentError; }
     set error(value: string) { this.currentError = value; if (value) this.errorRevision++; }
     changed = () => {}; private accumulator = 0;
+    private readonly heroStep = new HeroWalkStep();
     /** 开场只消耗前台时间，不进战斗步、重演和预演。 */
     specialIntroLeft = 0;
     /** 保存成功时决定复用旧战斗、从战前快照重来，或按常规换场。保存重试使用同一模式。 */
-    private battleSaveMode: boolean | "RESTART_NIGHT" | "AMMO_SPEND" = false;
+    private battleSaveMode: boolean | "RESTART_NIGHT" | "AMMO_SPEND" | "ENDLESS_CHECKPOINT" = false;
     /** 供表现层识别已保存的新村；同 run 的纯净开局也递增，普通进度保存不递增。 */
     private currentVillageRevision = 0;
     get villageRevision() { return this.currentVillageRevision; }
@@ -163,7 +374,7 @@ export class GameSession {
 
     private queueDailyTaskRefresh(date = this.taskDate) {
         const state = this.state, saves = this.saves;
-        if (!state || !dailyTasksNeedRefresh(state, date)) {
+        if (this.endless || !state || !dailyTasksNeedRefresh(state, date)) {
             this.dailyTaskRefresh = undefined;
             return false;
         }
@@ -228,6 +439,7 @@ export class GameSession {
     }
     /** 与状态接受共用调度：清晨/失败/启动/保存先完成，安全时才暂停领取。 */
     private checkDailyRation() {
+        if (this.endless) return;
         const s = this.state;
         if (!s || this.saves.pending) return;
         if (this.dailyRationDate !== null && s.legacy.lastRationDate !== null && s.legacy.lastRationDate >= this.dailyRationDate) {
@@ -302,6 +514,10 @@ export class GameSession {
     private accept(s: GameState, newVillage = false) {
         const settings = this.deviceSettings.resolve(s.settings);
         if (s.settings.music !== settings.music || s.settings.speed !== settings.speed) s = { ...s, settings };
+        if (s.endless) { this.enterEndless(s); return; }
+        this.endlessVillage = null;
+        this.endlessLast = undefined;
+        if (newVillage) this.endlessDraft = null;
         // 附加关结算也直接回到白天，保留最后一击与奖励演出，主动回村才清除。
         const abandonedNight = this.state?.phase === "NIGHT" && s.phase === "DAY" && !this.finishedBattle;
         const sameNight = !newVillage && (this.battleSaveMode === true || this.battleSaveMode === "AMMO_SPEND") &&
@@ -347,11 +563,12 @@ export class GameSession {
         catch (error) { console.warn("[村庄引导] 无法记录操作结果", error); }
     }
     private submit(next: GameState, battleMode: typeof this.battleSaveMode = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback, guide?: GuideTrack, photoHero?: HeroChoice) {
+        if (next.endless && next.phase !== "DAY") throw Error("禁止保存无尽战斗副本");
         try {
             if (start !== undefined) next.settings = this.deviceSettings.resolve(next.settings);
             this.saves.prepare(next, start, start !== undefined, backpack); this.battleSaveMode = battleMode; this.pendingNewVillage = start !== undefined;
             this.pendingEssence = essence; this.pendingGuide = guide; this.pendingPhotoHero = photoHero;
-            if (battleMode !== "AMMO_SPEND") this.stopPatrolRapid();
+            if (battleMode !== "AMMO_SPEND" && battleMode !== "ENDLESS_CHECKPOINT") this.stopPatrolRapid();
             this.pauses.add("SAVE_PENDING"); this.retry();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -371,6 +588,16 @@ export class GameSession {
             if (this.pendingGuide) this.recordGuide(this.pendingGuide);
             this.pendingGuide = undefined;
             this.pendingNewVillage = false;
+            if (this.battleSaveMode === "ENDLESS_CHECKPOINT") {
+                this.battleSaveMode = false;
+                this.endlessVillage = state;
+                this.state!.legacy = clone(state.legacy);
+                this.state!.endless = clone(state.endless!);
+                this.pauses.delete("SAVE_PENDING");
+                this.error = "";
+                this.changed();
+                return;
+            }
             this.accept(state, newVillage);
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -731,6 +958,13 @@ export class GameSession {
     command(c: Command) {
         if (!this.state || this.saves.pending || (c.type === "NIGHT" && this.pauses.has("ASSETS"))) return;
         try {
+            if (this.endless && c.type !== "MUSIC") return;
+            if (this.endlessDraft && c.type !== "MUSIC" && c.type !== "DAILY_RATION") {
+                requireRule(c.type === "SET_HERO_TEAM" || c.type === "TACTIC_EQUIP" || c.type === "TACTIC_CLEAR_SLOT",
+                    "请回村后调整永久养成");
+                applyCommand(this.endlessDraft, c);
+                this.error = ""; this.changed(); return;
+            }
             if (c.type === "NIGHT" && this.state.population.notice) return;
             if (c.type === "TOWER" && this.heroTrialActive) throw new Error("英雄试战中无法建塔");
             if (c.type === "SET_HERO_TEAM" && this.heroTrialActive) throw new Error("请从测试工具选择试战英雄");
@@ -739,7 +973,9 @@ export class GameSession {
             const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
             if (c.type === "NIGHT" && c.battleItem !== undefined) {
-                if (c.battleItem === PERMIT.id) {
+                if (c.battleItem === XUCHAO_CALL.id) {
+                    requireRule(next.completed >= XUCHAO_CALL.unlockWaves, `守住第 ${XUCHAO_CALL.unlockWaves} 波后才能携带徐超的召唤`);
+                } else if (c.battleItem === PERMIT.id) {
                     requireRule(next.completed >= PERMIT.unlockWaves, `守住第 ${PERMIT.unlockWaves} 波后才能携带特批条`);
                     requireRule(hasPermitPair(next), "需装配两种不同战技才能携带特批条");
                 } else if (c.battleItem === REWIND.id) requireRule(next.completed >= REWIND.unlockWaves,
@@ -747,8 +983,12 @@ export class GameSession {
                 else requireRule(c.battleItem === PAGER.id && next.night?.airdropRule === AIRDROP.rule,
                     `守住第 ${AIRDROP.unlockWaves} 波后，带英雄出战才能携带 BP 机`);
                 const stock = this.villageItems.backpack().items[c.battleItem];
-                requireRule(stock > 0, c.battleItem === PERMIT.id ? "背包里没有特批条" : c.battleItem === REWIND.id ? "背包里没有旧磁带" : "背包里没有 BP 机");
-                next.night!.battleItem = { id: c.battleItem, stock };
+                requireRule(stock > 0, c.battleItem === XUCHAO_CALL.id ? "背包里没有徐超的召唤" : c.battleItem === PERMIT.id ? "背包里没有特批条" : c.battleItem === REWIND.id ? "背包里没有旧磁带" : "背包里没有 BP 机");
+                next.night!.battleItem = { id: c.battleItem, stock,
+                    ...(c.battleItem === XUCHAO_CALL.id ? { reinforcement: reinforcementForNight(next) } : {}) };
+                if (next.night!.battleItem.reinforcement === MAGUOCHENG.actorId) next.night!.maguochengCombat = MAGUOCHENG.slam.rule;
+                if (next.night!.battleItem.reinforcement === CAODAZHUANG.actorId) next.night!.caodazhuangCombat = CAODAZHUANG.rule;
+                if (next.night!.battleItem.reinforcement === ERJIE.actorId) next.night!.erjieCombat = ERJIE.rule;
             }
             creditTaskCommand(before, next, c, date);
             if (c.type === "MUSIC") {
@@ -770,6 +1010,10 @@ export class GameSession {
         const { state, battle } = this;
         if (state?.phase !== "NIGHT" || !state.night?.returnPoint || !battle || battle !== expectedBattle || battle.outcome || this.saves.pending ||
             !this.pauses.has("CHOICE") || [...this.pauses].some(reason => reason !== "CHOICE" && reason !== "USER")) return;
+        if (this.endless) {
+            if (destination === "VILLAGE" && this.endless.step === "fight") this.finishEndless(battle, false);
+            return;
+        }
         const next = clone(state);
         restoreNightStart(next);
         if (destination === "RESTART") {
@@ -791,19 +1035,22 @@ export class GameSession {
     };
     show = () => { this.resume("BACKGROUND"); this.pause("WAIT_RESUME"); this.enter(); };
     get canRingBell() { return this.canCast(this.battle?.tactics[0]?.id); }
-    canCast(id?: string) { return !this.specialIntroLeft && this.state?.phase === "NIGHT" && id !== undefined && this.battle?.canCast(id) === true && !this.pauses.size && !this.saves.pending; }
+    canCast(id?: string) { return !this.endlessBlocked && !this.specialIntroLeft && this.state?.phase === "NIGHT" && id !== undefined && this.battle?.canCast(id) === true && !this.pauses.size && !this.saves.pending; }
     get blastAiming() { return this.aimingBlastIn !== null && this.aimingBlastIn === this.battle && this.canCast(BLAST_TACTIC); }
     bell(id = this.battle?.tactics[0]?.id) {
         if (!this.canCast(id)) return;
         const aim = id === BLAST_TACTIC && !this.blastAiming;
         if (aim) this.stopPatrolRapid();
         this.aimingBlastIn = aim ? this.battle : null;
-        if (id !== BLAST_TACTIC && this.battle.bell(id)) this.recordCastGuides();
+        if (id !== BLAST_TACTIC && this.battle.bell(id)) {
+            if (id === LAOTANER_TACTIC) this.onDungSound?.(false);
+            this.recordCastGuides();
+        }
         this.changed();
     }
     get patrolRapidReady() {
         const battle = this.battle;
-        return !this.specialIntroLeft && !!battle?.patrol?.rapid?.ammo && !battle.outcome && !this.blastAiming &&
+        return !this.endlessBlocked && !this.specialIntroLeft && !!battle?.patrol?.rapid?.ammo && !battle.outcome && !this.blastAiming &&
             !this.pauses.size && !this.saves.pending;
     }
     aimPatrolRapid(direction: RoadPoint, origin: RoadPoint = PATROL.rapid.origin, muzzleDistance: number = PATROL.rapid.muzzleDistance) {
@@ -820,7 +1067,7 @@ export class GameSession {
     }
     get patrolDragReady() {
         const battle = this.battle;
-        return !this.specialIntroLeft && !!battle?.patrol?.spin?.canGather && !battle.outcome && !this.blastAiming &&
+        return !this.endlessBlocked && !this.specialIntroLeft && !!battle?.patrol?.spin?.canGather && !battle.outcome && !this.blastAiming &&
             !this.pauses.size && !this.saves.pending;
     }
     setPatrolAiming(active: boolean) {
@@ -834,9 +1081,26 @@ export class GameSession {
             !this.saves.pending && !this.patrolAiming && !this.blastAiming;
     }
     useBattleItem(expected: BattleSimulation) {
-        if (expected !== this.battle || !this.canUseBattleItem || !expected.useBattleItem()) return false;
+        if (expected !== this.battle || !this.canUseBattleItem) return false;
+        if (!expected.useBattleItem()) {
+            if (expected.base.night!.battleItem?.id === XUCHAO_CALL.id) {
+                this.error = "英雄不足，没有可支援的在世英雄";
+                this.changed();
+            }
+            return false;
+        }
         const id = expected.base.night!.battleItem!.id;
-        if (id !== PERMIT.id) this.recordGuide(id === REWIND.id ? "rewindTape" : "callPager");
+        if (id === XUCHAO_CALL.id) this.recordGuide("callHero");
+        else if (id !== PERMIT.id) this.recordGuide(id === REWIND.id ? "rewindTape" : "callPager");
+        this.changed();
+        return true;
+    }
+    get canOpenHeroChest() {
+        return !!this.battle?.heroChestReady && !this.specialIntroLeft && !this.pauses.size &&
+            !this.saves.pending && !this.patrolAiming && !this.blastAiming;
+    }
+    openHeroChest() {
+        if (!this.canOpenHeroChest || !this.battle!.landReinforcement()) return false;
         this.changed();
         return true;
     }
@@ -892,6 +1156,19 @@ export class GameSession {
         const realDelta = Math.min(RULE.frameCap, Math.max(0, delta));
         if (this.pauses.size || !this.battle || this.battle.outcome) return;
         // 累积现实秒。打空弹仓可以在同一帧恢复战场常速，机关枪始终按实际经过的时间推进。
+        if (this.endless?.flow && !this.endlessReview && !this.endlessPicker && this.endless.step === "fight" && (this.endlessLast || this.flightBox)) {
+            this.endlessElapsed += realDelta;
+            if (this.endlessLast && this.endlessElapsed >= ENDLESS.reward) {
+                this.endlessLast = undefined;
+                this.endlessElapsed = 0;
+                this.changed();
+            }
+        }
+        if (this.endlessBlocked) {
+            if (!this.endlessReview && !this.endless?.flow) this.endlessElapsed += realDelta;
+            if (this.endlessLast && this.endlessElapsed >= ENDLESS.reward) { this.endlessLast = undefined; this.changed(); }
+            return;
+        }
         if (this.specialIntroLeft > 0) {
             this.specialIntroLeft = Math.max(0, this.specialIntroLeft - realDelta);
             return;
@@ -905,6 +1182,7 @@ export class GameSession {
             const rapid = battle.patrol?.rapid;
             const previousShots = rapid?.shotsFired;
             const aimingSecond = this.aimingBlastIn === battle && battle.permitPending;
+            this.heroStep.capture(battle);
             battle.step(realStep);
             // 首招先结束，特批瞄准不能变成一次普通埋弹。
             if (aimingSecond && !battle.permitPending) this.aimingBlastIn = null;
@@ -915,6 +1193,8 @@ export class GameSession {
             }
             if (this.collectBattleStep(battle, this.state)) break;
         }
+        // 暂停会清空累积时间。未推进下一步前保持原相位，避免恢复时倒走。
+        this.heroStep.phase = Math.min(1, Math.max(this.heroStep.phase, this.accumulator * this.battleSpeed / RULE.step));
     }
     /** 即时战技和普通战斗步共用入口。试战的击杀不进入正式杂物流程。 */
     private captureCombatFeedback(events: readonly CombatFeedback[]) {
@@ -927,9 +1207,10 @@ export class GameSession {
         this.captureCombatFeedback(battle.feedback);
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
+        if (this.onDungSound && battle.feedback.some(event => event.type === "laotanerHit")) this.onDungSound(true);
         if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
             event.type === "sibeierHit" || event.type === "caodazhuangHit" ||
-            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "maguochengHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") &&
+            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "erjieHit" || event.type === "maguochengHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit") &&
             event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         const spent = state.night?.ammoSpent;
@@ -942,6 +1223,13 @@ export class GameSession {
             ammoDebit ??= clone(state);
             ammoDebit.ammoSupply![kind] = ammoRemaining(ammoDebit, kind) - 1;
             ammoDebit.night!.ammoSpent!.push(kind);
+        }
+        if (this.endless) {
+            if (ammoDebit) this.state = ammoDebit;
+            if (battle.base.endless?.flow) return this.advanceStream(battle, !!battle.outcome);
+            if (!battle.outcome) return false;
+            this.finishEndless(battle, battle.outcome === "WIN");
+            return true;
         }
         if (!battle.outcome) {
             if (!ammoDebit) return false;
@@ -961,13 +1249,15 @@ export class GameSession {
             return;
         }
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
-        const discovery = revealHeroEffects(next, battle.deployedHeroes);
+        const appeared = battle.deployedHeroes;
+        if (battle.heroDrop?.landed !== undefined && !appeared.includes(battle.heroDrop.id)) appeared.push(battle.heroDrop.id);
+        const discovery = revealHeroEffects(next, appeared);
         // 正式失守撤销本场英雄尔币收支。胜利先结算连发，再结算明波，均随同一份候选保存。
         const won = battle.outcome === "WIN";
-        const kidneyCost = won ? battle.caodazhuang?.coinsSpent ?? 0 : 0;
+        const kidneyCost = won ? battle.paidBurstCost : 0;
         if (kidneyCost) spend(next, kidneyCost);
         let gained = 0, lost = 0;
-        for (const change of won ? battle.mingbo?.coinChanges ?? [] : []) {
+        for (const change of won ? battle.pawnChanges ?? [] : []) {
             if (change > 0) {
                 earnCoins(next, change);
                 gained += change;
@@ -1000,7 +1290,7 @@ export class GameSession {
             progress.orders += orders;
             next.summary += `\n收集 ${orders} 份青绿外卖，可到「旭勇宅急送」派送。`;
         }
-        if (won && battle.mingbo?.coinChanges.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
+        if (won && battle.pawnChanges?.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
         next.summary += discovery;
         this.submit(next, false, undefined, consumed);
     }

@@ -37,14 +37,20 @@ export class PatrolSpin {
     private walkTicks: number;
     deployments = 0;
     landing: { at: RoadPoint; actor: number; radius: number } | null = null;
-    readonly radius: number;
+    private readonly baseRadius: number;
+    radius: number;
+    refreshClock(tick: number, scale: number, range: number) {
+        this.radius = this.baseRadius * (1 + range / 100);
+        if (!this.pair.length && !this.target && this.due > tick) this.due = tick + Math.ceil((this.due - tick) * scale);
+    }
     readonly center = SPIN.center;
     private releaseAngle = 0;
 
     constructor(private stats: { damage: number; ticks: number }, rhythm?: WaveRhythm,
-        readonly countdownEntry = false, readonly solo = false, readonly fastFlight = false) {
+        readonly countdownEntry = false, readonly solo = false, readonly fastFlight = false, rangeBonus = 0, public repeats = 0) {
         const balance = rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.spin : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.spin : null;
-        this.radius = balance?.radius ?? SPIN.radius;
+        this.baseRadius = balance?.radius ?? SPIN.radius;
+        this.radius = this.baseRadius * (1 + rangeBonus / 100);
         this.due = stats.ticks;
         this.nextPair = this.planPair();
         this.walkTicks = this.getWalkTicks();
@@ -149,7 +155,8 @@ export class PatrolSpin {
         this.landing = { at, actor: flyer.index, radius: this.radius };
         this.target = null;
         this.pair = [];
-        this.due = tick + this.stats.ticks;
+        this.due = tick + (this.repeats > 0 ? 0 : this.stats.ticks);
+        if (this.repeats > 0) this.repeats--;
         this.nextPair = this.planPair();
         this.walkTicks = this.getWalkTicks();
         return targets.filter(({ enemy, at: foot }) => enemy.hp > 0 && Math.hypot(foot.x - at.x, foot.y - at.y) <= this.radius)

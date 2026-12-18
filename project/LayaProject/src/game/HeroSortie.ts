@@ -80,6 +80,8 @@ export class HeroSortie {
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private started: boolean;
+    extendWhirl(scale: number) { if (this.whirl) this.whirl.radius *= scale; }
+    addChainChance(amount: number) { this.chainChance += amount; }
     private readonly whirl?: { duration: number; pulse: number; cooldown: number; radius: number; rules: ZhizhuoWhirlRules;
         random: SeededRandom; hitEnemies?: Set<number> };
     private whirlAt: number | null = null;
@@ -89,8 +91,8 @@ export class HeroSortie {
     constructor(readonly damage: number, reinforced: boolean, extended?: ExtendedHeroSortie, private readonly solo = false,
         readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
-        whirl?: { pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules },
-        private readonly skillClock?: HeroSkillClock, private readonly chainChance: number = HERO_SKILLS.songlei.chance,
+        whirl?: { radiusBonus?: number; pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules },
+        private readonly skillClock?: HeroSkillClock, private chainChance: number = HERO_SKILLS.songlei.chance,
         readonly singleParalysis = false, readonly singleStrike = false, uniformWalkSpeed?: number) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
@@ -116,8 +118,8 @@ export class HeroSortie {
             const interval = skillClock ? 1 / HERO_SKILLS.zhizhuo.sweepsPerSecond : ZHIZHUO_WHIRL.pulseInterval;
             this.whirl = { duration: toSteps(skill.duration), pulse: toSteps(interval),
                 cooldown: toSteps(skill.cooldown), rules: whirl.rules,
-                radius: whirl.rules === ZHIZHUO_WHIRL.rules ? ZHIZHUO_WHIRL.hitRadius :
-                    whirl.rules === ZHIZHUO_WHIRL.closeRules ? ZHIZHUO_WHIRL.closeRadius : skill.radius,
+                radius: (whirl.rules === ZHIZHUO_WHIRL.rules ? ZHIZHUO_WHIRL.hitRadius :
+                    whirl.rules === ZHIZHUO_WHIRL.closeRules ? ZHIZHUO_WHIRL.closeRadius : skill.radius) * (1 + (whirl.radiusBonus ?? 0) / 100),
                 hitEnemies: cappedZhizhuoWhirl(whirl.rules) ? new Set() : undefined,
                 random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
         }

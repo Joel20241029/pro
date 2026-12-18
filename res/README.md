@@ -6,7 +6,7 @@
 
 先打开 [现役原稿对照页](preview/art-sources.html)，按素材 ID、动作名或路径检索。左图是导入源，右图是发布前的运行散图。可追到独立母图和图集裁框。图层叠加、灯光、角色遮挡和脚点需在游戏场景验收。正式清单以 [manifest.json](manifest.json) 为准，分包只读取白名单。下文历次统计保留各自版本的口径。
 
-2026-12-16 村民系统简化后，共有 1,122 张运行图、53 张预留图、131 组动画、40 页图集。[四张立绘](source/rendered2d/production/villagers-repaint/README.md)和[村民小院](editor/VillagerPanel/README.md)随进村阶段加载。[春日庭院](editor/VillageGarden/README.md)保留秋千、溪流和锦鲤。老坛儿和淡紫儿使用独立背影，曹大壮的金环单独归入守夜特效。美术对照页和制作源不进入游戏包。
+2026-12-16 村民系统简化后，共有 1,122 张运行图、53 张预留图、131 组动画、40 页图集。[四张立绘](source/rendered2d/production/villagers-repaint/README.md)和[村民小院](editor/VillagerPanel/README.md)随进村阶段加载。[春日庭院](editor/VillageGarden/README.md)保留秋千、溪流和锦鲤。淡紫儿使用独立背影，曹大壮的金环单独归入守夜特效。美术对照页和制作源不进入游戏包。
 
 2026-12-14 清理已替换的怪物原稿、旧 3D 源、配方和制作工程资源。现役怪物素材均从 `source/asset_recipe.json` 记录的独立原稿读取。守村与敌情共用现役外观，已开战的场次按保存的战斗规则继续。11 套原生布局和 86 项怪物素材一同经正式流程打包。
 
@@ -54,7 +54,7 @@
 
 沿用 1.0.17 已校准的 [逐帧身体与配饰布局](source/rendered2d/enemy-layouts.mjs)，十个独立原生 prefab、布局和 UUID 保持不变，只同步高清贴图；原生保存记录见 [怪物移动与配饰校准](../doc/tech/38_怪物移动与配饰校准.md)。地图、UI、村民与建筑派生图未变。
 
-沿用 1.0.16 的白天绿色金边圆钮和月亮盾牌，以及守夜暖金圆钮和独立冠心。制作源与确认稿分别位于 [圆形底栏制作源](source/ui/circular-footer/README.md) 和 [守夜控件制作源](source/ui/night-controls/README.md)。主包 PNG 保留像素完全一致的无损编码；底栏状态、布局及上一版验证见 [守夜三按钮与 1.0.16](../doc/tech/37_守夜三按钮与1.0.16.md)。
+白天入口使用[村庄城门](source/ui/circular-footer/README.md)，战技保留[圆形按钮](source/ui/night-controls/README.md)。
 
 ## 当前目录
 

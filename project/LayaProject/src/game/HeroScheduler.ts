@@ -1,3 +1,4 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
@@ -52,6 +53,8 @@ export interface FieldActor {
     canCopyBasic?(tick: number): boolean;
     /** 战前快照锁定形态的英雄可以显式声明本场是远程。 */
     fieldRanged?: boolean;
+    /** 马国成与曹大壮按本场规则冻结的起手和接触距离，调度预判和演员出手共用。 */
+    readonly fieldReach?: { windup: number; hit: number };
     position: RoadPoint;
     damage: number;
     fieldSpeed: number;
@@ -104,7 +107,7 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
         delay: actor.rules!.delay!, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
     if (id === LONGLONG.actorId) return { windup: LONGLONG.note.range, hit: LONGLONG.note.range,
         delay: LONGLONG.note.windup + LONGLONG.note.flight, radius: 0, count: 0, sweep: -1 };
-    if (id === CAODAZHUANG.actorId) return { windup: CAODAZHUANG.shot.range, hit: CAODAZHUANG.shot.range,
+    if (id === CAODAZHUANG.actorId) return { ...actor.fieldReach!,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: -1 };
     if (id === MENGZHAOYI.actorId) return { windup: MENGZHAOYI.shot.range, hit: MENGZHAOYI.shot.range,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: -1 };
@@ -119,7 +122,9 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
         radius: 0, count: ERBAI.crowdTargets - 1, sweep: ERBAI.sweepCos };
     if (id === HANDA.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: actor.fieldRanged ? -1 : HANDA.night.sweep };
-    if (id === MAGUOCHENG.actorId) return { windup: MAGUOCHENG.strike.windupRange, hit: MAGUOCHENG.strike.hitRange,
+    if (id === ERJIE.actorId) return { windup: ERJIE.strike.windupRange, hit: ERJIE.strike.hitRange,
+        delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: ERJIE.strike.sweep };
+    if (id === MAGUOCHENG.actorId) return { ...actor.fieldReach!,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: MAGUOCHENG.strike.sweep };
     if (id === MINGBO.actorId) return { windup: MINGBO.strike.windupRange, hit: MINGBO.strike.hitRange,
         delay: MINGBO_CONTACT_SECONDS, radius: 0, count: 0, sweep: MINGBO.strike.sweep };
@@ -132,7 +137,7 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
     // 常驻调度，进场后守到本场结束。
-    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === MENGZHAOYI.actorId ||
+    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === ERJIE.actorId || id === MAGUOCHENG.actorId || id === MENGZHAOYI.actorId ||
         id === HANDA.actorId || id === CAODAZHUANG.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :

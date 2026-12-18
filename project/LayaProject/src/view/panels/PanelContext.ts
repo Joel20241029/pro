@@ -26,6 +26,7 @@ export type SpendDetails = {
 export type ConfirmMaterial = { image: string; count: number; name: string; avatarOnly?: boolean };
 export type ShopCatalogPage = "heroes" | "patrol" | "tactics";
 export type Panel = {
+    endless?: boolean;
     type: string;
     /** 退出选项只对打开面板时的那一局生效，同一夜重来后关闭旧面板。 */
     nightExitBattle?: BattleSimulation;

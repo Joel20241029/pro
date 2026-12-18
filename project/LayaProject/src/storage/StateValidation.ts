@@ -1,9 +1,12 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
+import { validEndless } from "../game/Endless";
 import { validPatient } from "../game/Clinic";
 import { CLINIC } from "../config/ClinicConfig";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { BBQ } from "../game/Barbecue";
 import { hasPermitPair } from "../game/Tactics";
-import { PAGER, REWIND, PERMIT } from "../config/ShopConfig";
+import { reinforcementForNight } from "../game/HeroTeam";
+import { XUCHAO_CALL, PAGER, REWIND, PERMIT } from "../config/ShopConfig";
 import { AIRDROP, isAirdropRule } from "../config/AirdropConfig";
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
@@ -53,7 +56,7 @@ import { SPECIAL, SPECIAL_IDS, SPECIAL_NIGHTS } from "../config/SpecialNightConf
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { specialEntries } from "../game/SpecialWave";
 import { waveDifficulty } from "../game/WaveDifficulty";
-import { DEFAULT_TACTIC, TACTICS, TACTIC_SLOTS } from "../config/TacticConfig";
+import { DEFAULT_TACTIC, LAOTANER, TACTICS, TACTIC_SLOTS } from "../config/TacticConfig";
 /** 与生成器共用预算配置；覆盖一年末、累计跨年加成及最高挑战档，调难度后不会误拒合法存档。 */
 const MAX_ENEMY_COST = Math.max(...Object.values(ENEMIES).map(e => e.cost));
 function check(v: unknown, message = "存档数据不完整"): asserts v { if (!v) throw new Error(message); }
@@ -283,9 +286,12 @@ export function validateState(s: GameState) {
         check(s.night.airdropRule === undefined || (isAirdropRule(s.night.airdropRule) &&
             s.completed >= AIRDROP.unlockWaves && !!(s.night.activeHero || s.night.activeHeroes?.length)), "空投快照无效");
         const carriedItem = s.night.battleItem;
-        check(carriedItem === undefined || ((carriedItem?.id === PAGER.id && s.night.airdropRule === AIRDROP.rule ||
+        check(carriedItem === undefined || ((carriedItem?.id === XUCHAO_CALL.id && s.completed >= XUCHAO_CALL.unlockWaves &&
+                carriedItem.reinforcement === reinforcementForNight(s) ||
+            carriedItem?.id === PAGER.id && s.night.airdropRule === AIRDROP.rule ||
             carriedItem?.id === REWIND.id && s.completed >= REWIND.unlockWaves ||
             carriedItem?.id === PERMIT.id && s.completed >= PERMIT.unlockWaves && hasPermitPair(s)) &&
+            (carriedItem.id === XUCHAO_CALL.id || carriedItem.reinforcement === undefined) &&
             int(carriedItem.stock, 1) && Number.isSafeInteger(carriedItem.stock)), "战斗道具携带记录无效");
         check(s.night.bambooRule === undefined || (s.night.bambooRule === BAMBOO_COPTER.rule &&
             s.day >= BAMBOO_COPTER.firstWave && !s.wave.special), "竹蜻蜓快照无效");
@@ -297,6 +303,8 @@ export function validateState(s: GameState) {
             (s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyHealthGrowth === ENDLESS_ENEMY_HEALTH.rule), "本场敌人生命成长规则无效");
         check(s.night.enemyMovementRules === undefined || s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
             s.night.combatRules === PERCENT_COMBAT_RULES, "本场敌人移速快照无效");
+        check(s.night.dungRollRules === undefined || s.night.dungRollRules === LAOTANER.scatter.rule &&
+            s.night.paceRules === NIGHT_PACE.rules, "粪球出击规则无效");
         check(s.night.lizardChargeRules === undefined || s.night.lizardChargeRules === LIZARD_CHARGE.rule &&
             s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule, "本场撞头芋冲锋快照无效");
         check(s.night.nanlouBossRules === undefined || s.night.nanlouBossRules === NANLOU_BOSS.rule &&
@@ -366,21 +374,26 @@ export function validateState(s: GameState) {
             ? own(s.night.zhouboDemon, ZHOUBO_DEMON_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[ZHOUBO.actorId], 1)
             : s.night.zhouboDemon === undefined, "本场周博变身快照无效");
+        check(heroes.includes(ERJIE.actorId)
+            ? (s.night.erjieCombat === ERJIE.rule || s.night.erjieCombat === ERJIE.legacy.rule) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+                int(s.night.heroAttack?.[ERJIE.actorId], 1)
+            : s.night.erjieCombat === undefined || carriedItem?.reinforcement === ERJIE.actorId && s.night.erjieCombat === ERJIE.rule, "本场二姐战斗快照无效");
         check(heroes.includes(MAGUOCHENG.actorId)
             ? own(s.night.maguochengCombat, MAGUOCHENG_SLAM_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
                 int(s.night.heroAttack?.[MAGUOCHENG.actorId], 1)
-            : s.night.maguochengCombat === undefined, "本场马国成战斗快照无效");
+            : s.night.maguochengCombat === undefined || carriedItem?.reinforcement === MAGUOCHENG.actorId && s.night.maguochengCombat === MAGUOCHENG.slam.rule, "本场马国成战斗快照无效");
         check(heroes.includes(SIBEIER.actorId)
             ? s.night.sibeierPrayer === SIBEIER.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.heroMovementRules === HERO_UNIFIED_WALK && s.night.paceRules === NIGHT_PACE.rules &&
                 int(s.night.heroAttack?.[SIBEIER.actorId], 1)
             : s.night.sibeierPrayer === undefined, "本场四辈儿祈祷快照无效");
         check(heroes.includes(CAODAZHUANG.actorId)
-            ? s.night.caodazhuangCombat === CAODAZHUANG.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+            ? (s.night.caodazhuangCombat === CAODAZHUANG.rule || s.night.caodazhuangCombat === CAODAZHUANG.legacy.rule) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
                 s.night.returnPoint?.coins === s.coins && int(s.night.heroAttack?.[CAODAZHUANG.actorId], 1)
-            : s.night.caodazhuangCombat === undefined, "本场曹大壮腰爆快照无效");
+            : s.night.caodazhuangCombat === undefined || carriedItem?.reinforcement === CAODAZHUANG.actorId && s.night.caodazhuangCombat === CAODAZHUANG.rule, "本场曹大壮腰爆快照无效");
         check(heroes.includes(MINGBO.actorId)
             ? isMingboCoinRule(s.night.mingboCoins) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
@@ -449,6 +462,17 @@ export function validateState(s: GameState) {
     } else check(s.night === null);
     check(s.rng && int(s.rng.world, 0, 0xffffffff));
     check(s.stats && int(s.stats.births) && int(s.stats.retirees));
+    if (s.endless !== undefined) check(validEndless(s, s.endless), "无尽守村断点无效");
+    if (s.legacy?.endlessKillBest !== undefined) {
+        const b = s.legacy.endlessKillBest;
+        check(b && int(b.kills, 1) && Array.isArray(b.team) && b.team.length > 0 && b.team.length <= 3 &&
+            new Set(b.team).size === b.team.length && b.team.every(id => typeof id === "string" && heroCardId(id)), "无尽击杀纪录无效");
+    }
+    if (s.legacy?.endlessBest !== undefined) {
+        const b = s.legacy.endlessBest;
+        check(b && int(b.waves, 1) && Array.isArray(b.team) && b.team.length > 0 && b.team.length <= 3 &&
+            new Set(b.team).size === b.team.length && b.team.every(id => typeof id === "string" && heroCardId(id)), "无尽纪录无效");
+    }
     check(s.legacy && int(s.legacy.births, s.stats.births) && int(s.legacy.retirees, s.stats.retirees) && int(s.legacy.bestNight, s.completed) && int(s.legacy.nextRun, s.run + 1));
     if (s.dailyTasks !== undefined) check(validDailyTaskDay(s.dailyTasks), "每日任务存档无效");
     check(s.legacy.lastRationDate === null || validGiftDate(s.legacy.lastRationDate));

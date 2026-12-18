@@ -63,8 +63,39 @@ test('Maguocheng unlocks in the regular pool and freezes the recruited actor in 
     validateState(state);
     assert.equal(state.night.maguochengCombat, hero.slam.rule);
     assert.equal(new BattleSimulation(state).maguocheng.damage, hero.damage);
+    assert.deepEqual(new BattleSimulation(state).maguocheng.fieldReach, { windup: 40, hit: 52 });
+    for (const previous of ['MAGUOCHENG_COMBAT_V1', 'MAGUOCHENG_COMBAT_V2']) {
+        state.night.maguochengCombat = previous;
+        validateState(state);
+        assert.deepEqual(new BattleSimulation(state).maguocheng.fieldReach, { windup: 46, hit: 64 });
+    }
     delete state.night.maguochengCombat;
     assert.throws(() => new BattleSimulation(state), /马国成战前快照/);
+});
+
+test('punch windup, both contact ticks and the grab use the same reach as target planning', () => {
+    for (const [rule, windup, hit] of [[hero.slam.rule, 40, 52], ['MAGUOCHENG_COMBAT_V2', 46, 64]]) {
+        for (const special of [false, true]) for (const extra of [0, 1]) {
+            const c = encounter(special, 400, rule);
+            const actor = c.actor;
+            const profile = read('game/HeroScheduler').fieldProfile(hero.actorId, actor);
+            assert.deepEqual([profile.windup, profile.hit], [windup, hit]);
+            const at = c.targets[0].at;
+            actor.position.y = at.y + windup + 1;
+            actor.advance(0, c.targets, c.order);
+            assert.equal(actor.motion, 'idle');
+            actor.position.y = at.y + windup;
+            actor.advance(1, c.targets, c.order);
+            assert.equal(actor.motion, special ? 'slam' : 'attack');
+            c.targets[0].at = { x: actor.position.x, y: actor.position.y - hit - extra };
+            if (special) {
+                actor.advance(1 + tick(hero.slam.grab), c.targets, c.order);
+                assert.equal(!!actor.heldTarget, !extra);
+            } else for (const t of hero.strike.contacts) {
+                assert.equal(!!actor.advance(1 + tick(t), c.targets, c.order), !extra);
+            }
+        }
+    }
 });
 
 test('two punches contact the original target, with no retarget after the first kill', () => {
@@ -112,7 +143,7 @@ test('new slam moves to the held target, expands reach and stuns longer while a 
         c.targets.push({ enemy: edge, at: { x: center.x + 115, y: center.y } });
         for (let t = 0; t < tick(params.land); t++) c.actor.advance(t, c.targets, c.order);
         const hit = c.actor.advance(tick(params.land), c.targets, c.order);
-        const latest = params.rule === hero.slam.rule;
+        const latest = params.rule !== 'MAGUOCHENG_COMBAT_V1';
         assert.deepEqual(hit.at, center);
         assert.deepEqual(c.actor.position, latest ? center : before);
         assert.equal(hit.hurt.some(e => e.seq === edge.seq), latest);

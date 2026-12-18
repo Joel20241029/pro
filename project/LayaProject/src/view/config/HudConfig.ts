@@ -54,16 +54,16 @@ export const HUD = {
     // 仅底部村务按钮使用，地图防塔不再放红点。
     // 所有可操作和新战技红点共用放大 1.5 倍后的尺寸；内收重定中心以保留边框留白。
     actionDot: { size: 42, inset: 14 },
-    // 白天开始守夜及夜间战技共用的圆钮底图。盾牌、战技图标及文字分别叠绘。
+    // 战技按钮使用独立的圆形底图。
     roundButtonSkin: "button_heart_round",
-    /** 白天四项入口等宽对称排列，主按钮保持圆形并为底部手势留出净空。
+    /** 白天四项入口等宽对称排列，主按钮复用村庄城门并为底部手势留出净空。
      */
     footer: {
         // 白天用两张独立的读数牌；整块空白仍属于地图。来敌保留完整牌面的热区。
         info: { x: 25, y: 9, width: 224, height: 42, font: 23, radius: 13 },
         wave: { x: 471, y: 9, width: 224, height: 42, font: 24 },
-        // 盾牌与四字按钮文案居中，保留圆钮边缘留白。
-        start: { x: 274, y: 8, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
+        // 城门略高出金色底板，标题和相邻入口共用底线。
+        start: { x: 274, y: 8, size: 172, icon: 104, iconY: 29, textX: 4, textY: 115, textWidth: 164, textHeight: 35, font: 29 },
         // 城门操作回到地图。两侧各两项，点击区延伸到按钮间隙的中线。
         navigation: { xs: [12, 142, 460, 590], y: 61, width: 118, hitWidth: 130, height: 112,
             icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, dot: { size: 24, inset: 13 } }

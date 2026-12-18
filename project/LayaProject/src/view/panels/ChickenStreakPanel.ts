@@ -52,7 +52,7 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     const busy = failed || moving || !!chest && chest.elapsed < MOTION.shower;
     const scale = Math.min(1, (availableHeight - 18) / SIZE.height);
     const box = ctx.modal(EVENT.title, "", !busy, { width: SIZE.width * scale, height: SIZE.height * scale, hideHeading: true,
-        headerControls: { centerY: 72 * scale, buttonSize: 52 * scale, right: 44 * scale } }, busy ? undefined : HELP);
+        headerControls: { centerY: 53 * scale, buttonSize: 52 * scale, right: 44 * scale } }, busy ? undefined : HELP);
     const root = box.addChild(new Laya.Sprite().size(SIZE.width, SIZE.height).scale(scale, scale));
     root.name = "ChickenStreakPanel";
     root.mouseEnabled = true;
@@ -62,16 +62,7 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
         return label;
     };
     const g = root.graphics;
-    g.drawRoundRect(24, 18, 626, 114, 24, 24, 18, 18, "#744a2d", "#50301f", 3);
-    g.drawRoundRect(30, 22, 614, 100, 17, 17, 16, 16, "#a26738", "#dbac66", 3);
-    g.drawLine(49, 38, 622, 38, "#b97d4a", 2);
-    g.drawLine(49, 109, 622, 109, "#80502e", 2);
-    g.drawCircle(82, 73, 40, "#573722", "#edbd69", 3);
-    ctx.ui.image(root, EVENT.head, 46, 32, 72, 76);
-    const title = center(root, EVENT.title, 139, 36, 396, 72, 52, "#fff4ce");
-    title.name = "ActivityHeaderTitle";
-    title.stroke = 3; title.strokeColor = "#63371f";
-    title.y += title.height / 2 - ctx.ui.glyphInk(title).center;
+    ctx.ui.ribbon(root, EVENT.title, 43, EVENT.head, false, busy ? 0 : 158).name = "ActivityHeaderTitle";
 
     const mapLeft = (SIZE.width - SIZE.map) / 2;
     g.drawRoundRect(mapLeft - 7, SIZE.mapTop - 7, SIZE.map + 14, SIZE.map + 14, 14, 14, 14, 14, "#55633a", "#c59b56", 3);

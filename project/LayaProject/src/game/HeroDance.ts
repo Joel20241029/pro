@@ -34,6 +34,9 @@ export class HeroDance {
         }
     }
 
+    /** 临时龙龙离场即停止团队加速和全场减速。 */
+    stop(tick: number) { this.end = tick; }
+
     get startsAt() { return this.start; }
     get endsAt() { return this.end; }
     active(tick: number) { return this.start <= tick && tick < this.end; }

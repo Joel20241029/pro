@@ -22,7 +22,7 @@ const AIR_HEIGHT = { latest: 116, previous: 69 } as const;
 // 坐摔对白在 720 宽逻辑画布上单行显示。加宽气泡给 36px 字号留出字距和内边距。
 export const MAGUOCHENG_TIP = { width: 360, height: 64, font: 36, seconds: .88 } as const;
 function liftAt(seconds: number, slam: NonNullable<BattleSimulation["maguocheng"]>["slam"]) {
-    const latest = slam.rule === MAGUOCHENG.slam.rule;
+    const latest = slam.followsTarget;
     if (latest) {
         const span = Math.max(0, Math.min(1, (seconds - slam.rise) / (slam.land - slam.rise)));
         return Math.sin(Math.PI * span) ** .86 * AIR_HEIGHT.latest;
@@ -38,7 +38,7 @@ export function maguochengCarryPose(battle: BattleSimulation, seq: number, layou
     const anchor = projectHeroPoint(layout, position), foot = projectBattlePoint(layout, enemyPoint(enemy));
     const scale = heroBodyAppearance(layout, anchor.y, position).size;
     const mix = Math.max(0, Math.min(1, (s - slam.grab) / (slam.rise - slam.grab), (slam.land - s) / (slam.land - slam.fall)));
-    const holdHeight = slam.rule === MAGUOCHENG.slam.rule ? 33 : 36;
+    const holdHeight = slam.followsTarget ? 33 : 36;
     return { x: foot.x + (anchor.x - foot.x) * mix, y: foot.y + (anchor.y - foot.y) * mix,
         depth: anchor.y + (actor.direction === "UP" ? -.03 : .03),
         air: { lift: liftAt(s, slam) * scale + mix * holdHeight * scale, degrees: 0 } };
@@ -99,7 +99,7 @@ export class MaguochengVisuals {
             const { frameScale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const width = this.art.widthForVisibleHeight(`${MAGUOCHENG.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(MAGUOCHENG.actorId, { ...at, direction: dir, walking, travel: heroWalkTravel(hero) },
+            const walkFrame = this.walk.frameAt(MAGUOCHENG.actorId, { ...at, direction: dir, walking, travel: heroWalkTravel(hero, this.stroll) },
                 root + "_walk", width * frameScale, layout, hero ? time / NIGHT_PACE.presentationRate : time);
             const seconds = hero?.motionSeconds ?? 0;
             const attack = hero?.motion === "attack", special = hero?.motion === "slam";
@@ -138,7 +138,7 @@ export class MaguochengVisuals {
         const fx = this.impactNode;
         fx.visible = !!this.impact;
         if (this.impact) {
-            const at = this.impact.event.at, s = projectHeroPoint(layout, at);
+            const at = this.impact.event.at, s = projectBattlePoint(layout, at);
             const age = Math.max(0, time - this.impact.time);
             const radius = this.impact.event.expanded ? MAGUOCHENG.slam.radius : this.battle!.maguocheng!.slam.radius;
             const edge = projectBattlePoint(layout, { x: at.x + radius, y: at.y });

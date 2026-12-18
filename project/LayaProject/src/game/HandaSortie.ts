@@ -27,7 +27,7 @@ export class HandaSortie implements FieldActor {
     };
     readonly copies: HandaCopy[] = [];
     private readonly copyClaims = new Map<number, number>();
-    readonly damage: number;
+    damage: number;
     readonly rules: { range: number; radius: number; splashTargets: number };
     readonly fieldArrivalAt?: RoadPoint;
     basicOnly = false;
@@ -39,7 +39,11 @@ export class HandaSortie implements FieldActor {
     transformAt: number | null = null;
     private nextCopy = 1;
     private readonly copyLifetime: number;
-    private readonly copyDamage: number;
+    private copyDamage: number;
+    setNightDamage(value: number) {
+        this.damage = this.ranged ? handaBraDamage(value) : value;
+        this.copyDamage = Math.floor(value * C.copy.damageRatio);
+    }
 
     constructor(nightDamage: number, readonly ranged: boolean, private readonly road: BattleRoad,
         private readonly walkSpeed: number, normalPace: number) {

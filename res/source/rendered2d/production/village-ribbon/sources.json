@@ -1,0 +1,63 @@
+{
+  "badges": {
+    "task": "651010962739980057",
+    "mode": "gpt2",
+    "prompt": "art-badges.txt",
+    "cut": "651011156684597017",
+    "sheet": "badges-alpha.png",
+    "sha256": "c3f289da257d9e4d562c558fddca41b84f879252a744c01bbe5b395096233b88"
+  },
+  "tabs": {
+    "task": "651010962790311705",
+    "mode": "gpt2",
+    "prompt": "art-tabs.txt",
+    "cut": "651011146333054745",
+    "sheet": "tabs-alpha.png",
+    "sha256": "6884defa84db533c9c7ac86206b8f10e757dddb2910effde031b5adff9505b68"
+  },
+  "medal": {
+    "task": "651010962739958540",
+    "mode": "gpt2",
+    "prompt": "art-medal.txt",
+    "cut": "651011157640898329",
+    "sheet": "medal-alpha.png",
+    "sha256": "6faedc757613cb9f0f77985779b85821acafba4b4bb07d486b05dbb9e9d76881"
+  },
+  "crown": {
+    "task": "651010962723202841",
+    "mode": "gpt2",
+    "prompt": "art-crown.txt",
+    "cut": "651011167354884876",
+    "sheet": "crown-alpha.png",
+    "sha256": "e49f7613509e27b211c7496dd7a9e25b9d73cc6dcdcab798555c4484642ca7ec"
+  },
+  "paper": {
+    "task": "651010962723530521",
+    "mode": "gpt2",
+    "prompt": "art-paper.txt"
+  },
+  "leaf0": {
+    "source": "paper.png",
+    "crop": [
+      0,
+      0,
+      768,
+      768
+    ],
+    "cut": "651011314692395788",
+    "sheet": "leaf0-alpha.png",
+    "sha256": "4688e3fc865ac5d1ea3492bf6a795f55c486367f59502d8f67197dadd9e1cb7f"
+  },
+  "leaf1": {
+    "source": "paper.png",
+    "crop": [
+      768,
+      0,
+      768,
+      768
+    ],
+    "cut": "651011314423981849",
+    "sheet": "leaf1-alpha.png",
+    "sha256": "b404260c5ba6cd50c50850152beb207d5d72dac1be4b42fcebadf2b7e96f185d"
+  }
+}

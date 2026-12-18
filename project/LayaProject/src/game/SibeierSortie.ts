@@ -16,6 +16,7 @@ import type { ErbaiSortie } from "./ErbaiSortie";
 import type { ErnanSortie } from "./ErnanSortie";
 import type { HandaSortie } from "./HandaSortie";
 import type { LonglongSortie } from "./LonglongSortie";
+import type { ErjieSortie } from "./ErjieSortie";
 import type { MaguochengSortie } from "./MaguochengSortie";
 import type { MengzhaoyiSortie } from "./MengzhaoyiSortie";
 import type { MingboSortie } from "./MingboSortie";
@@ -28,7 +29,7 @@ type Ally = Exclude<HeroChoice, typeof C.actorId>;
 type Action = "prayer" | "copy";
 type Cast = { action: Action; target: Ally; start: number; release: number; end: number };
 type Companion = FieldActor & (HeroSortie | DeliverySortie | ErnanSortie | ErbaiSortie | ZhaiyiSortie | XuchaoSortie |
-    LonglongSortie | ZhouboSortie | MingboSortie | HandaSortie | MengzhaoyiSortie | CaodazhuangSortie | MaguochengSortie);
+    LonglongSortie | ZhouboSortie | MingboSortie | HandaSortie | MengzhaoyiSortie | CaodazhuangSortie | MaguochengSortie | ErjieSortie);
 export type SibeierCopy = { id: Ally; actor: Companion; born: number; until: number };
 export type SibeierHit = { type: "sibeierHit"; tick: number; at: RoadPoint; hurt: Enemy[] };
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
@@ -52,7 +53,7 @@ export class SibeierSortie implements FieldActor {
     private routeIndex = 0;
 
     constructor(private readonly road: BattleRoad, seed: number, day: number, private readonly pace: number,
-        private readonly speed: number, private readonly createCopy: (id: Ally) => Companion) {
+        private readonly speed: number, private readonly createCopy: (id: Ally) => Companion, private readonly durationBonus?: Record<string, number>) {
         this.random = { prayer: new SeededRandom(appearanceSeed(C.prayerSeed, seed, day)),
             copy: new SeededRandom(appearanceSeed(C.copySeed, seed, day)) };
     }
@@ -73,6 +74,12 @@ export class SibeierSortie implements FieldActor {
             return { ...base, beforePrayer: base, damage: base.damage * C.prayer.damage,
                 attackSpeed: base.attackSpeed * C.prayer.attackSpeed };
         } };
+    }
+
+    dismissHero(id: HeroChoice) {
+        if (id === C.actorId || this.cast?.target === id) this.cast = undefined;
+        if (id === C.actorId || this.copy?.id === id) this.copy = undefined;
+        if (id === C.actorId || this.blessing?.id === id) this.blessing = undefined;
     }
 
     fieldPatrolAt(tick: number): RoadPoint {
@@ -106,7 +113,7 @@ export class SibeierSortie implements FieldActor {
             return;
         }
         this.ready[action] = cast.start + this.ticks(C[action].interval);
-        const until = tick + this.ticks(C[action].duration);
+        const until = tick + this.ticks(C[action].duration * (1 + (this.durationBonus?.[action] || 0) / 100));
         if (action === "prayer") {
             this.blessing = { id: target, actor, from: tick, until };
         } else {

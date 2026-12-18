@@ -43,6 +43,7 @@ export class Main extends Laya.Script {
     private nightIdleSeconds = 0;
     private memoryWarningPending = false;
     private nightAudioRetained = false;
+    private heardHeroLanding = false;
     private permitSeals = 0;
     private memoryWarning = () => {
         this.memoryWarningPending = true;
@@ -72,6 +73,9 @@ export class Main extends Laya.Script {
         };
         this.session.onHeroHit = () => {
             if (this.session?.state?.settings.music && this.resources.ready("night")) this.music?.heroStrike();
+        };
+        this.session.onDungSound = impact => {
+            if (this.session?.state?.settings.music && this.resources.ready("night")) this.music?.dungSound(impact);
         };
         this.session.onDeliveryHit = () => {
             if (this.session?.state?.settings.music && this.resources.ready("night")) this.music?.deliverySplash();
@@ -148,7 +152,7 @@ export class Main extends Laya.Script {
             this.music?.setEnabled(this.session.state.settings.music);
             const battle = this.session.battle || finishingBattle;
             if (battle !== this.soundBattle) {
-                this.soundBattle = battle; this.heardVolleys = 0;
+                this.soundBattle = battle; this.heardVolleys = 0; this.heardHeroLanding = false;
                 if (battle?.special && this.session.state?.settings.music && this.resources.ready("night"))
                     this.music?.heroDrawSound("reveal");
             }
@@ -160,6 +164,10 @@ export class Main extends Laya.Script {
             const night = this.session.state.phase === "NIGHT" && this.resources.ready("night");
             this.music?.setBattle(night);
             const live = this.session.battle;
+            if (night && live?.heroDrop?.landed !== undefined && !this.heardHeroLanding && !this.session.pauses.size) {
+                this.heardHeroLanding = true;
+                this.music?.heroDrawSound("reveal");
+            }
             // 只跟随两次落章越过的战斗时间点发声。暂停和界面重绘不会重复盖章。
             const age = night ? live?.permitAge : undefined;
             const seals = age === undefined ? 0 : age < PERMIT.stampGap ? 1 : 2;
@@ -174,7 +182,11 @@ export class Main extends Laya.Script {
             }
         }
         this.reclaimIdleNight(this.session?.pauses.has("BACKGROUND") || this.session?.pauses.has("DISABLED") ? 0 : delta);
-        if (this.session?.state && !this.session.saves.pending) this.platform?.syncBestNight(this.session.state.legacy.bestNight);
+        if (this.session?.state && !this.session.saves.pending) {
+            const { bestNight, endlessKillBest } = this.session.state.legacy;
+            this.platform?.syncBestNight(bestNight);
+            if (endlessKillBest) this.platform?.syncBestEndless(endlessKillBest);
+        }
     }
     onDisable() { this.music?.suspend(); this.session?.pause("DISABLED"); }
     onEnable() { this.session?.resume("DISABLED"); }

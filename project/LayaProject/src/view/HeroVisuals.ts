@@ -1,4 +1,3 @@
-import { battleActorScale } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
 import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
@@ -29,7 +28,7 @@ const WHIRL_ART = {
     lift: .32, reach: .62, ellipse: .36, ribbon: .30, sweep: 2.79, wakeSpread: .30,
     curls: 4, curlReach: 1.22, curlSpread: .24, flashTime: .10,
     bottle: "fx_zhizhuo_bottle_trail", bottleLength: .29, bottleWidth: .12, bottleGripOrbit: .36,
-    bottleTrail: [1, .75, .57, .43, .32]
+    bottleTrail: [1, .57]
 } as const;
 
 export class HeroVisuals {
@@ -108,8 +107,7 @@ export class HeroVisuals {
             let mirror = !spinning && direction === "LEFT";
             const root = `${this.model.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const combatPosition = contact?.at ?? nightPose?.position;
-            const at = combatPosition ? projectHeroPoint(layout, combatPosition)
-                : this.stroll.position(layout);
+            const at = combatPosition ? projectHeroPoint(layout, combatPosition) : this.stroll.position(layout);
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
@@ -128,7 +126,7 @@ export class HeroVisuals {
                 frameWidth *= canvas.w / canvas.h;
                 this.walk.reset();
             } else {
-                const travel = heroWalkTravel(nightPose);
+                const travel = heroWalkTravel(nightPose, this.stroll);
                 const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk", travel },
                     root + "_walk", width, layout, time);
                 const attackClip = this.model === HERO ? "_attack" : "_single_attack";
@@ -153,10 +151,9 @@ export class HeroVisuals {
             if (spinning) {
                 const position = nightPose!.position;
                 const { x, y: foot } = projectHeroPoint(layout, position);
-                const width = poseScale * ART.size * battleActorScale(layout, position.y);
-                const bodyWidth = poseScale * ART.size * heroAttachedScale(layout, position);
+                const bodyWidth = width * heroAttachedScale(layout, position);
                 const center = foot - bodyWidth * WHIRL_ART.lift;
-                const radius = width * WHIRL_ART.reach * nightPose!.whirlRangeScale, height = radius * WHIRL_ART.ellipse;
+                const radius = bodyWidth * WHIRL_ART.reach * nightPose!.whirlRangeScale, height = radius * WHIRL_ART.ellipse;
                 const sweep = turns * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
                 const energy = flash ? "#fff0b1" : "#ff8877";
@@ -171,7 +168,7 @@ export class HeroVisuals {
                             if ((sin < 0 ? 1 : 0) !== half) continue;
                             const coreX = cos * radius * (1 + WHIRL_ART.wakeSpread * t);
                             const coreY = sin * height - radius * .48 * t ** 1.5;
-                            const sweepWidth = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75 * (1 - .55 * t);
+                            const sweepWidth = bodyWidth * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75 * (1 - .55 * t);
                             front.push(coreX + cos * sweepWidth * .52, coreY + sweepWidth * .57);
                             back.unshift(coreX - cos * sweepWidth * .58, coreY - sweepWidth * .62);
                             core.push(coreX + cos * sweepWidth * .18, coreY + sweepWidth * .28);
@@ -193,13 +190,13 @@ export class HeroVisuals {
                     }
                     layer.drawLines(x, center, air, i === 0 ? "rgba(255,171,139,.93)" : "rgba(240,65,62,.72)", radius * .055);
                 }
-                // 瓶影固定在近侧五个方向，用原瓶身保持各角度的完整长度和瓶颈形状。
+                // 瓶影保留近侧左右斜向，用原瓶身保持各角度的完整长度和瓶颈形状。
                 const trail = WHIRL_ART.bottleTrail, count = trail.length;
                 const leading = Math.floor(turns * 2 * count) % count;
                 const bottle = this.art.get(WHIRL_ART.bottle);
                 const bottleLength = bodyWidth * WHIRL_ART.bottleLength, bottleWidth = bodyWidth * WHIRL_ART.bottleWidth;
                 for (let i = 0; i < count; i++) {
-                    const a = Math.PI * (1 - i / (count - 1)), cos = Math.cos(a), sin = Math.sin(a);
+                    const a = Math.PI * (1 - (i + .5) / count), cos = Math.cos(a), sin = Math.sin(a);
                     const grip = bodyWidth * WHIRL_ART.bottleGripOrbit;
                     const transform = new Laya.Matrix(cos, sin, -sin, cos, x + cos * grip, center + sin * height * .30);
                     g.drawTexture(bottle, 0, -bottleWidth / 2, bottleLength, bottleWidth, transform,
@@ -210,8 +207,8 @@ export class HeroVisuals {
             }
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
-                const at = projectHeroPoint(layout, hit.at), scale = battleActorScale(layout, hit.at.y);
-                const x = at.x, y = at.y - ART.armY * poseScale * heroAttachedScale(layout, hit.at);
+                const at = projectHeroPoint(layout, hit.at), scale = heroAttachedScale(layout, hit.at);
+                const x = at.x, y = at.y - ART.armY * poseScale * scale;
                 const sweep = hit.strike === 0 ? 1 : -1;
                 const angle = AIM[hit.direction] + sweep * (progress - .5) * .46;
                 const radius = ART.arcRadius * (.82 + .36 * progress) * scale;

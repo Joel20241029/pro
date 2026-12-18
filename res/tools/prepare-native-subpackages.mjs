@@ -13,6 +13,14 @@ const compactAstc = { block: 10, glInternalFormat: 0x93bb };
 const backdropAstc = { block: 12, glInternalFormat: 0x93bd };
 const compressedBackdrops = new Set(['chicken_streak_map', 'express_road', 'bbq_stall', 'clinic_room', 'prologue_desk']);
 
+// 制作端按同一块长比较排布成本。诊所表情保留 8×8，避免发丝和眼睛轮廓损失。
+export function nativeAtlasFormat(group) {
+    if (group === 'clinic') return standardAstc;
+    if (compressedBackdrops.has(group)) return backdropAstc;
+    return group === 'terrain_straight' || group === 'prologue' || group === 'night_bursts' ||
+        atlasGroups[group].category === 'activity' ? compactAstc : standardAstc;
+}
+
 export function nativeResourcePlan(res) {
     const manifest = JSON.parse(fs.readFileSync(path.join(res, 'manifest.json'), 'utf8'));
     const atlas = JSON.parse(fs.readFileSync(path.join(res, 'atlases/frames.json'), 'utf8'));
@@ -29,9 +37,7 @@ export function nativeResourcePlan(res) {
         if (imageExtension.test(source) !== !!page || (page && atlasGroups[page.group]?.stage !== stage))
             throw new Error('图页与分包阶段不符：' + source);
         return { stage, source, bundled, output: source.replace(imageExtension, '.ktx'), page,
-            // 诊所的表情立绘接近原图大小显示，沿用角色的 8×8 编码，保留发丝和眼睛轮廓。
-            astc: page?.group === 'clinic' ? standardAstc : page && compressedBackdrops.has(page.group) ? backdropAstc :
-                page && (page.group === 'terrain_straight' || page.group === 'prologue' || page.group === 'night_bursts' || atlasGroups[page.group].category === 'activity') ? compactAstc : standardAstc };
+            astc: page && nativeAtlasFormat(page.group) };
     }));
     if ([...pages.keys()].some(file => !planned.has('bundles/' + file))) throw new Error('图页没有加入分包');
     return files;

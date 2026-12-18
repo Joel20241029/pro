@@ -248,6 +248,44 @@
       "phoneListeningVerified": false
     },
     {
+      "title": "屎来运转 · 滚动",
+      "source": "source/audio/dung_roll.score.json",
+      "generator": "tools/build-audio.py",
+      "runtimeFile": "audio/dung_roll.mp3",
+      "packageFile": "dung_roll.mp3",
+      "bundle": "battle",
+      "durationSeconds": 0.68,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitrate": "32k",
+      "bytes": 3257,
+      "sha256": "06cf976cf63552f940241542050a143b3d071858664c3944f184e5b42e833790",
+      "sourceSha256": "3d886d06cc4509763df01ed89bab83bffd1f0e2149c010731ffeefaf21bb5d74",
+      "sourcePeak": 0.74,
+      "sourceBoundaryDifference": 0.0,
+      "license": "Original score and synthesis; no third-party samples",
+      "phoneListeningVerified": false
+    },
+    {
+      "title": "屎来运转 · 爆裂",
+      "source": "source/audio/dung_splat.score.json",
+      "generator": "tools/build-audio.py",
+      "runtimeFile": "audio/dung_splat.mp3",
+      "packageFile": "dung_splat.mp3",
+      "bundle": "battle",
+      "durationSeconds": 0.20498866213151928,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitrate": "32k",
+      "bytes": 1272,
+      "sha256": "6f72dccb020c2ed57c348ef0232f0f93aefb70e2ba9f5780486e6260f716b872",
+      "sourceSha256": "a879082860fec60ecc3c1aa5e94b25cb53e6f760109f98f62e46adc9dbc54f32",
+      "sourcePeak": 0.74,
+      "sourceBoundaryDifference": 0.0,
+      "license": "Original score and synthesis; no third-party samples",
+      "phoneListeningVerified": false
+    },
+    {
       "title": "521 · 滚轮加速与三轮制动",
       "source": "source/audio/game521_spin.score.json",
       "generator": "tools/build-audio.py",
@@ -552,5 +590,5 @@
       "phoneListeningVerified": false
     }
   ],
-  "bytes": 374736
+  "bytes": 379265
 }

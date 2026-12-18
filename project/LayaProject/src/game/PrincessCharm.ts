@@ -35,6 +35,10 @@ export class PrincessCharm {
         this.hold = ticks(hold);
     }
 
+    dismissHero(id: HeroChoice) {
+        this.marked.delete(id);
+        this.pending = this.pending.filter(kiss => kiss.hero !== id);
+    }
     get flights(): readonly PrincessKiss[] { return this.pending; }
     mark(hero: HeroChoice, tick: number) {
         const effect = this.marked.get(hero);

@@ -1,0 +1,59 @@
+{
+  "title": "屎来运转 · 爆裂",
+  "authorship": "Original procedural synthesis",
+  "sampleRate": 22050,
+  "durationSeconds": 0.205,
+  "mp3Bitrate": "32k",
+  "bundle": "battle",
+  "synthesis": {
+    "seed": 1217199,
+    "peak": 0.74,
+    "notes": [
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.061,
+        "fromHz": 395,
+        "toHz": 98,
+        "gain": 0.63,
+        "decay": 2
+      },
+      {
+        "voice": "water",
+        "at": 0.002,
+        "length": 0.14,
+        "fromHz": 210,
+        "toHz": 65,
+        "gain": 1,
+        "decay": 2
+      },
+      {
+        "voice": "bubble",
+        "at": 0.011,
+        "length": 0.105,
+        "fromHz": 397,
+        "toHz": 95,
+        "gain": 1.2,
+        "decay": 1.5
+      },
+      {
+        "voice": "bubble",
+        "at": 0.068,
+        "length": 0.114,
+        "fromHz": 420,
+        "toHz": 880,
+        "gain": 0.56,
+        "decay": 2
+      },
+      {
+        "voice": "bubble",
+        "at": 0.105,
+        "length": 0.085,
+        "fromHz": 665,
+        "toHz": 310,
+        "gain": 0.31,
+        "decay": 2
+      }
+    ]
+  }
+}

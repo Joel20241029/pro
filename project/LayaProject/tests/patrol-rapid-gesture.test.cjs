@@ -41,7 +41,7 @@ test("the lower area accepts a tap or drag while the tactic button, cancellation
         const game = { patrolRapidReady: true, aimPatrolRapid(...args) { aims.push(args); return true; },
             firePatrolRapid(...args) { taps.push(args); return true; },
             stopPatrolRapid() { stops++; }, setPatrolAiming(active) { slow = active; }, get patrolAiming() { return slow; } };
-        const art = { ready: () => true, applyFrame(node,id,size) { assert.equal(id,"fx_patrol_uh"); node.size(size,size); } };
+        const art = { ready: () => true, applyFrame() { assert.fail("rapid hit should not request a text texture"); } };
         const cue = new PatrolThrowCue(world, game, art), battle = { patrol: { rapid: { capacity: PATROL.rapid.capacity, direction: {x: 0, y: -1} } }, tactics: [{}] };
         const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, statusBarHeight: 22 }, { width: 0, height: 0 });
         const cy = layout.gateY - RAPID_ROOF_LIFT;
@@ -91,18 +91,21 @@ test("the lower area accepts a tap or drag while the tactic button, cancellation
         cue.update(layout, battle, [], 6, false);
         cue.move(ev(390, cy+80));
         assert.equal(aims.length, 4, "refill needs a fresh gesture");
-        assert.equal(cue.hasRapidWords, false);
+        assert.equal(cue.hasRapidImpact, false);
         const hit = (index, hp) => ({type:"patrol", index, enemy:{hp}, at:{x:355,y:504}});
         cue.update(layout, battle, [hit(0, 15), hit(1, 0)], 7, false);
-        assert.equal(cue.rapidWords.filter(w => w.node.visible).length, 1, "one word per magazine");
+        assert.equal(cue.hasRapidImpact, true);
+        cue.update(layout, battle, [hit(2, 0)], 7.35, false);
+        assert.equal(cue.hasRapidImpact, true);
+        cue.update(layout, battle, [], 7.36, false);
+        assert.equal(cue.hasRapidImpact, false, "another hit must not extend the 0.36 s window");
         cue.update(layout, battle, [], 7.4, false);
-        assert.equal(cue.hasRapidWords,false);
+        assert.equal(cue.hasRapidImpact,false);
         cue.update(layout, battle, [hit(2,0)], 8, false);
-        assert.equal(cue.hasRapidWords, false, "later hits do not restart the word");
+        assert.equal(cue.hasRapidImpact, false, "later hits do not restart the window");
         cue.update(layout, battle, [hit(PATROL.rapid.capacity + 1, 5)], 12, false);
-        assert.equal(cue.hasRapidWords, true, "first hit after a missed shot in the next magazine");
-        assert.equal(cue.rapidWords.length, 1, "reuse a finished sprite");
+        assert.equal(cue.hasRapidImpact, true, "first hit after a missed shot in the next magazine");
         cue.update(layout, null, [], 12, false);
-        assert.equal(cue.hasRapidWords,false);
+        assert.equal(cue.hasRapidImpact,false);
     } finally { global.Laya=old; }
 });

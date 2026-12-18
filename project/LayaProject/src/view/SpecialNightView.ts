@@ -33,7 +33,7 @@ function crest(ui: UiWidgets, art: SpriteFrames, wave: NonNullable<GameState["wa
     }
     const kinds: EnemyKind[] = id === "TWINS" ? wave.entries.filter(e => ENEMIES[e.kind].boss).map(e => e.kind) :
         [id === "BOWLING" ? "enemy_boar" : wave.entries[0].kind];
-    if (!ready) ui.image(badge, "icon_night_shield", -r*.66, -r*.66, r*1.32);
+    if (!ready) ui.image(badge, "gate_stone_closed", -r*.66, -r*.66, r*1.32);
     else for (let i=0; i<kinds.length; i++) {
         const frame = art.frameId(enemyPreview(kinds[i], true).art + "_walk", 0, false);
         const size = r * (kinds.length > 1 ? 1.19 : 1.66);
@@ -50,7 +50,7 @@ export function specialPreview(ui: UiWidgets, parent: Laya.Sprite, center: numbe
     chip.graphics.drawRoundRect(0, 0, 206, 43, 19,19,19,19, violet, honey, 3);
     chip.graphics.drawPoly(103, 42, [-11,-1,0,10,11,-1], honey);
     for (const x of [19,187]) chip.graphics.drawPoly(x, 21, sparkle, honey);
-    line(ui, chip, "今晚有点怪", 28,0,150,42,27,ivory);
+    line(ui, chip, "这波有点怪", 28,0,150,42,27,ivory);
 }
 
 export const specialCardHeight = 284;

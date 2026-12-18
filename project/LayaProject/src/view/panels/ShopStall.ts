@@ -130,8 +130,9 @@ export function drawShopStall(ctx: PanelContext, panel: Panel, box: Laya.Sprite,
 
 /** 商品卡的价格、余量和开放条件占不同位置。只负责画卡，交易入口固定在货架下方。 */
 export function drawShopTile(ctx: PanelContext, tile: Laya.Sprite, item: { icon: string; name: string },
-    selected: boolean, battle: boolean, ammo: boolean, unlock: number | undefined, stock: number | undefined,
-    remaining: number, price: number, affordable: boolean) {
+    card: { selected: boolean; battle: boolean; ammo: boolean; unlock?: number; stock?: number;
+        remaining: number; price: number; affordable: boolean }) {
+    const { selected, battle, ammo, unlock, stock, remaining, price, affordable } = card;
     const { width, height } = tile, locked = unlock !== undefined;
     const edge = selected ? "#c26f17" : locked ? "#aa9679" : "#ae8044";
     if (selected) rounded(tile, -4, -4, width + 8, height + 8, 23, "#ffcf46", "#ad5d1f", 3);

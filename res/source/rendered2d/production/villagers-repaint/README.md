@@ -9,6 +9,6 @@
 | `hd_baby_idle_1` | 69 × 83 | ![孩子](../../../../runtime/characters/hd_baby_idle_1.png) |
 | `hd_elder_chair` | 72 × 96 | ![老人](../../../../runtime/characters/hd_elder_chair.png) |
 
-另外三张独立背影保留 144 × 144 原有取景和脚点，供老坛儿冲锋和淡紫儿旋转技能使用。它们保持 `hd_blue_up_idle`、`hd_red_up_idle`、`hd_elite_male_up_idle` 这三个 ID，均无配套村民动作。
+淡紫儿旋转技能单独保留 `hd_elite_male_up_idle` 的 144 × 144 取景和脚点。
 
-[定格对照表](review-frames.json) 的 `master` 和 `rectangle` 记录在 `masters/` 七张整稿中的原始选区。`cels/` 是可单独编辑的透明定格片。调整定格时一并更新[正式配方](../../../asset_recipe.json)中的选区、可见像素裁框、尺寸、脚点及源 SHA-256。按[资源说明](../../../../README.md#重建与迭代)构建后，通过[原稿对照页](../../../../preview/art-sources.html)检查运行图与图集位置。
+[定格对照表](review-frames.json) 的 `master` 和 `rectangle` 记录在 `masters/` 五张整稿中的原始选区。`cels/` 是可单独编辑的透明定格片。调整定格时一并更新[正式配方](../../../asset_recipe.json)中的选区、可见像素裁框、尺寸、脚点及源 SHA-256。按[资源说明](../../../../README.md#重建与迭代)构建后，通过[原稿对照页](../../../../preview/art-sources.html)检查运行图与图集位置。

@@ -193,8 +193,8 @@ export class VillageBreeze {
                 [662, gate * .77], [579, gate + yard * .41]];
             clusters.forEach(([x, y], i) => {
                 const node = add("CanopyShade", x, y);
-                for (let j = 0; j < 24; j++) {
-                    const angle = j * 2.4 + i, reach = Math.sqrt(j / 24);
+                for (let j = 0; j < 12; j++) {
+                    const angle = j * 2.4 + i, reach = Math.sqrt(j / 12);
                     const u = Math.cos(angle) * 88 * reach, v = Math.sin(angle) * 37 * reach + u * .22;
                     const r = 17 - 8 * reach;
                     node.graphics.drawEllipse(u, v, r, r * .53, "#274819", null, 0);
@@ -213,8 +213,7 @@ export class VillageBreeze {
             });
         } else {
             // 萤火只在两侧林缘和门后草坪活动，避开中央交战区、城门血条与旋转操作区。
-            const spots = [[32,.09],[112,.19],[634,.10],[676,.28],[84,.43],[48,.56],[604,.51],
-                [109,.65],[655,.69],[42,.80],[60,1.23],[546,1.36],[150,1.72],[662,1.84]];
+            const spots = [[32,.09],[634,.10],[84,.43],[655,.69],[60,1.23],[662,1.84]];
             for (const [x, row] of spots) {
                 const y = row < 1 ? gate * row : gate + yard * (row - 1);
                 const node = add("Firefly", x, y);

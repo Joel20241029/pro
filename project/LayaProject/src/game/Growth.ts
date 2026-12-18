@@ -6,7 +6,7 @@ export interface UpgradeCost { coins: number; }
 /** 规则、预览和存档校验共用成长计算。 */
 export function levelPower(level: number) { const n = level - 1; return 1 + GROWTH.powerLinear * n + GROWTH.powerQuadratic * n * n; }
 export function enemyPower(day: number) { return 1 + Math.max(0, day - GROWTH.enemyStartDay) / GROWTH.enemyLevelNights; }
-export function gateCapacity(s: GameState) { return Math.ceil(RULE.gateMax * levelPower(s.gateLevel)); }
+export function gateCapacity(s: GameState) { return Math.ceil(RULE.gateMax * levelPower(s.gateLevel)) + (s.phase === "NIGHT" && s.endless?.boosts.capacity || 0); }
 export function upgradeCost(kind: UpgradeKind, level: number): UpgradeCost {
     const [base, linear, quadratic] = GROWTH.costs[kind], n = level - 1;
     return { coins: base + linear * n + quadratic * n * n };

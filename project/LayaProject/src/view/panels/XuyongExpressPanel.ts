@@ -49,7 +49,7 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
     const before = motion?.beforeDelivered ?? progress?.delivered ?? 0;
     const scale = Math.min(1, (availableHeight - 20) / SIZE.h);
     const box = ctx.modal(EVENT.title, "", true, { width: SIZE.w * scale, height: SIZE.h * scale, hideHeading: true,
-        headerControls: { centerY: 58.5 * scale, buttonSize: 52 * scale, right: 34 * scale } }, HELP);
+        headerControls: { centerY: 48 * scale, buttonSize: 52 * scale, right: 34 * scale } }, HELP);
     const root = box.addChild(new Laya.Sprite().scale(scale, scale).size(SIZE.w, SIZE.h));
     root.name = "XuyongExpressPanel";
     root.mouseEnabled = root.mouseThrough = true;
@@ -62,14 +62,7 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
         label.valign = "middle";
         return label;
     };
-    g.drawRoundRect(24, 20, w - 48, 77, 18, 18, 18, 18, "#4f785e", "#2e5140", 3);
-    g.drawLine(40, 29, w - 40, 29, "#8eb28a", 2);
-    const titleWidth = 330;
-    const title = singleLine(root, EVENT.title, (w - titleWidth) / 2, 30.5, titleWidth, 56, 44, "#fff5d4");
-    title.name = "ActivityHeaderTitle";
-    title.align = "center";
-    title.y += title.height / 2 - ctx.ui.glyphInk(title).center;
-    ctx.ui.image(root, EVENT.meal, 42, 28, 61);
+    ctx.ui.ribbon(root, EVENT.title, 38, EVENT.meal, false, 148).name = "ActivityHeaderTitle";
 
     const scene = root.addChild(new Laya.Sprite().pos(30, 116).size(sceneW, sceneH));
     scene.scrollRect = new Laya.Rectangle(0, 0, sceneW, sceneH);
@@ -126,7 +119,6 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
     opened.visible = false;
     singleLine(chest, "终极提成", 98, 13, 143, 34, 27, C.ink).name = "ExpressCoinRewardTitle";
     const bonusIcon = ctx.ui.iconValue(chest, "icon_coin", `+${EVENT.bonusCoins}`, 98, 50, 141, 34, C.timber, 30, "left");
-    const particles = chest.addChild(new Laya.Sprite()).pos(50, 53);
 
     const hero = ledger.addChild(new Laya.Sprite().pos(LEDGER.hero.x, LEDGER.hero.y).size(LEDGER.hero.w, LEDGER.hero.h));
     hero.name = "ExpressHeroReward";
@@ -182,7 +174,7 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
             weather.graphics.clear();
             if (part === 1 && usingBoard) {
                 weather.graphics.drawRect(0, 0, sceneW, sceneH, "rgba(39,68,84,.33)");
-                for (let i = 0; i < 40; i++) {
+                for (let i = 0; i < 20; i++) {
                     const x = (i * 113 + sceneW - (t * 90) % sceneW) % sceneW, y = (i * 71 + t * 400) % sceneH;
                     weather.graphics.drawLine(x, y, x - 9, y + 21, "rgba(226,250,255,.65)", 1.8);
                 }
@@ -203,13 +195,6 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
                 const gotCard = (s.heroCards?.cards[EVENT.bonus.hero] ?? 0) > playback.beforeCards;
                 card.text = gotCard ? "已获得 × 1" : "本次未掉卡";
                 status.text = "终极提成已到账";
-                particles.graphics.clear();
-                const fade = Math.min(1, (t - MOTION.open) / .85);
-                for (let i = 0; i < 11; i++) {
-                    const angle = 2 * Math.PI * i / 11;
-                    particles.graphics.drawCircle(Math.cos(angle) * (28 + 54 * fade), Math.sin(angle) * (23 + 39 * fade),
-                        6 * (1 - fade), "#f9d671");
-                }
             }
         }
         if (!playback.flying && t >= (delivery ? MOTION.arrive : MOTION.open)) {

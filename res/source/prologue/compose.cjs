@@ -25,8 +25,30 @@ const scratch=Array.from({length:6400},()=>[rnd()*1240,rnd()*916,rnd(),rnd()])
 async function load(){
  art.desk=await loadImage('desk.png')
  art.friends=await loadImage('friends.png')
+ // 各自从合影中取 480 像素方形参考区，按原显影轮廓裁切并扣除前排遮挡，统一在相纸调色前绘入。
+ const replacements=[['songlei',960,64],['caodazhuang',714,28],['maguocheng',400,250],['zhizhuo',488,544],['xuchao',240,544],['delivery',472,24],['handa',68,32]]
+ art.portraits=[]
+ for(const [name,x,y] of replacements){
+  const master=await loadImage(name+'-master.png')
+  const index=friends.findIndex(([id])=>id===name)
+  art.portraits.push(surface(1536,1024,g=>{
+   g.clip(new Path2D(friends[index][3]))
+   g.drawImage(master,x,y,480,480)
+   g.globalCompositeOperation='destination-out'
+   for(const [,,,path] of friends.slice(index+1))g.fill(new Path2D(path))
+  }))
+ }
+ // 二姐的透明边界同时作为显影遮片。
+ const boxer=await loadImage('erjie-master.png')
+ art.boxer=surface(1536,1024,g=>{
+  g.drawImage(boxer,-90,61,397,397)
+  g.globalCompositeOperation='destination-out'
+  for(const [id,,,path] of friends)if(id==='handa'||id==='erbai')g.fill(new Path2D(path))
+ })
  art.print=surface(1176,784,g=>{
   g.drawImage(art.friends,0,0,1176,784)
+  for(const person of art.portraits)g.drawImage(person,0,0,1176,784)
+  g.drawImage(art.boxer,0,0,1176,784)
   let data=g.getImageData(0,0,1176,784),d=data.data,noise=seed(9645)
   for(let i=0;i<d.length;i+=4){
     const r=d[i],k=d[i+1],b=d[i+2],v=.26*r+.62*k+.12*b, n=(noise()+noise()-1)*12
@@ -95,6 +117,10 @@ function register(id,file,sw,sh,width=sw,height=sh,x=0,master=file){
  const digest=path=>require('node:crypto').createHash('sha256').update(fs.readFileSync(path)).digest('hex')
  const provenance={sourceHash:digest(file)}
  if(master!==file)Object.assign(provenance,{master:'source/prologue/'+master,masterHash:digest(master)})
+ for(const name of ['songlei','erjie','caodazhuang','maguocheng','zhizhuo','xuchao','delivery','handa'])if(id.endsWith('_'+name)){
+  const file=name+'-master.png'
+  Object.assign(provenance,{master:'source/prologue/'+file,masterHash:digest(file)})
+ }
  id='prologue_'+id
  assets.push({id,label:id,category:'prologue',categoryLabel:'开村 · 那年夏天',path:'runtime/prologue/'+id+'.png',
   width,height,pivot:{x:width/2,y:height/2},sourceSheet:sheet,sourceRect:{x,y:0,w:sw,h:sh},
@@ -107,13 +133,14 @@ function layer(name,c,w=c.width,h=c.height,master){
 const friends=require('./friends.cjs')
 // 共用相纸的色调、噪点、折痕和印刷区域。开场的风景失焦层不含相框和题字。
 function portraits(){
- const masks=friends.map(([,,,path])=>new Path2D(path))
+ const masks=friends.map(([,,,path])=>path&&new Path2D(path))
  // 从整组轮廓一次挖空，避免相邻人物的抗锯齿边相减后在缝里漏出清晰线条。
  const silhouettes=surface(w,h,g=>{
   g.translate(32,32);g.scale(1176/1536,784/1024)
   // 边缘略向外扩，盖住发梢与衣角，仍在下方朦胧片的 12 像素出血内。
   g.lineWidth=12
-  for(const path of masks){g.fill(path);g.stroke(path)}
+  g.drawImage(art.boxer,0,0)
+  for(const path of masks)if(path){g.fill(path);g.stroke(path)}
  })
  const mount=surface(w,h,g=>{
   g.drawImage(art.paper[2],0,0)
@@ -134,7 +161,9 @@ function portraits(){
    g.save()
    g.beginPath();g.rect(32,32,1176,784);g.clip()
    g.translate(32,32);g.scale(1176/1536,784/1024)
-   g.fillStyle='white';g.fill(masks[i])
+   g.fillStyle='white'
+   if(id==='erjie')g.drawImage(art.boxer,0,0)
+   else g.fill(masks[i])
    g.globalCompositeOperation='destination-out'
    for(const path of masks.slice(i+1))g.fill(path)
    g.restore()

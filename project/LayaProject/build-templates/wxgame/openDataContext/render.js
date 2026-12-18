@@ -20,14 +20,16 @@ const style = {
     headLabel: { color: '#fff7df' },
     avatar: { width: 112, height: 112, borderRadius: 20 },
     avatarSpace: { width: 112, height: 112, borderRadius: 20, backgroundColor: '#dce6b7' },
+    playerInfo: {width:242,height:100,flexDirection:'column'},
+    team: {width:222,height:44,lineHeight:44,marginLeft:20,fontSize:20,color:'#725633',textOverflow:'ellipsis'},
     name: { width: 222, height: 48, lineHeight: 48, marginLeft: 20, fontSize: 31, color: '#53372b', textOverflow: 'ellipsis' },
     tip: { width: 600, height: 50, lineHeight: 50, textAlign: 'center', fontSize: 24, color: '#53372b' },
     message: { width: 600, height: 80, lineHeight: 80, fontSize: 28, color: '#53372b', textAlign: 'center' },
     spacer: { width: 600, height: 230 }
 };
-function template(rows, invalid) {
-    const entries = rows.length ? rows.map((row, i) => `<view class="row ${i % 2 ? 'alternate' : ''}"><text class="rank" value="${row.rank}"/>${row.avatarUrl ? `<image class="avatar" src="${escape(row.avatarUrl)}"/>` : '<view class="avatarSpace"/>'}<text class="name" value="${escape(row.nickname)}"/><text class="score" value="${row.score} 波"/></view>`).join('') : '<text class="message" value="暂未读取到可显示的排行记录"/>';
-    return `<view class="root"><view class="header"><text class="rank headLabel" value="名次"/><text class="player headLabel" value="同玩好友"/><text class="score headLabel" value="最高波数"/></view><scrollview class="list" scrollY="true">${entries}</scrollview><text class="tip" value="${invalid ? `${invalid} 条异常成绩未参与排名` : '上下滑动查看 · 同分并列' }"/></view>`;
+function template(rows, invalid, endless = false) {
+    const entries = rows.length ? rows.map((row, i) => `<view class="row ${i % 2 ? 'alternate' : ''}"><text class="rank" value="${row.rank}"/>${row.avatarUrl ? `<image class="avatar" src="${escape(row.avatarUrl)}"/>` : '<view class="avatarSpace"/>'}${row.team ? `<view class="playerInfo"><text class="name" value="${escape(row.nickname)}"/><text class="team" value="${escape(row.team)}"/></view>` : `<text class="name" value="${escape(row.nickname)}"/>`}<text class="score" value="${row.score} ${endless ? "只" : "波"}"/></view>`).join('') : '<text class="message" value="暂未读取到可显示的排行记录"/>';
+    return `<view class="root"><view class="header"><text class="rank headLabel" value="名次"/><text class="player headLabel" value="同玩好友"/><text class="score headLabel" value="${endless ? "最高击杀" : "最高波数"}"/></view><scrollview class="list" scrollY="true">${entries}</scrollview><text class="tip" value="${invalid ? `${invalid} 条异常成绩未参与排名` : '上下滑动查看 · 同分并列' }"/></view>`;
 }
 function status(lines) { return `<view class="root"><view class="spacer"/>${lines.map(line => `<text class="message" value="${escape(line)}"/>`).join('')}</view>`; }
 module.exports = { style, template, status, escape, decode };

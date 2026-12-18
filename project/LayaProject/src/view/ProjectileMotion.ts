@@ -1,4 +1,4 @@
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleScreenY, projectBattlePoint } from "./BattleProjection";
 import { BattleSimulation, Enemy, Shot } from "../game/BattleSimulation";
 import { RULE, PADS, TOWERS } from "../game/GameConfig";
 import { GroundPoint, towerLaunch } from "./VillageScene";
@@ -103,7 +103,7 @@ export class ProjectileMotion {
             const ground = layout ? projectBattlePoint(layout, at) : at;
             const y = ground.y, scale = layout ? battleActorScale(layout, at.y) : 1;
             const event = feedback?.shots.get(shot);
-            const recoil = event && !fixed ? feedback!.patrolRecoil(event.target, layout ? layout.worldY(at.y + 1) - y : 1) : undefined;
+            const recoil = event && !fixed ? feedback!.patrolRecoil(event.target, layout ? y - battleScreenY(layout, at.y - 1) : 1) : undefined;
             const air = event && !fixed ? feedback!.patrolAir(event.target) : undefined;
             const target = { x: ground.x + (recoil?.x ?? 0), y: y + (recoil?.y ?? 0) - lift * scale - (air?.lift ?? 0) };
             // step 完成后 tick 已加一；最后一次 step 新发射的弹道年龄为零。只读实际 tick，暂停/倍速天然同步。

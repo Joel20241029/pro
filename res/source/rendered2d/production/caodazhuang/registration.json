@@ -1,0 +1,801 @@
+{
+  "edition": "caodazhuang · 2026-12-17",
+  "authoringCanvas": [
+    480,
+    424
+  ],
+  "pivot": [
+    240,
+    400
+  ],
+  "runtimeScale": 0.25,
+  "left": "mirror right",
+  "masters": {
+    "masters/cdown.png": {
+      "path": "source/rendered2d/production/caodazhuang/masters/cdown.png",
+      "sha256": "acfaca2600dc39fb0315b9ae18c6120148db668841d955634f26eddec83becac",
+      "generator": "AIArt",
+      "taskId": "650936719733953292",
+      "reference": [
+        {
+          "file": "cdown-poses.png",
+          "sha256": "88455b5d7752f2c40cc889f14236d22c92ed51ed196a77cf8d85b8a3cb73992f"
+        },
+        {
+          "file": "cmodelB.png",
+          "sha256": "9872fef2fbf1d13d8ccfc2d02291a075b61595e535c6ccdbd67088fa161cddac"
+        },
+        {
+          "file": "0.png",
+          "sha256": "558777ae268296907148e10808f1ed3086e244a6bf7159a5e67dd8ae2997534e"
+        },
+        {
+          "file": "songlei.png",
+          "sha256": "58fb0ae2ea26ae3fa813c2d8c736a010315a14134217576d5168e52eccef013a"
+        }
+      ],
+      "prompt": "# 代代守村 · 英雄原画与动作交付要求\n\n**第一原则**  新做和修改任何英雄都以提供的黑发双棒宋大夫定稿为脸身比第一参照。保持宋大夫本人定稿的脸、身体、腿长和体态。其他英雄只对齐尺寸，禁止照搬他的发型、眼镜、服装和武器。\n\n按末尾本次任务的参考图分工、用途、方向与格位绘制。只输出本次要求的画面，不把制作说明、测量线、编号或色卡画进图中。单张立绘和场景不需要排动作格。以下规则仅应用于本次可见的内容。\n\n## 角色与脸身比\n\n宋大夫标准正面站姿换算到相同尺度时，脸颊宽、自然额际至下巴、下巴至鞋底三项约为 82∶74∶69。数值用于对照，角色之间允许自然差别。优先保持参照图的实际观感，不因发型、动作透视或服饰改变脸与身体的大小。\n\n- 人物设定与定稿决定身份、性格、年龄、脸型、眉眼、表情、发型、体态、衣服、鞋和装备。宋大夫负责比例，四辈儿只辅助参照画风，不能照搬他们的脸、服装或道具。保持项目手绘质感、描边层次、色彩和光影，缩到游戏大小仍能认出角色。\n- 所有英雄采用同一把尺。以宋大夫定稿正面自然站姿为标尺，同机位、同地面、同游戏显示尺度下，脸的宽高和身体长度都应分别接近。脸宽取两侧脸颊外缘，脸高取自然额际至下巴，身体从下巴至承重脚鞋底。额头被刘海挡住时，辅看眼线至下巴、眼距与脸颊宽。头发、蓬松发髻、帽子、耳朵、镜框、头饰、武器、坐骑、影子均不计入脸身比。禁止因发型变高就把人物整体缩小。保留短躯干短腿和个人体型差异。\n- 全套共用同一套三视图。正面五官朝镜头，背面只见后脑与后颈，纯侧面朝指定方向。转身保持脸部体积、耳位、衣领、肩宽和肢体长度。锁定发际、眉形、眼距、嘴型和配件。表情变化只在指定格发生。\n\n## 逐帧一致性\n\n- 同一材质全程共用光源、曝光、白平衡和色板。锁定发区暗部、中间调、发卷高光的相对位置与强度，额头、脸颊、两耳、下巴、衣料、鞋和武器色泽一致。禁止某一格突然变灰、变红、变白又恢复。除非指定，不把命中闪光、粒子、阴影或场景光效画进人物。\n- 固定镜头、焦距、透视与地面线，不随行走自动推近或拉远。每格一名完整角色，四周留出透明或指定背景的干净边距，头发、武器和鞋不碰边、不串格。动作只改变姿势，禁止拉伸、粘贴换头、局部变形和重影。\n- 走路两步一循环，依次落脚、承重、过脚、蹬离，左右腿交替，对侧摆臂。支撑脚跟住地面，离地脚抬起后自然落下。避免顺拐、滑步、悬空、膝盖反折、脚掌翻跳或两步同脚。重心随支撑连续起伏，起步、停步、两次过脚和循环首尾都能自然衔接。\n- 出手从待机自然蓄力，依次加速、命中、卸力、收招。动作幅度服从定稿。双手、手指、腕肘、握点、道具数量和尖端朝向要连续，不能换手、穿模或突然变长。正面用适度透视表达纵深，不靠手掌或武器骤然放大。每个动作以原正式版本为基准，必要时只增补 1～2 格。保留起手、命中、卸力、回正的原时点，过渡只插在相邻关键姿势之间。按真实运动轨迹重画，禁止复制静帧凑数。保持规定的接触相位、总时长和收招落点。\n- 自查每格与前后格、末格与首格、走停走攻和转向时的脸、身体、发色、脚底、手脚轨迹、遮挡与装备。返修只重绘指定的完整原画，保持已确认的造型、机位、动作和未要求变化的背景物件。场景化人像保持本场景构图、人物关系、原有遮挡与表演。\n\n## 本次任务\n\n《代代守村》伦巴腰王曹大壮，中年村民，圆脸，头顶秃、后脑有一圈深棕色头发，脑门两条纹，浓黑八字眉，忧愁无辜大眼睛，委屈微张嘴，正面下巴画面左边一颗黑痣。蓝色白滚边背心，胸口小白图案，略鼓的肚皮，褐色短裤，深棕布鞋白底。保留原来五官辨识度，游戏Q版，不能写实。\n按图1一模一样的排布，生成纯白底、规整等距的完整全身游戏精灵动作表，四列三行、共12个人物。图1只提供动作顺序，要求一对一照搬每格人物手、脚、装备姿势，不能沿用图1的比例和质感。图2才是人物当前三视定稿，图3是本次唯一同向定稿。严格照图3锁定脸的大小比例、身体和脚长、眉眼嘴、头发色形和一切衣装。图4只参考脸与身体比例，舍弃图4衣物和装备。图3的腿再略短一点点，双颊更加饱满宽，脸加宽6%，保持脸宽大于身长，脸颊宽比下巴至脚底为1.19比1。所有格都是正面朝镜头，保持同一机位、同一大小，控制左右偏移和纵向起伏。每格一个完整人物四周留白，禁止相互接触，白底不画阴影，禁止光效、文字、参考线与格线。自左到右，从上到下，第1格空手自然站立，第2至7格空手行走，两步六格，左右脚接地、承重、过脚，手与脚反向交替；第2和第5格必须是不同的脚在前，切忌顺拐，脚和手依次跟图1每一格相同。第8至11格姿势完全对照图1，手持金橙色Y形弹弓，红色皮筋，禁止画出子弹或任何果实、腰子。第8格从腹前抬起弹弓，第9格伸直一只手另一手拉长红皮筋，第10格握弓手不动另一只松开弦空手五指张开，皮筋回弹变短，第11格握弓手收回腰侧，第12格空手站立。"
+    },
+    "masters/cright.png": {
+      "path": "source/rendered2d/production/caodazhuang/masters/cright.png",
+      "sha256": "7427f1aed88f22bd7d1c67fed1ba4a02a0bc23da26cb45cc4cf225623b3b5a01",
+      "generator": "AIArt",
+      "taskId": "650936590297753369",
+      "reference": [
+        {
+          "file": "cright-poses.png",
+          "sha256": "1c5e1102caa9668d709c088a9e6963ce591b5455321f42bd307386620a7e3eaa"
+        },
+        {
+          "file": "cmodelB.png",
+          "sha256": "9872fef2fbf1d13d8ccfc2d02291a075b61595e535c6ccdbd67088fa161cddac"
+        },
+        {
+          "file": "1.png",
+          "sha256": "01642076f6726be543c66fbabf582a07e76852db97dafd03977a884bf9fadb4e"
+        },
+        {
+          "file": "songlei.png",
+          "sha256": "58fb0ae2ea26ae3fa813c2d8c736a010315a14134217576d5168e52eccef013a"
+        }
+      ],
+      "prompt": "# 代代守村 · 英雄原画与动作交付要求\n\n**第一原则**  新做和修改任何英雄都以提供的黑发双棒宋大夫定稿为脸身比第一参照。保持宋大夫本人定稿的脸、身体、腿长和体态。其他英雄只对齐尺寸，禁止照搬他的发型、眼镜、服装和武器。\n\n按末尾本次任务的参考图分工、用途、方向与格位绘制。只输出本次要求的画面，不把制作说明、测量线、编号或色卡画进图中。单张立绘和场景不需要排动作格。以下规则仅应用于本次可见的内容。\n\n## 角色与脸身比\n\n宋大夫标准正面站姿换算到相同尺度时，脸颊宽、自然额际至下巴、下巴至鞋底三项约为 82∶74∶69。数值用于对照，角色之间允许自然差别。优先保持参照图的实际观感，不因发型、动作透视或服饰改变脸与身体的大小。\n\n- 人物设定与定稿决定身份、性格、年龄、脸型、眉眼、表情、发型、体态、衣服、鞋和装备。宋大夫负责比例，四辈儿只辅助参照画风，不能照搬他们的脸、服装或道具。保持项目手绘质感、描边层次、色彩和光影，缩到游戏大小仍能认出角色。\n- 所有英雄采用同一把尺。以宋大夫定稿正面自然站姿为标尺，同机位、同地面、同游戏显示尺度下，脸的宽高和身体长度都应分别接近。脸宽取两侧脸颊外缘，脸高取自然额际至下巴，身体从下巴至承重脚鞋底。额头被刘海挡住时，辅看眼线至下巴、眼距与脸颊宽。头发、蓬松发髻、帽子、耳朵、镜框、头饰、武器、坐骑、影子均不计入脸身比。禁止因发型变高就把人物整体缩小。保留短躯干短腿和个人体型差异。\n- 全套共用同一套三视图。正面五官朝镜头，背面只见后脑与后颈，纯侧面朝指定方向。转身保持脸部体积、耳位、衣领、肩宽和肢体长度。锁定发际、眉形、眼距、嘴型和配件。表情变化只在指定格发生。\n\n## 逐帧一致性\n\n- 同一材质全程共用光源、曝光、白平衡和色板。锁定发区暗部、中间调、发卷高光的相对位置与强度，额头、脸颊、两耳、下巴、衣料、鞋和武器色泽一致。禁止某一格突然变灰、变红、变白又恢复。除非指定，不把命中闪光、粒子、阴影或场景光效画进人物。\n- 固定镜头、焦距、透视与地面线，不随行走自动推近或拉远。每格一名完整角色，四周留出透明或指定背景的干净边距，头发、武器和鞋不碰边、不串格。动作只改变姿势，禁止拉伸、粘贴换头、局部变形和重影。\n- 走路两步一循环，依次落脚、承重、过脚、蹬离，左右腿交替，对侧摆臂。支撑脚跟住地面，离地脚抬起后自然落下。避免顺拐、滑步、悬空、膝盖反折、脚掌翻跳或两步同脚。重心随支撑连续起伏，起步、停步、两次过脚和循环首尾都能自然衔接。\n- 出手从待机自然蓄力，依次加速、命中、卸力、收招。动作幅度服从定稿。双手、手指、腕肘、握点、道具数量和尖端朝向要连续，不能换手、穿模或突然变长。正面用适度透视表达纵深，不靠手掌或武器骤然放大。每个动作以原正式版本为基准，必要时只增补 1～2 格。保留起手、命中、卸力、回正的原时点，过渡只插在相邻关键姿势之间。按真实运动轨迹重画，禁止复制静帧凑数。保持规定的接触相位、总时长和收招落点。\n- 自查每格与前后格、末格与首格、走停走攻和转向时的脸、身体、发色、脚底、手脚轨迹、遮挡与装备。返修只重绘指定的完整原画，保持已确认的造型、机位、动作和未要求变化的背景物件。场景化人像保持本场景构图、人物关系、原有遮挡与表演。\n\n## 本次任务\n\n《代代守村》伦巴腰王曹大壮，中年村民，圆脸，头顶秃、后脑有一圈深棕色头发，脑门两条纹，浓黑八字眉，忧愁无辜大眼睛，委屈微张嘴，正面下巴画面左边一颗黑痣。蓝色白滚边背心，胸口小白图案，略鼓的肚皮，褐色短裤，深棕布鞋白底。保留原来五官辨识度，游戏Q版，不能写实。\n按图1一模一样的排布，生成纯白底、规整等距的完整全身游戏精灵动作表，四列三行、共12个人物。图1只提供动作顺序，要求一对一照搬每格人物手、脚、装备姿势，不能沿用图1的比例和质感。图2才是人物当前三视定稿，图3是本次唯一同向定稿。严格照图3锁定脸的大小比例、身体和脚长、眉眼嘴、头发色形和一切衣装。图4只参考脸与身体比例，舍弃图4衣物和装备。图3的腿再略短一点点，双颊更加饱满宽，脸加宽6%，保持脸宽大于身长，脸颊宽比下巴至脚底为1.19比1。所有格都是纯正右侧面朝画面右方，露一只眼，保持同一机位、同一大小，控制左右偏移和纵向起伏。每格一个完整人物四周留白，禁止相互接触，白底不画阴影，禁止光效、文字、参考线与格线。自左到右，从上到下，第1格空手自然站立，第2至7格空手行走，两步六格，左右脚接地、承重、过脚，手与脚反向交替；第2和第5格必须是不同的脚在前，切忌顺拐，脚和手依次跟图1每一格相同。第8至11格姿势完全对照图1，手持金橙色Y形弹弓，红色皮筋，禁止画出子弹或任何果实、腰子。第8格从腹前抬起弹弓，第9格伸直一只手另一手拉长红皮筋，第10格握弓手不动另一只松开弦空手五指张开，皮筋回弹变短，第11格握弓手收回腰侧，第12格空手站立。"
+    },
+    "masters/cupB.png": {
+      "path": "source/rendered2d/production/caodazhuang/masters/cupB.png",
+      "sha256": "70dc189cb7452d9e1da1336d4967ef2ebf6df90c9c0d705cd10cd9ebf94577bb",
+      "generator": "AIArt",
+      "taskId": "650937040631763724",
+      "reference": [
+        {
+          "file": "cup-poses.png",
+          "sha256": "6d5ad0292480b52e09b24fbe669ccc887d18d4181c3831dd2264b7599c2a92a8"
+        },
+        {
+          "file": "cup.png",
+          "sha256": "bc20f5bf2c70d36b2d05ffb9bb94f8f3a0f68c578725af83a542767d7dc032f0"
+        },
+        {
+          "file": "0.png",
+          "sha256": "deede7bb3cc41cc6dba77ec1e7ebb02ffb698cec84091e3480afcdca28c5c12b"
+        },
+        {
+          "file": "songlei.png",
+          "sha256": "58fb0ae2ea26ae3fa813c2d8c736a010315a14134217576d5168e52eccef013a"
+        }
+      ],
+      "prompt": "# 代代守村 · 英雄原画与动作交付要求\n\n**第一原则**  新做和修改任何英雄都以提供的黑发双棒宋大夫定稿为脸身比第一参照。保持宋大夫本人定稿的脸、身体、腿长和体态。其他英雄只对齐尺寸，禁止照搬他的发型、眼镜、服装和武器。\n\n按末尾本次任务的参考图分工、用途、方向与格位绘制。只输出本次要求的画面，不把制作说明、测量线、编号或色卡画进图中。单张立绘和场景不需要排动作格。以下规则仅应用于本次可见的内容。\n\n## 角色与脸身比\n\n宋大夫标准正面站姿换算到相同尺度时，脸颊宽、自然额际至下巴、下巴至鞋底三项约为 82∶74∶69。数值用于对照，角色之间允许自然差别。优先保持参照图的实际观感，不因发型、动作透视或服饰改变脸与身体的大小。\n\n- 人物设定与定稿决定身份、性格、年龄、脸型、眉眼、表情、发型、体态、衣服、鞋和装备。宋大夫负责比例，四辈儿只辅助参照画风，不能照搬他们的脸、服装或道具。保持项目手绘质感、描边层次、色彩和光影，缩到游戏大小仍能认出角色。\n- 所有英雄采用同一把尺。以宋大夫定稿正面自然站姿为标尺，同机位、同地面、同游戏显示尺度下，脸的宽高和身体长度都应分别接近。脸宽取两侧脸颊外缘，脸高取自然额际至下巴，身体从下巴至承重脚鞋底。额头被刘海挡住时，辅看眼线至下巴、眼距与脸颊宽。头发、蓬松发髻、帽子、耳朵、镜框、头饰、武器、坐骑、影子均不计入脸身比。禁止因发型变高就把人物整体缩小。保留短躯干短腿和个人体型差异。\n- 全套共用同一套三视图。正面五官朝镜头，背面只见后脑与后颈，纯侧面朝指定方向。转身保持脸部体积、耳位、衣领、肩宽和肢体长度。锁定发际、眉形、眼距、嘴型和配件。表情变化只在指定格发生。\n\n## 逐帧一致性\n\n- 同一材质全程共用光源、曝光、白平衡和色板。锁定发区暗部、中间调、发卷高光的相对位置与强度，额头、脸颊、两耳、下巴、衣料、鞋和武器色泽一致。禁止某一格突然变灰、变红、变白又恢复。除非指定，不把命中闪光、粒子、阴影或场景光效画进人物。\n- 固定镜头、焦距、透视与地面线，不随行走自动推近或拉远。每格一名完整角色，四周留出透明或指定背景的干净边距，头发、武器和鞋不碰边、不串格。动作只改变姿势，禁止拉伸、粘贴换头、局部变形和重影。\n- 走路两步一循环，依次落脚、承重、过脚、蹬离，左右腿交替，对侧摆臂。支撑脚跟住地面，离地脚抬起后自然落下。避免顺拐、滑步、悬空、膝盖反折、脚掌翻跳或两步同脚。重心随支撑连续起伏，起步、停步、两次过脚和循环首尾都能自然衔接。\n- 出手从待机自然蓄力，依次加速、命中、卸力、收招。动作幅度服从定稿。双手、手指、腕肘、握点、道具数量和尖端朝向要连续，不能换手、穿模或突然变长。正面用适度透视表达纵深，不靠手掌或武器骤然放大。每个动作以原正式版本为基准，必要时只增补 1～2 格。保留起手、命中、卸力、回正的原时点，过渡只插在相邻关键姿势之间。按真实运动轨迹重画，禁止复制静帧凑数。保持规定的接触相位、总时长和收招落点。\n- 自查每格与前后格、末格与首格、走停走攻和转向时的脸、身体、发色、脚底、手脚轨迹、遮挡与装备。返修只重绘指定的完整原画，保持已确认的造型、机位、动作和未要求变化的背景物件。场景化人像保持本场景构图、人物关系、原有遮挡与表演。\n\n## 本次任务\n\n《代代守村》伦巴腰王曹大壮，中年村民，圆脸，头顶秃、后脑有一圈深棕色头发，脑门两条纹，浓黑八字眉，忧愁无辜大眼睛，委屈微张嘴，正面下巴画面左边一颗黑痣。蓝色白滚边背心，胸口小白图案，略鼓的肚皮，褐色短裤，深棕布鞋白底。保留原来五官辨识度，游戏Q版，不能写实。\n重画背向镜头的角色动作表，4列3行严格12人。图1是唯一动作姿势模板，图2的前7格和图3是角色固定的造型和比例，图4仅作尺寸参考。完全重绘图2，保持图2每一格大小、造型、布局、秃顶和色彩不变。图2后面几格把手和弹弓错误地画到后背上了，必须纠正，均为纯正背面，所有角色从头到脚完全看不到正脸，更完全看不见弹弓、皮筋和任何道具！双手在肚子前面，一切持物都被身子完整挡住，只能看见蓝色背心后背。第1格待机，2至7格按原图2走路。第8格只看到两个肘，手在腹部前被自身挡住。第9格角色右肘在画面右边横向抬起，右手与左手都看不见。第10格右侧手掌在耳朵右侧张开，左臂看不见。第11格手臂放下，双手仍在肚子前面，不能持物。第12格背面立正。绝对不要画任何道具，更不能在背后拉弓！保持同一个人物和朝向，纯白底、禁止阴影和网格文字。"
+    }
+  },
+  "cells": {
+    "hero_caodazhuang_down_idle": {
+      "master": "masters/cdown.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 97,
+        "y": 89,
+        "w": 321,
+        "h": 486
+      },
+      "target": [
+        123,
+        40,
+        236,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_idle.png",
+      "sourceHash": "1ee8d31e61b0b16f55ba4284d5abdfde88a214bc4d04c683b8064a9177a242d8",
+      "outputHash": "0ba076bbbdccb19b5c3d788a6dfa4534f87222a762d0637e1d069f7a09c7616b"
+    },
+    "caodazhuang_portrait": {
+      "master": "masters/cdown.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 97,
+        "y": 89,
+        "w": 321,
+        "h": 486
+      },
+      "target": [
+        2,
+        2,
+        116,
+        120
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/caodazhuang_portrait.png",
+      "sourceHash": "efdca7ca4919be84e7f406dd3efe1f9d0122e3fa2e9776877ed67bea75df8afb",
+      "outputHash": "f792787e0482bb0e8417e3584df8607cfac4cf3ba614e17abad456689dd9ff59"
+    },
+    "portrait_hero_caodazhuang_full": {
+      "master": "masters/cdown.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 97,
+        "y": 89,
+        "w": 321,
+        "h": 486
+      },
+      "target": [
+        2,
+        16,
+        188,
+        287
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/portrait_hero_caodazhuang_full.png",
+      "sourceHash": "fb416be79300797320f57b9c666940581cde77fef64cfcd80abc0d9e41cdbffe",
+      "outputHash": "566aa07c3956c0c0ed343553e3e35ab6f355083624b9eece3a50c51412ba055c"
+    },
+    "hero_caodazhuang_down_walk_0": {
+      "master": "masters/cdown.png",
+      "cell": 2,
+      "masterRect": {
+        "x": 608,
+        "y": 89,
+        "w": 322,
+        "h": 486
+      },
+      "target": [
+        123,
+        40,
+        236,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_0.png",
+      "sourceHash": "a305c748320bc0dac67afb443f9612cb1bea93a1f8f54c7e043f73fb42da5c14",
+      "outputHash": "ad11905d50cea9dd959bb192f37992512d6a84b963b4d18989128c9b473c27ed"
+    },
+    "hero_caodazhuang_down_walk_1": {
+      "master": "masters/cdown.png",
+      "cell": 3,
+      "masterRect": {
+        "x": 1120,
+        "y": 89,
+        "w": 321,
+        "h": 486
+      },
+      "target": [
+        123,
+        40,
+        236,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_1.png",
+      "sourceHash": "120340d626faf9513a46c31399205db43eaacea8a3ebd7cba5b15770cc01df59",
+      "outputHash": "e1952aa998945a24521ee123c54ef35e4abbd5498d61159084a19864d2934ff6"
+    },
+    "hero_caodazhuang_down_walk_2": {
+      "master": "masters/cdown.png",
+      "cell": 4,
+      "masterRect": {
+        "x": 1632,
+        "y": 89,
+        "w": 321,
+        "h": 486
+      },
+      "target": [
+        123,
+        40,
+        236,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_2.png",
+      "sourceHash": "21966b79f53ede7583ea9e240d9deb1b6c315bf4ede3ecc13abce16771e166c8",
+      "outputHash": "581ce5b5fdc8418c503e46f0380f32aa72bac174e2f6a6f83136c0cc99633f79"
+    },
+    "hero_caodazhuang_down_walk_3": {
+      "master": "masters/cdown.png",
+      "cell": 5,
+      "masterRect": {
+        "x": 97,
+        "y": 652,
+        "w": 321,
+        "h": 490
+      },
+      "target": [
+        123,
+        38,
+        236,
+        362
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_3.png",
+      "sourceHash": "a1fdfffee3089c3e4cbd13ba4d6625ee79d6459f0030015bb81f838958172125",
+      "outputHash": "be4455b72bf7671ab379d3f9a1f38870d5dfafca08a1651b228c9dd307dcab97"
+    },
+    "hero_caodazhuang_down_walk_4": {
+      "master": "masters/cdown.png",
+      "cell": 6,
+      "masterRect": {
+        "x": 608,
+        "y": 652,
+        "w": 321,
+        "h": 487
+      },
+      "target": [
+        123,
+        38,
+        236,
+        362
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_4.png",
+      "sourceHash": "ca4ccf11c5b7056f4ab811b5942dc3ab4888de4025cceb833a924d0a0d34598d",
+      "outputHash": "67e594cca830651ba351afa67b4353f1f672602e63ae4b306e6f8f8a74725d6c"
+    },
+    "hero_caodazhuang_down_walk_5": {
+      "master": "masters/cdown.png",
+      "cell": 7,
+      "masterRect": {
+        "x": 1120,
+        "y": 652,
+        "w": 321,
+        "h": 488
+      },
+      "target": [
+        123,
+        38,
+        234,
+        362
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_walk_5.png",
+      "sourceHash": "cb230bce5f20326eb6d1a2928188335ab1945716369aea2dad8c269b1f15fc8e",
+      "outputHash": "41a894e4deea167a3c9aa3c73f8d4379c805d8577269dc6c50e6b50dd68a5254"
+    },
+    "hero_caodazhuang_down_attack_0": {
+      "master": "masters/cdown.png",
+      "cell": 8,
+      "masterRect": {
+        "x": 1632,
+        "y": 652,
+        "w": 321,
+        "h": 487
+      },
+      "target": [
+        123,
+        40,
+        236,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_attack_0.png",
+      "sourceHash": "af17eb4faa166609f4820c1691023d03a04afbe575e38d0408c513af742891be",
+      "outputHash": "5c19651e58760511d5bb4cb8e9580918dbc7f018fef20f4f7cb323feac2c3165"
+    },
+    "hero_caodazhuang_down_attack_1": {
+      "master": "masters/cdown.png",
+      "cell": 9,
+      "masterRect": {
+        "x": 96,
+        "y": 1232,
+        "w": 325,
+        "h": 486
+      },
+      "target": [
+        121,
+        40,
+        238,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_attack_1.png",
+      "sourceHash": "f737f3e36943f21c16560a7f264973105a84d0a696a9d2d8590a6d08cfd38d87",
+      "outputHash": "ec79363660f49ed82fa6cf060932362d2a74c0bb9d3159b38108c1d059c5a2bf"
+    },
+    "hero_caodazhuang_down_attack_2": {
+      "master": "masters/cdown.png",
+      "cell": 10,
+      "masterRect": {
+        "x": 600,
+        "y": 1232,
+        "w": 333,
+        "h": 486
+      },
+      "target": [
+        114,
+        40,
+        245,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_attack_2.png",
+      "sourceHash": "a78e40d3b56cfd43035a20089fbaf3a60c6e7add43a4a968928bd574accbb7ae",
+      "outputHash": "d57e6e0884e035d1da7418be09c56d18c1a701c1ac5e376e922806d7bef64cb0"
+    },
+    "hero_caodazhuang_down_attack_3": {
+      "master": "masters/cdown.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 1120,
+        "y": 1233,
+        "w": 325,
+        "h": 485
+      },
+      "target": [
+        121,
+        40,
+        238,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_down_attack_3.png",
+      "sourceHash": "4cbefaf533b1bc756b00573dd8b2077e224e0c7efbae310ceb30ae6ae4da1de9",
+      "outputHash": "d6d06346c850389db93bab9ace2ed24c561f270e04b482f9bd777708a89517f5"
+    },
+    "hero_caodazhuang_right_idle": {
+      "master": "masters/cright.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 98,
+        "y": 91,
+        "w": 298,
+        "h": 482
+      },
+      "target": [
+        132,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_idle.png",
+      "sourceHash": "f36f0cefe699636a5c33019a62db9c9fee8ea4f734727f88bb3f2c76b5f12fe1",
+      "outputHash": "c77b091a3ba1586f1b1d7c9fce3b42cd5ce1f9100aa0c396e41e1a744c8c0d0f"
+    },
+    "hero_caodazhuang_right_walk_0": {
+      "master": "masters/cright.png",
+      "cell": 2,
+      "masterRect": {
+        "x": 611,
+        "y": 91,
+        "w": 297,
+        "h": 481
+      },
+      "target": [
+        132,
+        42,
+        218,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_0.png",
+      "sourceHash": "1053ea05f23474db7455a8a699eac99402e22c18705569b29de78c208f240970",
+      "outputHash": "fbc4086f2c29c550bd129c61b66c6bf1777aae798ed6112ab1a77f378b252470"
+    },
+    "hero_caodazhuang_right_walk_1": {
+      "master": "masters/cright.png",
+      "cell": 3,
+      "masterRect": {
+        "x": 1122,
+        "y": 91,
+        "w": 298,
+        "h": 482
+      },
+      "target": [
+        132,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_1.png",
+      "sourceHash": "79b5afed03ed77c3f203dea2305871deb2697a6b91d237a5f6c16c679580f64e",
+      "outputHash": "f006a6e5bd4b7c7cb166c1c4ae9e85bbb2608b92462c49b451ca36973fc5ee29"
+    },
+    "hero_caodazhuang_right_walk_2": {
+      "master": "masters/cright.png",
+      "cell": 4,
+      "masterRect": {
+        "x": 1634,
+        "y": 91,
+        "w": 298,
+        "h": 482
+      },
+      "target": [
+        130,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_2.png",
+      "sourceHash": "130c7205eef98d7a70486b4f8adfe4fabcae61aaccc2ebb6d7a82a4c0b55e16f",
+      "outputHash": "5813b3828aeddb353125df5c7b6fa3a0e497b0239ead872cdbf698a9180c3f1d"
+    },
+    "hero_caodazhuang_right_walk_3": {
+      "master": "masters/cright.png",
+      "cell": 5,
+      "masterRect": {
+        "x": 98,
+        "y": 687,
+        "w": 298,
+        "h": 480
+      },
+      "target": [
+        132,
+        42,
+        218,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_3.png",
+      "sourceHash": "32a134aea44f09d18a5d579c69f808d5f83a1af18c9429406ab26e54bdb6da62",
+      "outputHash": "1228e98b7c31ae768db294bf97e2cf51e2714212fc7e54bbc2a2ced05572e052"
+    },
+    "hero_caodazhuang_right_walk_4": {
+      "master": "masters/cright.png",
+      "cell": 6,
+      "masterRect": {
+        "x": 611,
+        "y": 687,
+        "w": 297,
+        "h": 484
+      },
+      "target": [
+        132,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_4.png",
+      "sourceHash": "1801f954a823a4cb1043897f17d83edda285ac8ffd61c6d632c3a5afce0d7452",
+      "outputHash": "45e8c23606d705e8d2bfd7b0240fb87b18de3a4455c65585acfe15a02e4412e9"
+    },
+    "hero_caodazhuang_right_walk_5": {
+      "master": "masters/cright.png",
+      "cell": 7,
+      "masterRect": {
+        "x": 1122,
+        "y": 687,
+        "w": 298,
+        "h": 484
+      },
+      "target": [
+        132,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_walk_5.png",
+      "sourceHash": "cf5a801098083c95b436ba21ebc3a5d8669c875c812cf917b42ac5d51eee17e9",
+      "outputHash": "66bf10c50e64e4aac0275cb2dc8cba6e65a1e50db135f4f54fce2ce2adaf1bb8"
+    },
+    "hero_caodazhuang_right_attack_0": {
+      "master": "masters/cright.png",
+      "cell": 8,
+      "masterRect": {
+        "x": 1634,
+        "y": 687,
+        "w": 298,
+        "h": 484
+      },
+      "target": [
+        130,
+        40,
+        218,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_attack_0.png",
+      "sourceHash": "6ad2c8edc4e39c309a1ebecedde58d14574ec41907071557e1ef5c451990eaad",
+      "outputHash": "72496b889439dfdc4c464026fcaa46ff32da1ea851c67de7facca4ff4a927b53"
+    },
+    "hero_caodazhuang_right_attack_1": {
+      "master": "masters/cright.png",
+      "cell": 9,
+      "masterRect": {
+        "x": 98,
+        "y": 1244,
+        "w": 344,
+        "h": 481
+      },
+      "target": [
+        132,
+        42,
+        254,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_attack_1.png",
+      "sourceHash": "64010ba1ad207c9a639d84acfe97de79b887c0673600065f6fceb0476f1d6788",
+      "outputHash": "adcaf37c62869c96c22db40269d2ee9691eddb05a75bf92dfafbf212685c6d23"
+    },
+    "hero_caodazhuang_right_attack_2": {
+      "master": "masters/cright.png",
+      "cell": 10,
+      "masterRect": {
+        "x": 595,
+        "y": 1244,
+        "w": 359,
+        "h": 481
+      },
+      "target": [
+        118,
+        42,
+        266,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_attack_2.png",
+      "sourceHash": "f5f65403d06dcec115e12988f1de3a5979c53a7d3b08a21c137acfffd790a460",
+      "outputHash": "7f870b749604e89f45bfac9f3ba1202422f786578d361fcfee58b27498ae231a"
+    },
+    "hero_caodazhuang_right_attack_3": {
+      "master": "masters/cright.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 1122,
+        "y": 1244,
+        "w": 299,
+        "h": 481
+      },
+      "target": [
+        132,
+        42,
+        218,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_right_attack_3.png",
+      "sourceHash": "5719751e7cf70023411d0dc08fb790b621d30ce6bb41af09f4ad02d7efcd1cf1",
+      "outputHash": "e244e2875f2ea1a67dfd03f22fae0dd25a4a830a1a0632ea9163210ed8527a94"
+    },
+    "hero_caodazhuang_up_idle": {
+      "master": "masters/cupB.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 103,
+        "y": 86,
+        "w": 306,
+        "h": 479
+      },
+      "target": [
+        128,
+        40,
+        227,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_idle.png",
+      "sourceHash": "f07a69a96728e7d011fdb313e79a892420e0c0a49ff24e83523d94110f3e9f28",
+      "outputHash": "09e15af996700a70d9a24fbb49745977082ba0e1f662e9e45abc9769242cd617"
+    },
+    "hero_caodazhuang_up_walk_0": {
+      "master": "masters/cupB.png",
+      "cell": 2,
+      "masterRect": {
+        "x": 615,
+        "y": 86,
+        "w": 306,
+        "h": 479
+      },
+      "target": [
+        128,
+        40,
+        227,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_0.png",
+      "sourceHash": "fd62695acd7e988ebb2d644a2ce6ab3cae1322657e0ac3b7c670773a0f2a68f3",
+      "outputHash": "89793f00c1b0eaa27866b5e63b2082dbd8f5ecf404dbe896ae8daa74be5ba9d3"
+    },
+    "hero_caodazhuang_up_walk_1": {
+      "master": "masters/cupB.png",
+      "cell": 3,
+      "masterRect": {
+        "x": 1127,
+        "y": 86,
+        "w": 306,
+        "h": 479
+      },
+      "target": [
+        128,
+        40,
+        227,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_1.png",
+      "sourceHash": "f613c4ddd335115ea1d5965e07af37d35ed1df1b5f5ffc81c5fcde8d91fe88e8",
+      "outputHash": "35411f8aaaae3b8a779d744c131dec21d6c3c2da8c365f5c6ade036c5753dea4"
+    },
+    "hero_caodazhuang_up_walk_2": {
+      "master": "masters/cupB.png",
+      "cell": 4,
+      "masterRect": {
+        "x": 1639,
+        "y": 86,
+        "w": 306,
+        "h": 478
+      },
+      "target": [
+        128,
+        42,
+        227,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_2.png",
+      "sourceHash": "2508a7058e7f0c4c7a66087517a2a35e2488b74bf9a030693b4715e5899f3b12",
+      "outputHash": "5c109809554bc18e95bad4ce3b00b6a03918fffc8f4bf10c5e64ffc11e2d4c8c"
+    },
+    "hero_caodazhuang_up_walk_3": {
+      "master": "masters/cupB.png",
+      "cell": 5,
+      "masterRect": {
+        "x": 103,
+        "y": 663,
+        "w": 306,
+        "h": 480
+      },
+      "target": [
+        128,
+        40,
+        227,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_3.png",
+      "sourceHash": "24af3ff195a125b74ba99e19a0de6d5bd250615656c5c024c5404c546a021a23",
+      "outputHash": "bb39af860df303f405c79a8a1395028aabb60ca69fac912060f7a2a39feed6de"
+    },
+    "hero_caodazhuang_up_walk_4": {
+      "master": "masters/cupB.png",
+      "cell": 6,
+      "masterRect": {
+        "x": 615,
+        "y": 662,
+        "w": 306,
+        "h": 482
+      },
+      "target": [
+        128,
+        40,
+        227,
+        360
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_4.png",
+      "sourceHash": "26e024ae8030ca797a4313c7fb850e92b2a855466f094fc31c428e4b45f1b309",
+      "outputHash": "a839fbe4c748d9c68cc0b452032d297fd9447a3b00158c9d31d09d3dd5812d6f"
+    },
+    "hero_caodazhuang_up_walk_5": {
+      "master": "masters/cupB.png",
+      "cell": 7,
+      "masterRect": {
+        "x": 1127,
+        "y": 662,
+        "w": 306,
+        "h": 478
+      },
+      "target": [
+        128,
+        42,
+        227,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_walk_5.png",
+      "sourceHash": "c88298bf97bab3b32dc04cccee16f07f526902de8166f9a01398c7731472949c",
+      "outputHash": "5eb41f02bd6cf97935be15a2f53de61ddef4f3d3d1f1875cc80c1448fd3f2b29"
+    },
+    "hero_caodazhuang_up_attack_0": {
+      "master": "masters/cupB.png",
+      "cell": 8,
+      "masterRect": {
+        "x": 1639,
+        "y": 663,
+        "w": 306,
+        "h": 476
+      },
+      "target": [
+        128,
+        42,
+        227,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_attack_0.png",
+      "sourceHash": "7289fe305186b15076c98922136f5eb29e896c4a4cc33373ce3d8551afb92a8e",
+      "outputHash": "4af14bee8ed4a170c22b16f8efa43f969169402b52d9aa303f3f887e9a54de90"
+    },
+    "hero_caodazhuang_up_attack_1": {
+      "master": "masters/cupB.png",
+      "cell": 9,
+      "masterRect": {
+        "x": 103,
+        "y": 1241,
+        "w": 306,
+        "h": 477
+      },
+      "target": [
+        128,
+        42,
+        227,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_attack_1.png",
+      "sourceHash": "bddf26b90eb76f2311afef469f299b05da4bc16399a586c763dbc08240df3894",
+      "outputHash": "f0f080fb54fe622ee3e9ae2a98af7717fcb7633ca17f379ff924063a7e849aef"
+    },
+    "hero_caodazhuang_up_attack_2": {
+      "master": "masters/cupB.png",
+      "cell": 10,
+      "masterRect": {
+        "x": 615,
+        "y": 1241,
+        "w": 320,
+        "h": 477
+      },
+      "target": [
+        128,
+        42,
+        236,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_attack_2.png",
+      "sourceHash": "390ca84e45699aa3ad0c83ea499e9ea1ab9b508a9e57a6251c8567fb0016f371",
+      "outputHash": "3218a34bbcdbdefe5893f9fc031ee4e33af711ff6a0caa9092b1c861dafa8a28"
+    },
+    "hero_caodazhuang_up_attack_3": {
+      "master": "masters/cupB.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 1127,
+        "y": 1241,
+        "w": 306,
+        "h": 477
+      },
+      "target": [
+        128,
+        42,
+        227,
+        358
+      ],
+      "output": "source/rendered2d/production/caodazhuang/frames/hero_caodazhuang_up_attack_3.png",
+      "sourceHash": "b198ba5954dd3596390e18bbd24bfa600cc10845529a139ab1e5b05707c162fc",
+      "outputHash": "1fb5b5fb2a34b218968b575d07954cc09dca4dc4d6ccd69ed52ca42e5002a984"
+    }
+  },
+  "clips": {
+    "hero_caodazhuang_down_walk": [
+      "hero_caodazhuang_down_walk_0",
+      "hero_caodazhuang_down_walk_1",
+      "hero_caodazhuang_down_walk_2",
+      "hero_caodazhuang_down_walk_3",
+      "hero_caodazhuang_down_walk_4",
+      "hero_caodazhuang_down_walk_5"
+    ],
+    "hero_caodazhuang_down_attack": [
+      "hero_caodazhuang_down_attack_0",
+      "hero_caodazhuang_down_attack_1",
+      "hero_caodazhuang_down_attack_2",
+      "hero_caodazhuang_down_attack_3"
+    ],
+    "hero_caodazhuang_right_walk": [
+      "hero_caodazhuang_right_walk_0",
+      "hero_caodazhuang_right_walk_1",
+      "hero_caodazhuang_right_walk_2",
+      "hero_caodazhuang_right_walk_3",
+      "hero_caodazhuang_right_walk_4",
+      "hero_caodazhuang_right_walk_5"
+    ],
+    "hero_caodazhuang_right_attack": [
+      "hero_caodazhuang_right_attack_0",
+      "hero_caodazhuang_right_attack_1",
+      "hero_caodazhuang_right_attack_2",
+      "hero_caodazhuang_right_attack_3"
+    ],
+    "hero_caodazhuang_up_walk": [
+      "hero_caodazhuang_up_walk_0",
+      "hero_caodazhuang_up_walk_1",
+      "hero_caodazhuang_up_walk_2",
+      "hero_caodazhuang_up_walk_3",
+      "hero_caodazhuang_up_walk_4",
+      "hero_caodazhuang_up_walk_5"
+    ],
+    "hero_caodazhuang_up_attack": [
+      "hero_caodazhuang_up_attack_0",
+      "hero_caodazhuang_up_attack_1",
+      "hero_caodazhuang_up_attack_2",
+      "hero_caodazhuang_up_attack_3"
+    ]
+  }
+}

@@ -297,7 +297,7 @@ export class StarterGuide {
         this.node.y = guideCardBeside(layout, this.node.height, aboveAction, bottom);
         this.dialogue!.pointAt((left+right)/2, top, bottom);
         this.spotlight.visible = true;
-        const round = target.name === "button:开始守村";
+        const round = false;
         const bounds = [root.width, root.height, left, top, right, bottom, round].join(",");
         if (bounds === this.cutout) return;
         this.cutout = bounds;

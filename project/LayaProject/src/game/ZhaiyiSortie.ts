@@ -48,6 +48,8 @@ export function effectiveEnemyMaxHp(enemy: Enemy, tick: number) {
 }
 
 export class ZhaiyiSortie {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    auraBonus = 0;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
     walkDistance = 0;
@@ -87,7 +89,7 @@ export class ZhaiyiSortie {
     get auraActive() { return !this.auraSuppressed && this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
     get auraBoosted() { return this.auraTick < this.auraBoostedUntil; }
     auraRangeAt(tick: number) {
-        return (tick < this.auraBoostedUntil ? HERO_SKILLS.zhaiyi.auraRadius : this.baseAuraRadius) *
+        return (tick < this.auraBoostedUntil ? HERO_SKILLS.zhaiyi.auraRadius : this.baseAuraRadius) * (1 + this.auraBonus / 100) *
             (this.teamBoost?.at(tick).range ?? 1);
     }
     get auraRadius() { return this.auraRangeAt(this.auraTick); }
@@ -185,7 +187,7 @@ export class ZhaiyiSortie {
         let boosted = false;
         if (clock && tick >= this.nextAuraRollAt) {
             const nearby = targets.find(({ enemy, at }) => enemy.hp > 0 &&
-                Math.hypot(at.x - this.position.x, at.y - this.position.y) <= this.baseAuraRadius * (this.teamBoost?.at(tick).range ?? 1));
+                Math.hypot(at.x - this.position.x, at.y - this.position.y) <= this.baseAuraRadius * (1 + this.auraBonus / 100) * (this.teamBoost?.at(tick).range ?? 1));
             if (nearby) {
                 const { enemy } = nearby;
                 boosted = appearanceSeed(AURA_BOOST_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.auraChance;

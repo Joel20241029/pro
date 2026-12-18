@@ -142,6 +142,23 @@ export class HeroFieldDirector {
         return visible;
     }
 
+    /** 空降从落点直接进入可调度状态。独立守望位不占用编队三席。 */
+    landHero(id: HeroChoice, actor: FieldActor, at: RoadPoint) {
+        Object.assign(actor.position, at);
+        this.members.push({ id, actor, slot: HERO_TEAM.limit, phase: "active" });
+        this.nextPlan = 0;
+    }
+    dismissHero(id: HeroChoice) {
+        for (let i = this.members.length - 1; i >= 0; i--) {
+            const key = this.members[i].id;
+            if (key === id || id === XUCHAO.actorId && key === XUCHAO.summon.actorId) {
+                this.intents.delete(key);
+                this.members.splice(i, 1);
+            }
+        }
+        this.nextPlan = 0;
+    }
+
     /** 召唤结束后加入场上队伍。用出生侧作为固定侧，走位途中不反复交换。 */
     joinCompanion(actor: FieldActor) {
         if (this.members.some(m => m.id === XUCHAO.summon.actorId)) return;
@@ -923,7 +940,8 @@ export class HeroFieldDirector {
         const depth = isRear(m.id, m.actor) ? rear : m.id === XUCHAO.summon.actorId ? companion : front;
         const y = this.road.endY - HERO_FIELD.watchDepth * depth;
         const { left, right } = this.road.roadFootprintBounds(y, footprint);
-        const offset = isPair(m.id) ? this.preferredSide(m) * Math.abs(HERO_TACTICS.formationOffsets[0]) : HERO_TACTICS.formationOffsets[m.slot];
+        const offset = isPair(m.id) ? this.preferredSide(m) * Math.abs(HERO_TACTICS.formationOffsets[0]) :
+            m.slot === HERO_TEAM.limit ? HERO_TACTICS.reinforcementOffset : HERO_TACTICS.formationOffsets[m.slot];
         return { x: (left + right) / 2 + (right - left) * offset, y };
     }
 

@@ -9,7 +9,7 @@ test('village loads compact static portraits and collectible panel art from the 
  const images=recipe.assets.filter(a=>a.provenance.method==='staticPose'||a.mapping==='resident-panel');
  const panel=images.filter(a=>a.mapping==='resident-panel');
  const stills=images.filter(a=>a.provenance.method==='staticPose');
- assert.deepEqual(stills.map(a=>a.id).sort(),['hd_baby_idle_1','hd_blue_down_idle','hd_blue_up_idle','hd_elder_chair','hd_elite_male_up_idle','hd_red_down_idle','hd_red_up_idle']);
+ assert.deepEqual(stills.map(a=>a.id).sort(),['hd_baby_idle_1','hd_blue_down_idle','hd_elder_chair','hd_elite_male_up_idle','hd_red_down_idle']);
  assert.equal(panel.length,11);
  for(const a of images){
   assert.equal(a.animation,null);
@@ -65,7 +65,7 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert(pose.runtime && pose.sourceSheet==='source/ui/night-defeat/defeat_zhizhuo.png');
  assert.equal(require('../../../res/atlases/frames.json').frames[pose.id].sourceSize.h,pose.height);
  assert(recipe.assets.some(a=>a.id==='icon_coin'&&a.runtime));
- assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['hero_caodazhuang','hero_ernan','hero_handa','hero_longlong','hero_maguocheng','hero_mengzhaoyi','hero_mingbo','hero_sibeier']);
+ assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['hero_caodazhuang','hero_erjie','hero_ernan','hero_handa','hero_longlong','hero_maguocheng','hero_mengzhaoyi','hero_mingbo','hero_sibeier']);
  assert(!('laborDirections' in recipe.animations));
  for(const [actor,directions] of Object.entries(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
@@ -291,7 +291,11 @@ test('resizing preserves normalized feet and stride and hero portraits keep thei
   if(['zhizhuo','delivery','songlei'].includes(clip.mapping)&&!clip.id.endsWith('_ride_cycle')){
    if(clip.id.endsWith('_walk')) assert.equal(clip.frameCount/clip.fps,1,clip.id);
    else if(clip.mapping==='delivery') assert(Number.isInteger(clip.contactFrame)&&clip.contactFrame>0&&clip.contactFrame<clip.frameCount,clip.id);
-   else if(clip.mapping==='zhizhuo'&&clip.id.endsWith('_attack') || clip.mapping==='songlei'&&clip.id.endsWith('_single_attack')){
+   else if(clip.mapping==='songlei'&&clip.id.endsWith('_single_attack')){
+    assert.equal(clip.frameCount,5,clip.id);
+    assert.equal(clip.contactFrame,2,clip.id);
+    assert.equal(clip.frameStartSeconds[clip.contactFrame],.25,clip.id);
+   }else if(clip.mapping==='zhizhuo'&&clip.id.endsWith('_attack')){
     assert.equal(clip.frameCount,4,clip.id);
     assert.equal(clip.contactFrame,1,clip.id);
    }
@@ -305,6 +309,10 @@ test('resizing preserves normalized feet and stride and hero portraits keep thei
     assert.deepEqual(clip.canvas,{w:342,h:252});
     assert.deepEqual(clip.pivot,{x:171,y:234});
     assert.deepEqual(clip.pivot,byId.get(clip.restFrame).pivot);
+   }else if(clip.mapping==='delivery'){
+    assert.deepEqual(clip.canvas,{w:308,h:280});
+    assert.deepEqual(clip.pivot,{x:154,y:258});
+    assert.deepEqual(clip.pivot,byId.get('hero_delivery_down_idle').pivot);
    }else assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);
   }
   if(clip.stridePixels===undefined)continue;
@@ -314,7 +322,7 @@ test('resizing preserves normalized feet and stride and hero portraits keep thei
  }
  const {frames}=require('../../../res/atlases/frames.json');
  const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
- assert.equal(heroPortraits.length,12);
+ assert.equal(heroPortraits.length,13);
  assert.equal(new Set(heroPortraits.map(a=>frames[a.id].page)).size,heroPortraits.length);
  for(const a of heroPortraits){
   const {master,masterHash,masterRect}=a.provenance;
@@ -343,15 +351,15 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
   assert(Math.abs(frame.pivot.x/width-source.pivot.x/source.width)<1e-12,id);
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
- // 宋磊整帧 152×112，所有方向共用 96 像素的站姿，侧向出拳不缩小人物。
- const heroWidths={zhizhuo:119,delivery:119,songlei:152,zhaoliang:117,ernan:200,zhaiyi:152,erbai:220,xuchao:165,telang:165,mingbo:160};
+ // 徐超母画布 288×244 等比减半，三向复用同一脚点。召唤同伴独立沿用旧尺寸。
+ const heroWidths={zhizhuo:119,delivery:154,handa:154,songlei:171,zhaoliang:117,ernan:200,zhaiyi:152,erbai:220,xuchao:144,telang:165,mingbo:160};
  for(const source of recipe.assets){
   const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
   if(!source.runtime||!heroWidths[actor])continue;
   // 双瓶旋转和侧向单瓶挥击共用宽画布，正面卸力也要保留瓶底以下的透明边。
   const wide=/^hero_zhizhuo_(spin_|right_attack_)/.test(source.id);
   const frame=packed[source.id],width=wide?170:heroWidths[actor];
-  if(actor==='zhizhuo'||actor==='songlei'||actor==='zhaiyi'){
+  if(actor==='zhizhuo'||actor==='songlei'||actor==='zhaiyi'||actor==='xuchao'||actor==='delivery'||actor==='handa'){
    const visibleWidth=frame.rect[frame.rotated?'h':'w'];
    const visibleHeight=frame.rect[frame.rotated?'w':'h'];
    assert(frame.trimOffset.x>0&&frame.trimOffset.x+visibleWidth<frame.sourceSize.w,source.id);
@@ -374,7 +382,7 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
   const next=clips.get(original.id);
   assert.deepEqual(next.frameIds,original.frameIds);
   assert.equal(next.fps,original.fps);
-  if(next.id.includes('_walk')&&!/^hero_(ernan|erbai|zhaiyi|xuchao|telang)_/.test(next.id)){
+  if(next.id.includes('_walk')&&!/^hero_(ernan|erbai|zhaiyi|telang)_/.test(next.id)){
    const uniqueIds=new Set(next.frameIds);
    assert(uniqueIds.size>=4,next.id);
    const hashes=Array.from(uniqueIds,id=>sha(recipe.assets.find(a=>a.id===id).path));

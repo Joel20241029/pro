@@ -1,5 +1,6 @@
 import { AIRDROP } from "../../config/AirdropConfig";
-import { battleItemUnlock, ITEMS, PAGER, PERMIT, REWIND } from "../../config/ShopConfig";
+import { reserveHeroes } from "../../game/HeroTeam";
+import { XUCHAO_CALL, battleItemUnlock, ITEMS, PAGER, PERMIT, REWIND } from "../../config/ShopConfig";
 import type { BattleItemId } from "../../config/ShopConfig";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
@@ -17,7 +18,9 @@ const CARDS = [
     { ...REWIND, label: "旧磁带", summary: "让怪物沿路倒退", usage: "点竹匾，让场上的怪物沿路倒退。",
         effect: `小怪退 ${REWIND.ordinary * 100}%，首领和巨型怪退 ${REWIND.boss * 100}%。` },
     { ...PERMIT, label: "特批条", summary: "可同时放两招", usage: "战技生效时点竹匾，再放另一招。",
-        effect: "两招独立计时，第二招成功才消耗。" }
+        effect: "两招独立计时，第二招成功才消耗。" },
+    { ...XUCHAO_CALL, label: "徐超的召唤", summary: "空投一名候补英雄", usage: "点箱即落地，不点自动开箱。",
+        effect: `落地后支援 ${XUCHAO_CALL.seconds} 秒` }
 ] as const;
 
 /** 同一份可带条件供首页计数、失效清理、筛选和确认按钮使用，开战仍由 GameSession 校验。 */
@@ -157,7 +160,10 @@ export function drawBattleItemPicker(ctx: PanelContext, panel: Panel, available:
             stock.align = "right"; stock.fontSize = 22;
         } else ctx.ui.iconValue(detail, "icon_coin", String(selected.coins), right - 140, 19, 140, 41, C.timber, 25, "right");
         residentCardText(ctx, detail, selected.usage, textX, 67, textWidth, 36, 24);
-        residentCardText(ctx, detail, selected.reason || selected.effect, textX, 103, textWidth, 36, 24, selected.reason ? C.red : C.green, true);
+        const reserves = selected.id === XUCHAO_CALL.id ? reserveHeroes(ctx.game.state!).length : undefined;
+        const description = reserves === undefined ? selected.reason || selected.effect :
+            reserves ? `候补 ${reserves} 人 · ${selected.effect}` : "英雄不足，呼叫失败不扣道具";
+        residentCardText(ctx, detail, description, textX, 103, textWidth, 36, 24, selected.reason || reserves === 0 ? C.red : C.green, true);
     } else {
         residentCardText(ctx, detail, "暂无选择", textX, 34, textWidth, 44, 29, C.ink, true);
         residentCardText(ctx, detail, count ? "可以查看全部，或不带道具出战。" : "背包读取失败", textX, 86, textWidth, 40, 24, C.muted);

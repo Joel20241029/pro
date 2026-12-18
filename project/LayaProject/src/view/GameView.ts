@@ -150,6 +150,9 @@ export class GameView {
         this.rewind.node.stackingRoot = true;
         this.rewind.node.zIndex = this.village.shots.zIndex + .2;
         this.root.addChild(this.rewind.node);
+        this.village.heroChest.node.stackingRoot = true;
+        this.village.heroChest.node.zIndex = this.village.shots.zIndex + .26;
+        this.root.addChild(this.village.heroChest.node);
         this.village.airdrop.node.stackingRoot = true;
         this.village.airdrop.node.zIndex = this.village.shots.zIndex + .25;
         this.root.addChild(this.village.airdrop.node);
@@ -379,6 +382,13 @@ export class GameView {
             if (restoringNight) drawNightResourcePanel(this.panels);
             else if (!s) drawBoot(this.panels);
             else {
+                if (this.game.endlessAgain && !this.game.saves.pending && s.phase === "DAY") {
+                    this.game.endlessAgain = false;
+                    this.game.prepareEndless();
+                    this.panels.current = { type: "start", endless: true };
+                    this.game.pause("CHOICE");
+                    void this.resources.ensure("night");
+                }
                 const safeHeight = this.layout.safeBottom - this.layout.safeTop;
                 drawSessionPanel(this.panels, s, () => {
                     const streak = s.chickenStreak;
@@ -404,7 +414,7 @@ export class GameView {
                     this.game.pause("CHOICE");
                     this.panels.draw(s, this.panels.current);
                     return true;
-                });
+                }, safeHeight);
             }
         });
         if (s && this.hud.tacticBadge && !this.tacticNotices.unread && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;

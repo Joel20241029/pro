@@ -21,8 +21,8 @@ section{display:flex;align-items:center;gap:3%}figure{margin:1em 0;flex:1}img{wi
 </section>
 <div id="choices"></div>
 <script>
-const cast = ['handa','mingbo','songlei','caodazhuang','delivery','erbai','zhaiyi','longlong','maguocheng','ernan','sibeier','zhoubo','mengzhaoyi','xuchao','zhaoliang','zhizhuo']
-const names = '韩达 明波 宋磊 曹大壮 旭勇 二百 翟毅 龙龙 马国成 二楠 四辈儿 周博 孟昭易 徐超 赵靓 智卓'.split(' ')
+const cast = ['erjie','handa','mingbo','songlei','caodazhuang','delivery','erbai','zhaiyi','longlong','maguocheng','ernan','sibeier','zhoubo','mengzhaoyi','xuchao','zhaoliang','zhizhuo']
+const names = '二姐 韩达 明波 宋磊 曹大壮 旭勇 二百 翟毅 龙龙 马国成 二楠 四辈儿 周博 孟昭易 徐超 赵靓 智卓'.split(' ')
 const active = new Set(), images = {}, focusSlider = document.getElementById('focus')
 function drawAlbum(opening=false){
  const ctx = document.getElementById(opening?'opening':'album').getContext('2d')

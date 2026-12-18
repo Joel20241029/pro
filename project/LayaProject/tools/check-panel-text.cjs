@@ -126,8 +126,19 @@ async function inspect({ width, height, top, bottom }) {
         for (const tab of [0, 1]) render('heroCommittee', { heroPreview: actorId, tab });
     }
     for (const { id } of TACTICS) for (const tab of [0, 1, 2]) render('tactics', { preview: id, tab });
-    for (const { id } of SHOP_PRODUCTS) render('itemOffer', { id });
-    for (const tab of [0, 1, 2]) render('shop', { tab });
+    const { battleItemUnlock } = require('config/ShopConfig');
+    const { SHOP_PAGES, SHOP_DRAW_TAB } = require('view/panels/CardDrawNavigation');
+    const shopSelection = [];
+    for (const { id, ammo } of SHOP_PRODUCTS) {
+        render('itemOffer', { id });
+        render('itemOffer', { id, shopDetails: true, back: { type: 'shop' } });
+        const tab = SHOP_PAGES.indexOf(battleItemUnlock(id) !== undefined ? 'battle' : ammo ? 'ammo' : 'items');
+        shopSelection[tab] = (shopSelection[tab] ?? -1) + 1;
+        render('shop', { tab, shopSelection: [...shopSelection] }, { ...s, coins: 999999 });
+    }
+    for (const page of ['heroes', 'patrol', 'tactics'])
+        render('shop', { tab: SHOP_DRAW_TAB, shopCatalog: { page, scroll: {} } });
+    render('shop', { tab: SHOP_PAGES.indexOf('battle') }, { ...s, completed: 0 });
     for (const id of Object.keys(s.ammoLevels)) render('towerAmmo', { id, index: 0 });
     GUIDE_CHAPTERS.forEach(({ sections }, tab) => sections.forEach((_, index) => render('guide', { tab, index })));
     return { width, samples, collisions, small: [...small] };

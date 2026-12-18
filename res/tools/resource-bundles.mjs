@@ -33,11 +33,11 @@ export const atlasGroups = {
     night_bursts: { category: 'effects', stage: 'night' },
     night_effects: { category: 'effects', stage: 'night' },
     // 全身立绘一人一页，随村庄分包加载。
-    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang', 'sibeier']
+    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang', 'sibeier', 'erjie']
         .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
 /** 村庄加载时需使用的特效，英雄载具及空投提示共用这一页。 */
-const villageEffects = new Set(['fx_airdrop_finger', 'fx_rage_up', 'delivery_bike']);
+const villageEffects = new Set(['fx_dung_roll_0', 'fx_airdrop_finger', 'fx_rage_up', 'delivery_bike']);
 
 /** 英雄和召唤物只发布右侧画帧。四向映射可引用右向动画，不能登记单独的左动画。 */
 export function checkHeroSideAssets(frameIds, clips) {
@@ -60,8 +60,8 @@ export function atlasGroup(asset) {
         case 'characters':
             if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
             if (asset.id.startsWith('hero_zhizhuo_spin_')) return 'delivery_combat';
-            if (/^hero_(longlong|mengzhaoyi|maguocheng|caodazhuang|sibeier)_/.test(asset.id))
-                return /_(attack|dance|slam|copy)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
+            if (/^hero_(longlong|mengzhaoyi|maguocheng|caodazhuang|sibeier|erjie)_/.test(asset.id))
+                return /_(attack|dance|slam|copy|uppercut)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
             if (asset.id.startsWith('hero_zhoubo_demon_')) return 'delivery_combat';
             if (asset.id.startsWith('hero_zhoubo_')) return 'heroes';
             if (asset.id.startsWith('hero_handa_')) return /_(pink|throw|transform)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
@@ -75,7 +75,7 @@ export function atlasGroup(asset) {
         case 'enemy-parts': return 'enemies';
         case 'effects':
             if (villageEffects.has(asset.id)) return 'village_effects';
-            if (/^(floatface_(arrive|vanish)|fx_(impact_arrow|tower_(walnut|okra|cherry)_impact|timed_blast_cloud|sibeier_(halo|portal)|rage_(glow|hit)|caodazhuang_(blast|flare|ring)|princess_hit|spin_mud_dust))/.test(asset.id))
+            if (/^(floatface_(arrive|vanish)|fx_(dung_|impact_arrow|tower_(walnut|okra|cherry)_impact|timed_blast_cloud|sibeier_(halo|portal)|rage_(glow|hit)|caodazhuang_(blast|flare|ring)|princess_hit|spin_mud_dust))/.test(asset.id))
                 return 'night_bursts';
             return 'night_effects';
         default: throw new Error('素材缺少发布分类：' + asset.id);

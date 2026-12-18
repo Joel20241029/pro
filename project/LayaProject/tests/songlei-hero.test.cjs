@@ -152,14 +152,15 @@ test('Song Lei uses three baked directions and keeps his prep portrait in the vi
     for (const direction of ['down', 'up', 'right']) {
         const root = `hero_songlei_${direction}`;
         assert(village.frames.includes(root + '_idle'));
-        for (const [action, count] of [['walk', 12], ['single_attack', 4]]) {
+        for (const [action, count] of [['walk', 6], ['single_attack', 5]]) {
             const clip = require('../../../res/animations.json').animations.find(c => c.id === root + '_' + action);
             const order = Array.from({ length: count }, (_, i) => root + '_' + action + '_' + i);
+            if (action === 'single_attack') order[count - 1] = root + '_idle';
             assert.deepEqual(clip.frameIds, order);
             assert(order.every(id => village.frames.includes(id)));
             assert.equal(clip.restFrame, root + '_idle');
             assert.equal(clip.fps, count);
-            if (action === 'single_attack') assert.equal(clip.contactFrame, 1);
+            if (action === 'single_attack') assert.equal(clip.contactFrame, 2);
         }
         for (const action of ['walk', 'single_attack']) assert(village.clips.includes(`${root}_${action}`));
         assert(!village.frames.some(frame => frame.startsWith(`${root}_attack_`)));

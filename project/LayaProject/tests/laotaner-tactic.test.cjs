@@ -83,6 +83,7 @@ test('cooldown is personal, starts on cast, and an empty road releases the share
     combat.base.wave.entries = [{ tick: ticks(60), kind:'enemy_raider', appearanceSeed:11 }];
     const before = structuredClone(combat.base.population);
     assert(combat.bell(LAOTANER_TACTIC));
+    const lanes = combat.laotaner.runners.map(r => r.lane);
     assert(!combat.bell(DEFAULT_TACTIC));
     const cooldown = tacticCooldownTicks(tacticDefinition(LAOTANER_TACTIC), combat.normalPace);
     assert.equal(combat.cooldownFor(LAOTANER_TACTIC), cooldown);
@@ -96,6 +97,7 @@ test('cooldown is personal, starts on cast, and an empty road releases the share
     assert(!combat.bell(LAOTANER_TACTIC));
     combat.step();
     assert(combat.bell(LAOTANER_TACTIC));
+    assert.notDeepEqual(combat.laotaner.runners.map(r => r.lane), lanes);
 });
 
 test('a real collision can finish the wave, owns the kill once and uses the yellow melee feedback', () => {
@@ -135,11 +137,13 @@ test('simultaneous charge hits keep separate light dust, reuse cleared layers an
             this.draws = [];
             this.graphics = {
                 clear: () => { this.draws.length = 0; },
+                drawCircle: () => {},
                 drawTexture: (tex, x, y, w, h, matrix) => this.draws.push({ tex, matrix })
             };
         }
         addChild(child) { return child; }
-        pos(x,y) { this.x = x; this.y = y; }
+        pos(x,y) { this.x = x; this.y = y; return this; }
+        scale() { return this; }
     }
     class Matrix { setTo(a,b,c,d,tx,ty) { Object.assign(this,{a,b,c,d,tx,ty}); } }
     class Rectangle { setTo(x,y,width,height) { Object.assign(this,{x,y,width,height}); } }
@@ -153,7 +157,11 @@ test('simultaneous charge hits keep separate light dust, reuse cleared layers an
         const battle = { tick: 30 };
         const hit = (x,kind) => ({ type:'laotanerHit', at:{ x, y:500 }, hurt:[{kind}] });
         visuals.update(battle, layout, [hit(180,'enemy_raider'), hit(540,'enemy_chief')], 0);
-        const layers = visuals.update(battle, layout, [], .24).map(item => item.node);
+        const items = visuals.update(battle, layout, [], .24);
+        const bursts = items.filter(item => item.id.startsWith('DungBurst:'));
+        assert.equal(bursts.length, 2);
+        assert(bursts.every(({node}) => node.visible && node.draws[0].tex.id === 'fx_dung_burst'));
+        const layers = items.filter(item => item.ground).map(item => item.node);
         assert.equal(layers.length,4);
         assert(layers.every(layer => layer.visible && !layer.mouseEnabled && layer.draws.length === 2));
         const draws = layers.flatMap(layer => layer.draws);
@@ -164,9 +172,64 @@ test('simultaneous charge hits keep separate light dust, reuse cleared layers an
         assert(Math.abs(draws[4].matrix.a) > Math.abs(draws[0].matrix.a));
         visuals.update(battle, layout, [], LANDING_DUST_SECONDS);
         assert(!visuals.hasImpact && layers.every(layer => !layer.visible && !layer.draws.length));
+        assert(bursts.every(({ node }) => !node.visible));
         const reused = visuals.update(battle, layout, [hit(360,'enemy_raider')], 1);
-        assert.equal(reused[0].node,layers[0]);
+        assert.equal(reused.find(item => item.ground).node,layers[0]);
         visuals.update(null, layout, [], 1.1);
         assert(!visuals.hasImpact && layers.every(layer => !layer.visible));
     } finally { global.Laya = previous; }
+});
+
+test('rolling balls use an independent per-cast seed, including zero, and preserve lane coverage', () => {
+    const formations = new Set();
+    for (let seed = 0; seed < 256; seed++) {
+        const {runners} = new LaotanerCharge(centeredSixTowerRoad, 55, NIGHT_PACE.normal, seed);
+        assert.equal(runners.length, 12);
+        assert.equal(Math.min(...runners.map(r => r.start)), 55);
+        assert(Math.max(...runners.map(r => r.start)) <= 55 + ticks(.75));
+        for (const lane of LAOTANER.lanes) {
+            const group = runners.filter(r => Math.abs(r.lane - lane) <= LAOTANER.scatter.laneJitter);
+            assert.equal(group.length, 4);
+            assert(group.every((r,i) => !i || r.start - group[i-1].start >= LAOTANER.scatter.gapMin));
+        }
+        formations.add(JSON.stringify(runners.map(r => [r.start, r.lane])));
+    }
+    assert.equal(formations.size, 256);
+});
+
+test('new night replays scattered casts, legacy night keeps fixed lanes, and unknown rules fail validation', () => {
+    const state = waveState();
+    applyCommand(state, {type:'NIGHT'});
+    assert.equal(state.night.dungRollRules, LAOTANER.scatter.rule);
+    const cast = s => {
+        const b = new BattleSimulation(s);
+        const rng = structuredClone(b.base.rng);
+        assert(b.bell(LAOTANER_TACTIC));
+        assert.deepEqual(b.base.rng, rng);
+        return b.laotaner.runners;
+    };
+    const current = cast(state);
+    assert.deepEqual(current, cast(JSON.parse(JSON.stringify(state))));
+    delete state.night.dungRollRules;
+    validateState(state);
+    const legacy = cast(state);
+    assert.deepEqual(legacy, new LaotanerCharge(centeredSixTowerRoad, 0, NIGHT_PACE.normal).runners);
+    assert.notDeepEqual(current, legacy);
+    state.night.dungRollRules = 'UNKNOWN';
+    assert.throws(() => validateState(state), /粪球出击规则无效/);
+});
+
+test('scatter marker is scoped to nights with the tactic in a main or secondary slot', () => {
+    const state = waveState();
+    state.tactics.equipped = DEFAULT_TACTIC;
+    const plain = structuredClone(state);
+    applyCommand(plain, {type:'NIGHT'});
+    assert.equal(plain.night.dungRollRules, undefined);
+    state.tactics.extraSlots = [LAOTANER_TACTIC];
+    applyCommand(state, {type:'NIGHT'});
+    validateState(state);
+    assert.equal(state.night.dungRollRules, LAOTANER.scatter.rule);
+    const battle = new BattleSimulation(state);
+    assert(battle.bell(LAOTANER_TACTIC));
+    assert.equal(battle.laotaner.runners.length, 12);
 });

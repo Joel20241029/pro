@@ -1,4 +1,5 @@
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleScreenY, projectBattlePoint } from "./BattleProjection";
+import { ENEMIES } from "../config/EnemyConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
@@ -8,6 +9,7 @@ import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity,
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
+import { displayedHeroDistance } from "../game/HeroWalkStep";
 import { heroWheelFrame } from "./WalkAnimation";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
@@ -15,6 +17,8 @@ import { drawHeroGroundShadow } from "./HeroGroundShadow";
 const STOPS = [{ x: 322, y: 926 }, { x: 394, y: 979 }, { x: 315, y: 1001 }, { x: 262, y: 947 }] as const;
 /** 左右轮辐已有四相整帧。战斗光环尺寸只控制画面。 */
 const FX = {
+    // 二姐普通怪抛高约一个半身位，首领短促离地。按道路透视和屏顶可用空间限制高度。
+    uppercutHeight: 1.5, bossUppercutHeight: .6,
     lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
     // 117×120 轮椅画幅以轮胎接地处为基准。正背用两轮轴心的中点，侧面取大轮轮毂。
     wheelHubY: 17, wheelHubX: { UP: 0, DOWN: 0, RIGHT: -9, LEFT: 9 },
@@ -38,10 +42,18 @@ export function zhaoLiftHeight(enemy: Enemy, tick: number) {
 
 /** 按落点到地图画布顶边的空间限制抬升，整段使用同一上限。 */
 export function zhaoLiftPose(enemy: Enemy, tick: number, layout: GameLayout) {
+    if (enemy.zhaoLift?.uppercut) {
+        const { start, until } = enemy.zhaoLift;
+        const t = Math.max(0, Math.min(1, (tick - start) / (until - start)));
+        const y = enemyPoint(enemy).y;
+        const nominal = WORLD_ART.heroStandingHeight * battleActorScale(layout, y) *
+            (ENEMIES[enemy.kind].boss ? FX.bossUppercutHeight : FX.uppercutHeight);
+        return { lift: nominal * 4 * t * (1 - t), degrees: 0, ceiling: { nominal, space: battleScreenY(layout, y) - FX.topPadding } };
+    }
     const lift = zhaoLiftHeight(enemy, tick);
     const route = enemy.zhaoLift?.route;
     if (!route?.stages) return { lift, degrees: 0 };
-    const goalY = layout.worldY(enemyPoint({ ...enemy, progress: route.to }).y);
+    const goalY = battleScreenY(layout, enemyPoint({ ...enemy, progress: route.to }).y);
     return { lift, degrees: 0, ceiling: { nominal: FX.outletLift, space: goalY - FX.topPadding } };
 }
 
@@ -102,7 +114,7 @@ export class ZhaoVisuals {
             const side = direction === "left" || direction === "right";
             const mirror = direction === "left";
             const root = `${ZHAO.spritePrefix}_${mirror ? "right" : direction}`;
-            const phase = heroWheelFrame((active ?? this.stroll).walkDistance, ZHAO_WHEEL_PHASES);
+            const phase = heroWheelFrame(active ? displayedHeroDistance(active) : this.stroll.walkDistance, ZHAO_WHEEL_PHASES);
             let frame = root + (side ? `_roll_0${phase}` : "_idle");
             if (active && active.attackAt !== null) {
                 if (side && (active.flight || tick > active.attackAt)) {
@@ -157,7 +169,7 @@ export class ZhaoVisuals {
                 y: heroShotDepth(flight.direction !== "DOWN", p, this.body.y, layout.worldY(900)) });
         }
         const landingMarkers = new Set<number>();
-        for (const e of battle.enemies) if (e.hp > 0 && e.zhaoLift) {
+        for (const e of battle.enemies) if (e.hp > 0 && e.zhaoLift && !e.zhaoLift.uppercut) {
             const point = enemyPoint(e), at = projectBattlePoint(layout, point), y = at.y, lift = zhaoLiftHeight(e, tick);
             const scale = battleActorScale(layout, point.y);
             if (e.zhaoLift.route && battle.zhaoReturnProtected(e)) {

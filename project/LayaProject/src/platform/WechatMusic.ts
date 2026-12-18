@@ -33,6 +33,8 @@ export class WechatMusic {
     private tower: CombatAudio = { spec: MUSIC.tower, context: null, lastAt: -Infinity };
     private defeat: CombatAudio = { spec: MUSIC.defeat, context: null, lastAt: -Infinity };
     private flight: SoundCue = { spec: MUSIC.patrolFlight, context: null };
+    private dungRoll: CombatAudio = { spec: MUSIC.dungRoll, context: null, lastAt: -Infinity };
+    private dungSplat: CombatAudio = { spec: MUSIC.dungSplat, context: null, lastAt: -Infinity };
     private landing: CombatAudio = { spec: MUSIC.patrolLanding, context: null, lastAt: -Infinity };
     private rapidFire: CombatAudio = { spec: MUSIC.rapidFire, context: null, lastAt: -Infinity };
     private heroHit: CombatAudio = { spec: MUSIC.heroHit, context: null, lastAt: -Infinity };
@@ -40,7 +42,7 @@ export class WechatMusic {
     private rewindSnap: CombatAudio = { spec: MUSIC.rewindSnap, context: null, lastAt: -Infinity };
     private rewindMotor: SoundCue = { spec: MUSIC.rewindMotor, context: null };
     private rewindPhase?: "windup" | "reverse" | "release";
-    private readonly nightSounds = [this.rewindSnap, this.rewindMotor, this.tower, this.defeat, this.flight, this.landing, this.rapidFire, this.heroHit, this.deliveryHit];
+    private readonly nightSounds = [this.rewindSnap, this.rewindMotor, this.tower, this.defeat, this.flight, this.landing, this.rapidFire, this.heroHit, this.deliveryHit, this.dungRoll, this.dungSplat];
     private heroDrawSounds: Record<HeroDrawCue, CombatAudio> = {
         flush: { spec: MUSIC.heroDraw.flush, context: null, lastAt: -Infinity },
         pop: { spec: MUSIC.heroDraw.pop, context: null, lastAt: -Infinity },
@@ -178,7 +180,7 @@ export class WechatMusic {
         this.laohuSound(null);
         this.bbqSound(null);
         this.clinicSound(null);
-        for (const cue of [this.coin, this.landing, this.rapidFire, this.heroHit, this.deliveryHit]) {
+        for (const cue of [this.coin, this.landing, this.rapidFire, this.heroHit, this.deliveryHit, this.dungRoll, this.dungSplat]) {
             try { cue.context?.stop(); } catch (error) { this.fail(error); }
         }
     }
@@ -219,6 +221,9 @@ export class WechatMusic {
     }
     heroStrike() {
         this.playCombatSound(this.heroHit);
+    }
+    dungSound(impact: boolean) {
+        this.playCombatSound(impact ? this.dungSplat : this.dungRoll);
     }
     deliverySplash() {
         this.playCombatSound(this.deliveryHit);

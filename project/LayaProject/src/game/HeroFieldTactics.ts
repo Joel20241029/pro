@@ -1,3 +1,4 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
@@ -35,7 +36,7 @@ type TimedImpact = FieldImpact & { source: number };
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
     DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId,
-    MENGZHAOYI.actorId, HANDA.actorId, CAODAZHUANG.actorId, MAGUOCHENG.actorId, SIBEIER.actorId] as const;
+    MENGZHAOYI.actorId, HANDA.actorId, CAODAZHUANG.actorId, MAGUOCHENG.actorId, SIBEIER.actorId, ERJIE.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
@@ -164,9 +165,9 @@ export class HeroFieldTactics {
         const damage = actor.fieldTacticalDamage?.(enemy, contact, boost) ?? boostedHeroDamage(actor.damage, boost);
         const hits = this.impacts(id, actor, threat, at, center, contact, damage, shape, boost.range, boost);
         if (!hits.length) return;
-        // 马国成两拳分别校验时间、扇区和伤害。坐摔由执行器掷骰，不能提前当作必定触发。
-        if (this.coordinated && id === MAGUOCHENG.actorId) {
-            const second = start + this.skillTicks(MAGUOCHENG.strike.contacts[1]);
+        // 双拳英雄两拳分别校验时间、扇区和伤害。大招由执行器掷骰，不能提前当作必定触发。
+        if (this.coordinated && (id === MAGUOCHENG.actorId || id === ERJIE.actorId)) {
+            const second = start + this.skillTicks(id === ERJIE.actorId ? ERJIE.strike.contacts[1] : MAGUOCHENG.strike.contacts[1]);
             const total = Math.max(2, Math.floor(damage));
             hits[0].damage = Math.ceil(total / 2);
             if (this.viable(threat, second, id) && this.inShape(at, this.at(threat, second), shape))
@@ -292,7 +293,7 @@ export class HeroFieldTactics {
         const alive = primary && this.viable(primary, tick, id) && this.damage.remaining(primary, tick, id) > 0;
         const shadowBall = id === ZHOUBO.actorId;
         if (!delivery && !shadowBall && !alive) return [];
-        const direct = alive && (id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === HANDA.actorId && !this.handaRanged ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
+        const direct = alive && (id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === ERJIE.actorId || id === HANDA.actorId && !this.handaRanged ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
             !delivery || distance(this.at(primary, tick), center) <= Math.min(shape.radius, DELIVERY.directTolerance * scale));
         const splashRatio = delivery ? actor.rules?.splashRatio ?? DELIVERY.solo.splashRatio : id === ZHAO.actorId ? this.action.zhaoSplashDamage :
             id === ERNAN.actorId ? this.action.noodleSplashRatio : id === HERO.actorId ? this.action.meleeSideDamage : 1;

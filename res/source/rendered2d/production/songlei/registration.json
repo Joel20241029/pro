@@ -1,13 +1,5 @@
 {
-  "edition": "宋磊 · 第六版 · 2026-12-16",
-  "approvedCanvas": [
-    336,
-    252
-  ],
-  "approvedFoot": [
-    168,
-    232
-  ],
+  "edition": "宋磊 · 黑发双棒定稿 · 2026-12-17",
   "authoringCanvas": [
     342,
     252
@@ -16,1268 +8,750 @@
     171,
     234
   ],
-  "offset": [
-    3,
-    2
-  ],
-  "runtimeScale": "4/9",
+  "runtimeScale": "1/2",
   "left": "mirror right",
   "masters": {
-    "masters/frontAll.png": {
-      "path": "source/rendered2d/production/songlei/masters/frontAll.png",
-      "sha256": "52147eeeea017b8a100cc5b38bb392a2c3265088b0eb5e3327267b5d676515aa",
-      "generator": "ImageGen",
-      "original": "exec-753fb6b2-2c3c-4329-a458-601cb026ece1.png",
+    "masters/frontC.png": {
+      "path": "source/rendered2d/production/songlei/masters/frontC.png",
+      "sha256": "e90a5053bab71add012c2798534c4c83ff8d77211a9c555b6dd1e55a45f9ae97",
+      "generator": "AIArt",
+      "taskId": "650931941599635225",
       "reference": [
-        [
-          "down.png",
-          "bd8880a2435bf3271251ffefbc913b472b54a5bba242863d3f32b159881ee358"
-        ],
-        [
-          "down-model.png",
-          "8d5a979be889f8f67fa97aeb9fcad415154cd18fb72b185093c2ece86096b4c3"
-        ]
+        {
+          "file": "guide-front.png",
+          "sha256": "e62b67288f95231d4a8efa7a59bc20f274ecd29fab0ed046728ff0ff33a09c8d",
+          "size": [
+            3200,
+            3008
+          ]
+        },
+        {
+          "file": "guide-color.png",
+          "sha256": "5ca50441d0546e9316f1fce9efa6bccdd6c00d79cb370708ecac901e9fde0366",
+          "size": [
+            2100,
+            800
+          ]
+        }
       ],
-      "prompt": "Use case: stylized-concept. Redraw as an entirely NEW hand-painted 2.5D sprite sheet of the original chibi hero Song Lei. All the full body figures are fresh drawings on truly TRANSPARENT alpha. EXACTLY SIX evenly spaced columns by THREE rows of independent game sprites. Reference 1 is the pose chart ONLY, follow the choreography and grid exactly 1:1. Reference 2 is the definitive character design. Same Sibeier chibi proportions, line weight and polished hand shaded game lighting as on the model. Head takes up 53 percent height with very short stout body and legs. Sculpted chestnut waves with dark cocoa brown shadows and two soft caramel highlight ribbons, the same muted brown hair color and brightness on every single sprite including attack. Identical rigid head angle, volume, highlight placement, face and ears throughout. No head bobbing or morphing. Keep short ivory lab coat, green shirt, pink shorts, dark green flat sandals; EACH fist holds ONE little round dark green prop with two slim yellow stripes. Crisp smooth chocolate outlines. Rows ONE and TWO are a single two-step WALK CYCLE, six poses per step. Arms always swing opposite legs. Match the footsteps, the swing of each hand, natural planting and passing, the amount of foreshortening, the limb order exactly as the 12 drawings in image 1. Row THREE: 1 neutral idle; 2 low loaded crouch; 3 explosive punch lunging deep with rear leg braced far back, front knee bent, coat flaring; 4 elbow pulling back while still in lunge; 5 re-center to ready stance; 6 same as idle. Keep precisely the same head size even on the lunge. 1.8:1 landscape. Strict FRONT looking straight at camera in every pose. Same round wire black spectacles, thick angled eyebrows, half-lidded eyes and subtle small closed mouth smile. Preserve green shirt, pen in breast pocket. In first 2 cells upper row screen left shoe outsole forward with screen RIGHT fist high and forward. In second row first two cells SCREEN RIGHT shoe outsole forward and screen LEFT fist high and forward. Alternate smoothly as in chart. Column 4 each row arms passing even. On row 3 low lunge thrust fist on screen LEFT strongly towards camera in perspective. One green short rounded prop per hand. Same smiling face in each sprite, keep the exact chestnut hair shade of the model. Perfect separation between individual sprites with large transparent margins around every hand and shoe, no cropping, no edge contact, NO CAST SHADOW. No floor. No labels, numbers, grid, effects, frames, background, extra characters or extra limbs."
+      "prompt": "编辑图1的纵横布局不变的角色整帧母图。必须严格5列×4行，共20格，每格一个完整全身。同一位宋大夫，纯白无影无格线无字无特效。只统一人物光色，严格逐格保留图1的姿势和构图，头部大小、四肢前后关系、两根电击棒的位置和透视、表情及脚底高度，动作幅度一律不改。第1和2排走路，第3和4排从待机出手双棒电击再收招。图2是唯一光色标准，选同一朝向的头参照，禁止照抄图1内原有的明暗差异。\n问题是走路、每个攻击中间格和待机里，黑头发会在深黑和灰黑之间反复切换，额头、脸颊、耳朵会忽红忽白，务必修正。整张20格像同一套上色。每一格都按图2的标准头，以完全恒定的曝光、光源方向、白平衡和饱和度重新描绘。亮黑色大背头，黑发中间调约 #202020，深部近黑，发卷反光为稳定的中性炭灰，所有发丝高光的形状、位置、强度全程不变，无棕色，无灰发，不要单独给某格提亮。统一暖肤色，额头约 #FECDAB，保持双耳、脸颊、下巴的红润程度、眼镜粗细、眉毛颜色一致。白大褂、绿衣粉短裤、绿拖鞋、两个绿金双电极短棒同样锁定色板。没有击中闪光或环境光变化。注意连续逐格对比，包括第3、4排内的相邻格。Keep all twenty whole body poses of image 1 in the SAME grid, FIVE columns by FOUR rows. Identical jet black hair, highlights, shadows, skintone, ears, face and head dimensions across every cell, no exposure shift.\n全部严格朝正面看镜头，鼻子正中。尤其注意第13和17格不许变亮，完全匹配同一排其余格。第16格保留双棒向镜头推出的中等幅度，不再夸张。第19格原有的闭眼笑保留。\n"
     },
-    "masters/sideLight.png": {
-      "path": "source/rendered2d/production/songlei/masters/sideLight.png",
-      "sha256": "e62b9d8f018e45855278747fc308db06dfd32f52ac9b9494b19a07e9ae1ec9e0",
-      "generator": "ImageGen",
-      "original": "exec-dc0f02c0-5aa9-4920-b471-0f1618fb9e62.png",
+    "masters/sideC.png": {
+      "path": "source/rendered2d/production/songlei/masters/sideC.png",
+      "sha256": "fa792ad06b637862684a1f446a3e7ca4c84dd14592f685f109b44000765b18e1",
+      "generator": "AIArt",
+      "taskId": "650931941247292172",
       "reference": [
-        [
-          "right.png",
-          "a4f0b29f69ccd60d55917b3b6963c4b313c426545fc1faf3b35b5bbf7351482d"
-        ],
-        [
-          "right-model.png",
-          "f7bed52476c056344351a3a68ce6d7af8924eaf43dbe9c66bf48458a6b06e71a"
-        ],
-        [
-          "down_idle_0.png",
-          "66c4cf18d4c5428d949f1a3135834d153a1bef67dd057693c31ca66e0f74f6a6"
-        ]
+        {
+          "file": "guide-side.png",
+          "sha256": "c42a0f525fe3fa09cd66f7124d1d264da182bde42e96be43e1f6e586d8cdf703",
+          "size": [
+            3200,
+            3008
+          ]
+        },
+        {
+          "file": "guide-color.png",
+          "sha256": "5ca50441d0546e9316f1fce9efa6bccdd6c00d79cb370708ecac901e9fde0366",
+          "size": [
+            2100,
+            800
+          ]
+        }
       ],
-      "prompt": "Use case: stylized-concept. Redraw as an entirely NEW hand-painted 2.5D sprite sheet of the original chibi hero Song Lei. All the full body figures are fresh drawings on truly TRANSPARENT alpha. EXACTLY SIX evenly spaced columns by THREE rows of independent game sprites. Reference 1 is the pose chart ONLY, follow the choreography and grid exactly 1:1. Reference 2 is the definitive character design. Same Sibeier chibi proportions, line weight and polished hand shaded game lighting as on the model. Head takes up 53 percent height with very short stout body and legs. Sculpted chestnut waves with dark cocoa brown shadows and two soft caramel highlight ribbons, the same muted brown hair color and brightness on every single sprite including attack. Identical rigid head angle, volume, highlight placement, face and ears throughout. No head bobbing or morphing. Keep short ivory lab coat, green shirt, pink shorts, dark green flat sandals; EACH fist holds ONE little round dark green prop with two slim yellow stripes. Crisp smooth chocolate outlines. Rows ONE and TWO are a single two-step WALK CYCLE, six poses per step. Arms always swing opposite legs. Match the footsteps, the swing of each hand, natural planting and passing, the amount of foreshortening, the limb order exactly as the 12 drawings in image 1. Row THREE: 1 neutral idle; 2 low loaded crouch; 3 explosive punch lunging deep with rear leg braced far back, front knee bent, coat flaring; 4 elbow pulling back while still in lunge; 5 re-center to ready stance; 6 same as idle. Keep precisely the same head size even on the lunge. Ultra-wide landscape 2.4:1. STRICT SIDE PROFILE always facing RIGHT. One visible eye and ear only. Round black wire glasses, half-lidded focused gaze, big thick angled brow and small smile. First row: nearer leg ahead, near hand currently back at waist then swings forward toward chest as farther leg passes from behind supporting leg. Second row: farther leg ahead, near hand forward then swings back as nearer leg passes, nearer shin briefly covers far ankle. Preserve both visible exposed green prop ends in each frame. On the fully extended strike in the third row, leading arm and prop are horizontal, straight to the RIGHT. Trailing hand holds other prop at waist.  Same AMBER BROWN hair in all cells. Third reference shows face from front, use as the EXACT color reference only. Color on his hair slightly lighter and a little more golden than the side pose chart, a softly lit cinnamon chestnut midtone around #814835. No changes in lighting or color between top and bottom. Maintain arm pendulum at his brisk walk with a clear and smooth swing of the near wrist from just behind his hip to in front of his chest. Far hand also swinging in the opposite direction. Short legs make heel contact, roll and push from the toe. Exactly one planted shoe in contact with the floor at all times. Match the reference poses. Perfect separation between individual sprites with large transparent margins around every hand and shoe, no cropping, no edge contact, NO CAST SHADOW. No floor. No labels, numbers, grid, effects, frames, background, extra characters or extra limbs."
+      "prompt": "编辑图1的纵横布局不变的角色整帧母图。必须严格5列×4行，共20格，每格一个完整全身。同一位宋大夫，纯白无影无格线无字无特效。只统一人物光色，严格逐格保留图1的姿势和构图，头部大小、四肢前后关系、两根电击棒的位置和透视、表情及脚底高度，动作幅度一律不改。第1和2排走路，第3和4排从待机出手双棒电击再收招。图2是唯一光色标准，选同一朝向的头参照，禁止照抄图1内原有的明暗差异。\n问题是走路、每个攻击中间格和待机里，黑头发会在深黑和灰黑之间反复切换，额头、脸颊、耳朵会忽红忽白，务必修正。整张20格像同一套上色。每一格都按图2的标准头，以完全恒定的曝光、光源方向、白平衡和饱和度重新描绘。亮黑色大背头，黑发中间调约 #202020，深部近黑，发卷反光为稳定的中性炭灰，所有发丝高光的形状、位置、强度全程不变，无棕色，无灰发，不要单独给某格提亮。统一暖肤色，额头约 #FECDAB，保持双耳、脸颊、下巴的红润程度、眼镜粗细、眉毛颜色一致。白大褂、绿衣粉短裤、绿拖鞋、两个绿金双电极短棒同样锁定色板。没有击中闪光或环境光变化。注意连续逐格对比，包括第3、4排内的相邻格。Keep all twenty whole body poses of image 1 in the SAME grid, FIVE columns by FOUR rows. Identical jet black hair, highlights, shadows, skintone, ears, face and head dimensions across every cell, no exposure shift.\n全部为朝右的严格侧面，保持原图一只眼睛可见，发型及镜腿稳定，握点、裤口和远近腿逐格保持。\n"
     },
-    "masters/rearAll.png": {
-      "path": "source/rendered2d/production/songlei/masters/rearAll.png",
-      "sha256": "d8d22aeceb77f8b5351db2742423b053cdce33340185f04bd1dd7d3baa7d8527",
-      "generator": "ImageGen",
-      "original": "exec-0e38c5c6-638d-4a0d-87d1-8df28e6cde77.png",
+    "masters/backC.png": {
+      "path": "source/rendered2d/production/songlei/masters/backC.png",
+      "sha256": "fd6f4daf96921fe4be8ce1075ddd8493369745c050ba1ca667d2915e3cfb67a8",
+      "generator": "AIArt",
+      "taskId": "650931941280868121",
       "reference": [
-        [
-          "up.png",
-          "4c4eb501755c9834735fbc200e84bfa60cc7e39513e3483c1b022b87ffb326a0"
-        ],
-        [
-          "up-model.png",
-          "540ec76231d691f087c609b2769992136dd723e3347a29e3a3bad3de88ff55ea"
-        ]
+        {
+          "file": "guide-back.png",
+          "sha256": "ed81e85b5e0a56e157ec3cc731a785d07c06c143f15460516f1280f470c9933d",
+          "size": [
+            3200,
+            3008
+          ]
+        },
+        {
+          "file": "guide-color.png",
+          "sha256": "5ca50441d0546e9316f1fce9efa6bccdd6c00d79cb370708ecac901e9fde0366",
+          "size": [
+            2100,
+            800
+          ]
+        }
       ],
-      "prompt": "Use case: stylized-concept. Redraw as an entirely NEW hand-painted 2.5D sprite sheet of the original chibi hero Song Lei. All the full body figures are fresh drawings on truly TRANSPARENT alpha. EXACTLY SIX evenly spaced columns by THREE rows of independent game sprites. Reference 1 is the pose chart ONLY, follow the choreography and grid exactly 1:1. Reference 2 is the definitive character design. Same Sibeier chibi proportions, line weight and polished hand shaded game lighting as on the model. Head takes up 53 percent height with very short stout body and legs. Sculpted chestnut waves with dark cocoa brown shadows and two soft caramel highlight ribbons, the same muted brown hair color and brightness on every single sprite including attack. Identical rigid head angle, volume, highlight placement, face and ears throughout. No head bobbing or morphing. Keep short ivory lab coat, green shirt, pink shorts, dark green flat sandals; EACH fist holds ONE little round dark green prop with two slim yellow stripes. Crisp smooth chocolate outlines. Rows ONE and TWO are a single two-step WALK CYCLE, six poses per step. Arms always swing opposite legs. Match the footsteps, the swing of each hand, natural planting and passing, the amount of foreshortening, the limb order exactly as the 12 drawings in image 1. Row THREE: 1 neutral idle; 2 low loaded crouch; 3 explosive punch lunging deep with rear leg braced far back, front knee bent, coat flaring; 4 elbow pulling back while still in lunge; 5 re-center to ready stance; 6 same as idle. Keep precisely the same head size even on the lunge. Landscape 1.8:1. STRICT BACK VIEW walking straight AWAY up the page, ONLY back of his head and ears. Fixed hair wave always to left. Exact DIAGONAL limb movement in image 1. In first three cells of row 1 screen LEFT trailing outsole clearly faces viewer, screen RIGHT closed fist swings behind close toward us, forearm visible below short sleeve, high small LEFT hand tucked and partly hidden by coat. Then arms pass level, LEFT foot moves forward receding into picture, shorter calf and smaller heel as right leg lengthens. In row 2, opposite: RIGHT trailing shoe green sole visible in first 3 and large low screen LEFT fist behind him toward viewer! Arms swing smoothly and exchange, low passing foot. In column 5 both feet low and nearly flat. Small compact step, two green props, no face in any view. Hold exactly same hair palette on row 3. Perfect separation between individual sprites with large transparent margins around every hand and shoe, no cropping, no edge contact, NO CAST SHADOW. No floor. No labels, numbers, grid, effects, frames, background, extra characters or extra limbs."
+      "prompt": "编辑图1的纵横布局不变的角色整帧母图。必须严格5列×4行，共20格，每格一个完整全身。同一位宋大夫，纯白无影无格线无字无特效。只统一人物光色，严格逐格保留图1的姿势和构图，头部大小、四肢前后关系、两根电击棒的位置和透视、表情及脚底高度，动作幅度一律不改。第1和2排走路，第3和4排从待机出手双棒电击再收招。图2是唯一光色标准，选同一朝向的头参照，禁止照抄图1内原有的明暗差异。\n问题是走路、每个攻击中间格和待机里，黑头发会在深黑和灰黑之间反复切换，额头、脸颊、耳朵会忽红忽白，务必修正。整张20格像同一套上色。每一格都按图2的标准头，以完全恒定的曝光、光源方向、白平衡和饱和度重新描绘。亮黑色大背头，黑发中间调约 #202020，深部近黑，发卷反光为稳定的中性炭灰，所有发丝高光的形状、位置、强度全程不变，无棕色，无灰发，不要单独给某格提亮。统一暖肤色，额头约 #FECDAB，保持双耳、脸颊、下巴的红润程度、眼镜粗细、眉毛颜色一致。白大褂、绿衣粉短裤、绿拖鞋、两个绿金双电极短棒同样锁定色板。没有击中闪光或环境光变化。注意连续逐格对比，包括第3、4排内的相邻格。Keep all twenty whole body poses of image 1 in the SAME grid, FIVE columns by FOUR rows. Identical jet black hair, highlights, shadows, skintone, ears, face and head dimensions across every cell, no exposure shift.\n全部严格背对镜头，只见后脑勺和耳朵，后脑卷发的细节、明暗和发际线完全不变。\n"
     }
   },
   "cells": {
     "hero_songlei_down_idle": {
-      "master": "masters/frontAll.png",
-      "cell": 13,
+      "master": "masters/frontC.png",
+      "cell": 11,
       "masterRect": {
-        "x": 0,
-        "y": 623,
-        "w": 281,
-        "h": 312
+        "x": 87,
+        "y": 1444,
+        "w": 423,
+        "h": 612
       },
+      "target": [
+        108,
+        50,
+        126,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_idle.png",
-      "sourceHash": "e48be11f435774f2433f45fd98580306ebab42948ce3e1f6d5c8d516796aaae3",
-      "outputHash": "8d9ec221a513052bdaf8e7f660eb24ec77bd2c3444d2bed24926d8963e44ae52",
-      "approved": "66c4cf18d4c5428d949f1a3135834d153a1bef67dd057693c31ca66e0f74f6a6",
-      "scaledWidth4x": 873,
-      "x4": 239,
-      "y4": 14,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 134,
-        "h": 220
-      }
-    },
-    "songlei_portrait": {
-      "master": "masters/frontAll.png",
-      "cell": 13,
-      "masterRect": {
-        "x": 52,
-        "y": 636,
-        "w": 175,
-        "h": 284
-      },
-      "output": "source/rendered2d/production/songlei/frames/songlei_portrait.png",
-      "sourceHash": "c7c130d7853a1428c3563657af7fbce3c099f29e6586fc743f7736dbde3e395a",
-      "outputHash": "19b6b90011afb7c7ebd634dc26dd55ba74fb3b6509e7c05e0a94f54a206d7d60"
-    },
-    "portrait_hero_songlei_full": {
-      "master": "masters/frontAll.png",
-      "cell": 13,
-      "masterRect": {
-        "x": 52,
-        "y": 636,
-        "w": 175,
-        "h": 284
-      },
-      "output": "source/rendered2d/production/songlei/frames/portrait_hero_songlei_full.png",
-      "sourceHash": "aa0159a3a11a3573e019eae123c6ec256e059a1aa061c117d852d02459097962",
-      "outputHash": "b8ada2547bac0a4e210a9be5954dac04c4c5e634bd4408df8c53d380a79e3195"
-    },
-    "hero_songlei_right_idle": {
-      "master": "masters/sideLight.png",
-      "cell": 13,
-      "masterRect": {
-        "x": 0,
-        "y": 546,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_idle.png",
-      "sourceHash": "00be85a3615da27db88244760cf461c235464d82aca5901cc6f3729726e5e897",
-      "outputHash": "9f0bd3534cee53553c9263303066061c4ecd4f4e31e6c27ac20b43a28573594c",
-      "approved": "87e441ef6b8b6a0f70037f801a6e826b1a0744309d8773ca2dc802198676eb7d",
-      "scaledWidth4x": 1147,
-      "x4": 110,
-      "y4": 10,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 134,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_idle": {
-      "master": "masters/rearAll.png",
-      "cell": 13,
-      "masterRect": {
-        "x": 0,
-        "y": 623,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_idle.png",
-      "sourceHash": "261541e0a1ef0ee4e075c1d186c8754a5c92bdc646b75c53ad2e3f7d9796cc88",
-      "outputHash": "187c7dd516607ed0cb4923248262bd04b59e49ea93d2b686b293d73daa37d623",
-      "approved": "6bad716b975d8ff97a63ef314a079682ad1ecc5e080b48ec89f408a28570c2c1",
-      "scaledWidth4x": 920,
-      "x4": 212,
-      "y4": -8,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 124,
-        "h": 220
-      }
+      "sourceHash": "4b0bba112d64ee29b8660cfa49923709428d0ad1cf280d5263cc8e52f4738c15",
+      "outputHash": "9490d1b553082297638d6120e933815063cc7a85fe26f0d0b4c9199d0c136b63"
     },
     "hero_songlei_down_walk_0": {
-      "master": "masters/frontAll.png",
+      "master": "masters/frontC.png",
       "cell": 1,
       "masterRect": {
-        "x": 0,
-        "y": 0,
-        "w": 281,
-        "h": 312
+        "x": 86,
+        "y": 55,
+        "w": 422,
+        "h": 610
       },
+      "target": [
+        108,
+        50,
+        126,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_0.png",
-      "sourceHash": "6fb4df5503104de97669a5e9b363a4c10ee12440ed765c5a0b4ed57c2fafffb7",
-      "outputHash": "0e77ad3e3d3cb82f3b5d9ca2e9786b1754c4e16ddfa89a155eebd01d10427b4f",
-      "approved": "192cb45b5dcabc1f387b8a18b48cd1d834a943558679c03cb6f36c3574af15af",
-      "scaledWidth4x": 879,
-      "x4": 235,
-      "y4": 12,
-      "visibleRect": {
-        "x": 100,
-        "y": 14,
-        "w": 130,
-        "h": 220
-      }
+      "sourceHash": "b0adcd499d399b325fc64e3b343de9f18f3a156f9fa7d567716d6b6c65b60255",
+      "outputHash": "4b3a8fa629468b7a7251678221cc7c0d9847d905ac00836a0adfab8bee63e232"
     },
     "hero_songlei_down_walk_1": {
-      "master": "masters/frontAll.png",
+      "master": "masters/frontC.png",
       "cell": 2,
       "masterRect": {
-        "x": 281,
-        "y": 0,
-        "w": 280,
-        "h": 312
+        "x": 675,
+        "y": 59,
+        "w": 424,
+        "h": 606
       },
+      "target": [
+        107,
+        52,
+        126,
+        182
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_1.png",
-      "sourceHash": "143c5ced60657eec36c4f7f7fb8f494e7092df77e7f8950204ef078f4a1e5ff8",
-      "outputHash": "c53d4bffd200ab682ba5a6c4bb9b04df716e17d36f186b0aefb26c7f84f7346f",
-      "approved": "0b2d83f7ebeed17c35f1bf5d69d5836c2c54e2c2b87157bdf4e972b1786606a4",
-      "scaledWidth4x": 878,
-      "x4": 236,
-      "y4": 11,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 130,
-        "h": 220
-      }
+      "sourceHash": "03e54664b601a3412787cf8eb499c2b468edb16d66dfece9a08e4e70b2cb3c97",
+      "outputHash": "528874b4f88ec1e43a3ee28fd16637a4c7f1ea7d9492d315d1565d7268dbf3ad"
     },
     "hero_songlei_down_walk_2": {
-      "master": "masters/frontAll.png",
-      "cell": 3,
+      "master": "masters/frontC.png",
+      "cell": 4,
       "masterRect": {
-        "x": 561,
-        "y": 0,
-        "w": 281,
-        "h": 312
+        "x": 1855,
+        "y": 56,
+        "w": 420,
+        "h": 609
       },
+      "target": [
+        106,
+        50,
+        126,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_2.png",
-      "sourceHash": "1f1c960e2c7f98c3b8d2522ef9858eb06f528fc34161b72ba2173b378e2679ee",
-      "outputHash": "636e1170197721bd2133c0fede1c6ad175d2b3e9c09977e26f0efc3a9be61afc",
-      "approved": "3c0f82c56a37b66603fdce152ea470a968e3473e235180c2c02b7b7e5a63fe0e",
-      "scaledWidth4x": 880,
-      "x4": 233,
-      "y4": 11,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 130,
-        "h": 219
-      }
+      "sourceHash": "781791055e7badcb82c6d11740a138bcfef3a07943db50083bfbef0d1a2f61b7",
+      "outputHash": "96c6a78bc5d9fff8697b78d7c63f5f85673d61c9c7b80ba1d7ac23bb71ef04a2"
     },
     "hero_songlei_down_walk_3": {
-      "master": "masters/frontAll.png",
-      "cell": 4,
+      "master": "masters/frontC.png",
+      "cell": 7,
       "masterRect": {
-        "x": 842,
-        "y": 0,
-        "w": 280,
-        "h": 312
+        "x": 678,
+        "y": 749,
+        "w": 423,
+        "h": 612
       },
+      "target": [
+        108,
+        50,
+        126,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_3.png",
-      "sourceHash": "30c85432d0e98bfd1b3222c4d5feb8ea4bade0cea60b755b9e1feca81df2beb1",
-      "outputHash": "7ac42e68b610279e357b394fd2e201dadad88de2552f77fe2dea2948182d871b",
-      "approved": "34ef07de853fc197679ba15cea8e0f789a4ee345ebebc5d134ae95f5efbcc306",
-      "scaledWidth4x": 878,
-      "x4": 230,
-      "y4": 11,
-      "visibleRect": {
-        "x": 100,
-        "y": 14,
-        "w": 132,
-        "h": 220
-      }
+      "sourceHash": "96b6311f33c75e7ac1fb479260ed7cfcdb87ace70e389b51dd6ec4f72c878577",
+      "outputHash": "667523e52ea2bfdcc1662faf1950e3939ad59561c67cf0ad03db60b219fe733c"
     },
     "hero_songlei_down_walk_4": {
-      "master": "masters/frontAll.png",
-      "cell": 5,
+      "master": "masters/frontC.png",
+      "cell": 8,
       "masterRect": {
-        "x": 1122,
-        "y": 0,
-        "w": 281,
-        "h": 312
+        "x": 1273,
+        "y": 751,
+        "w": 421,
+        "h": 609
       },
+      "target": [
+        109,
+        50,
+        126,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_4.png",
-      "sourceHash": "c70031e33984c4d2f2ae9337da6c59db4681cba17d2c260c1a08eb42ccf2b55e",
-      "outputHash": "9f65f4ed6d956b2392dbc112a04e73c5e2d6c7138d75dc89487d988ac316b950",
-      "approved": "a2f765bf733f14ff3ae4e94d807891a0a2d0c2d680156ede28489cdecbde71f8",
-      "scaledWidth4x": 882,
-      "x4": 225,
-      "y4": 11,
-      "visibleRect": {
-        "x": 103,
-        "y": 14,
-        "w": 130,
-        "h": 220
-      }
+      "sourceHash": "0a1dd3632ccd8b06bc3386607be6c69c01c593dda52eb25bdb6e2645edcf0f4c",
+      "outputHash": "6ef3e339c5c82c211588d1194a9040332814780f77229952e1529779113961bc"
     },
     "hero_songlei_down_walk_5": {
-      "master": "masters/frontAll.png",
-      "cell": 6,
-      "masterRect": {
-        "x": 1403,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_5.png",
-      "sourceHash": "d46ef753d8208ead2ee8935a6270b963c2766317ecf84edcded7904f15598654",
-      "outputHash": "7fe0cbf990fad90f21678c0ea88579330731ad4f70aa8a827d866d6c6334b893",
-      "approved": "3dc3bd0a090b03f6572431300f380d78b5fffaa7d7be97f35733a367277ec5ae",
-      "scaledWidth4x": 876,
-      "x4": 226,
-      "y4": 12,
-      "visibleRect": {
-        "x": 103,
-        "y": 14,
-        "w": 130,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_6": {
-      "master": "masters/frontAll.png",
-      "cell": 7,
-      "masterRect": {
-        "x": 0,
-        "y": 312,
-        "w": 281,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_6.png",
-      "sourceHash": "a0afe9b57868aec3f1734b2fe90c911169aa754c4a36e584bbf785eb808629c2",
-      "outputHash": "f8e51fc6909a5cfd17b8469b2c53ca10ad5ae458f5e7c3013cb926f855b05b30",
-      "approved": "544676aacbb26758b7d4788dd378b48ddee15883e62950cdd3ac3a3be86b7906",
-      "scaledWidth4x": 883,
-      "x4": 232,
-      "y4": 16,
-      "visibleRect": {
-        "x": 102,
-        "y": 14,
-        "w": 132,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_7": {
-      "master": "masters/frontAll.png",
-      "cell": 8,
-      "masterRect": {
-        "x": 281,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_7.png",
-      "sourceHash": "89ea5d187a164912bef010d026c51704ccfe40e65cd0fd81bff062bd1b10262d",
-      "outputHash": "0b6c4a8977a94048c8f782571b29c785605860b531d82556bff20e28387c229b",
-      "approved": "2eb305356c3189ddea3f6a7fc0ea2c1868a412e848b2e993ba15de043b792dc3",
-      "scaledWidth4x": 880,
-      "x4": 233,
-      "y4": 15,
-      "visibleRect": {
-        "x": 102,
-        "y": 14,
-        "w": 131,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_8": {
-      "master": "masters/frontAll.png",
+      "master": "masters/frontC.png",
       "cell": 9,
       "masterRect": {
-        "x": 561,
-        "y": 312,
-        "w": 281,
-        "h": 311
+        "x": 1868,
+        "y": 749,
+        "w": 422,
+        "h": 610
       },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_8.png",
-      "sourceHash": "098d471a6da9a41884e8ef30de57407383faf765d7a481dab1f23b593f7b6f15",
-      "outputHash": "5f7f4e9d5a1382fc56381d03beac9cb41257664ecaabd59e5133b3a0bd890c03",
-      "approved": "88acbe2f93653a37d25edac1088286b45241634b53dfe3e6c33a04699b96bb78",
-      "scaledWidth4x": 885,
-      "x4": 228,
-      "y4": 15,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 133,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_9": {
-      "master": "masters/frontAll.png",
-      "cell": 10,
-      "masterRect": {
-        "x": 842,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_9.png",
-      "sourceHash": "dade2442ed22a633338c540e9c81b6a6888e3c9b4e43f40fc0f2c6a80f70674c",
-      "outputHash": "b9787f73d85fcc04571a19e3e9579b4a92a5ad348bbb75819a594150b5ae0050",
-      "approved": "2153a8fa6e24c45b3be4dda6d1a800ed7857f5262c5f3e6296e1f0bdf4d556a5",
-      "scaledWidth4x": 880,
-      "x4": 228,
-      "y4": 15,
-      "visibleRect": {
-        "x": 100,
-        "y": 14,
-        "w": 133,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_10": {
-      "master": "masters/frontAll.png",
-      "cell": 11,
-      "masterRect": {
-        "x": 1122,
-        "y": 312,
-        "w": 281,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_10.png",
-      "sourceHash": "4d88ff132c10c755f23f922929ba581b4f43b3004931e4e4c029cfbcb75beba9",
-      "outputHash": "ffdae373f8ebcdd549a3e6f8280ea8eedeec89c1a91511fc908d9be4d3d6b740",
-      "approved": "0902325c13aa67edb38d2086030000cd6d885e3cf27d5a44b469a120ae037699",
-      "scaledWidth4x": 883,
-      "x4": 224,
-      "y4": 15,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 132,
-        "h": 220
-      }
-    },
-    "hero_songlei_down_walk_11": {
-      "master": "masters/frontAll.png",
-      "cell": 12,
-      "masterRect": {
-        "x": 1403,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_11.png",
-      "sourceHash": "2a58b138841ab44077c8d482d8f3cc014e3794d61caaa688692fabc8e95e7ac6",
-      "outputHash": "740d9b87adedfb83637316678fa5447653c55c8f77093438a9e80e035f2cee62",
-      "approved": "b2035f703158f372be6f8252f61b5ab4ce2c472168e33b3596b73a0b29986cb5",
-      "scaledWidth4x": 879,
-      "x4": 225,
-      "y4": 16,
-      "visibleRect": {
-        "x": 101,
-        "y": 14,
-        "w": 131,
-        "h": 220
-      }
+      "target": [
+        110,
+        50,
+        126,
+        184
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_walk_5.png",
+      "sourceHash": "10c026f474a135fc8aaa7a27eccdce22c7c3f8b72bb7c65c4cb736dfbb7f7d0b",
+      "outputHash": "32a3f87482119d3d57719ef7b429656c04eaa7980d2ac8c864dd27ed64139691"
     },
     "hero_songlei_down_single_attack_0": {
-      "master": "masters/frontAll.png",
-      "cell": 14,
+      "master": "masters/frontC.png",
+      "cell": 12,
       "masterRect": {
-        "x": 281,
-        "y": 623,
-        "w": 239,
-        "h": 312
+        "x": 676,
+        "y": 1448,
+        "w": 427,
+        "h": 608
       },
+      "target": [
+        107,
+        50,
+        128,
+        184
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_single_attack_0.png",
-      "sourceHash": "0be78964c9759bfa75cb0fd2862f2950be81a2ba335c3f6b8998b6932a0d098a",
-      "outputHash": "df2cb0b85eb2bbda13e97798be1a353d58d8aed7daff5eb1b4e9695c7a0a04c4",
-      "approved": "c8df5d4fbbebee480aa5d6fb8d7c1af47ee99be258200397967dc6ed654cf5bb",
-      "scaledWidth4x": 727,
-      "x4": 268,
-      "y4": 34,
-      "visibleRect": {
-        "x": 95,
-        "y": 21,
-        "w": 142,
-        "h": 213
-      }
+      "sourceHash": "a69265f1017c97b8b6f9e833f5ac9756d218414834d7b96389e5dfdd87f331e8",
+      "outputHash": "2df6c5adec7dbf0a724403ff1f2f23cf8057a94c7fce4417fa9aa1db73f59ede"
     },
     "hero_songlei_down_single_attack_1": {
-      "master": "masters/frontAll.png",
-      "cell": 15,
+      "master": "masters/frontC.png",
+      "cell": 14,
       "masterRect": {
-        "x": 520,
-        "y": 623,
-        "w": 322,
-        "h": 312
+        "x": 1862,
+        "y": 1449,
+        "w": 420,
+        "h": 605
       },
+      "target": [
+        108,
+        51,
+        126,
+        183
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_single_attack_1.png",
-      "sourceHash": "657c66b7be3f027eb4402d9bbeedb0e19a673e0c4de708d6b7f7df23d526a10b",
-      "outputHash": "4fb722cf5da92d8c41517f51eee16cf82d57e656aed5c6c51b56fccadbe50078",
-      "approved": "0ca5621dd8fef55cf851e7070d12408d80cb03c6c3f00e187eaa7fdedb6f63fe",
-      "scaledWidth4x": 967,
-      "x4": 115,
-      "y4": 45,
-      "visibleRect": {
-        "x": 63,
-        "y": 22,
-        "w": 186,
-        "h": 212
-      }
+      "sourceHash": "2fbe90f66bf9342ab520c728387b22d914f5fce49bb1d40700c1a6d4dfc94169",
+      "outputHash": "84197425f068f53feb69aa0b9266252a82471a1118d5b34815ef50140df2759f"
     },
     "hero_songlei_down_single_attack_2": {
-      "master": "masters/frontAll.png",
-      "cell": 16,
+      "master": "masters/frontC.png",
+      "cell": 15,
       "masterRect": {
-        "x": 842,
-        "y": 623,
-        "w": 280,
-        "h": 312
+        "x": 2452,
+        "y": 1448,
+        "w": 427,
+        "h": 608
       },
+      "target": [
+        108,
+        52,
+        127,
+        182
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_single_attack_2.png",
-      "sourceHash": "20664dbfd08d5d8f2a0fb077b8f888a41f2338892b227802e6469a552afb03b7",
-      "outputHash": "8f7db8b198b7c8709941a9b06774318f7a885716739334645549475e8b6d7385",
-      "approved": "17a969e0fbc1243451e2842917ac64020527e54cc7de157f6e34fcea80466566",
-      "scaledWidth4x": 870,
-      "x4": 206,
-      "y4": 14,
-      "visibleRect": {
-        "x": 70,
-        "y": 14,
-        "w": 178,
-        "h": 220
-      }
+      "sourceHash": "87df2dc1990e44e30881ef6717dbb60a551cfdb938632b0f5de7a87d5955fda5",
+      "outputHash": "fc15787fe9809cc1f80869be6040f2a3b768bc8c337acaa70e07bf5f2d3bf5bd"
     },
     "hero_songlei_down_single_attack_3": {
-      "master": "masters/frontAll.png",
-      "cell": 17,
+      "master": "masters/frontC.png",
+      "cell": 18,
       "masterRect": {
-        "x": 1122,
-        "y": 623,
-        "w": 281,
-        "h": 312
+        "x": 1272,
+        "y": 2146,
+        "w": 422,
+        "h": 604
       },
+      "target": [
+        108,
+        52,
+        126,
+        182
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_down_single_attack_3.png",
-      "sourceHash": "8c729b77080c1f733b544683a2fe2f2d179aa4c86ed49039f20a0189aeb96e94",
-      "outputHash": "d4f8392b193af2dd67d98f38661b81aed13615bc1a171d4036915eb1a394c60f",
-      "approved": "e5824e68a3dd21238ccf25befa1dfa8d268d6495f28fe2283053c68770fbe772",
-      "scaledWidth4x": 876,
-      "x4": 231,
-      "y4": 14,
-      "visibleRect": {
-        "x": 104,
-        "y": 14,
-        "w": 127,
-        "h": 220
-      }
+      "sourceHash": "db21b45a91c37eaa6c1923f613d8c78362da571f9db5300039e08fec4eddff91",
+      "outputHash": "87e74648366f44de3aa3bde0477cea3a160efaf593163f6aba50c4898656769c"
+    },
+    "songlei_portrait": {
+      "master": "masters/frontC.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 87,
+        "y": 1444,
+        "w": 423,
+        "h": 612
+      },
+      "target": [
+        10,
+        2,
+        121,
+        176
+      ],
+      "output": "source/rendered2d/production/songlei/frames/songlei_portrait.png",
+      "sourceHash": "ab4e63a45bcfe398b9fd89a560aa91a05c526783cdf589b291e37bdb11e51778",
+      "outputHash": "2c369ecc9e6c6786ed2b6588f731bb38b8cd3fafc43a22e1cbe9b32046f98fb8"
+    },
+    "portrait_hero_songlei_full": {
+      "master": "masters/frontC.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 87,
+        "y": 1444,
+        "w": 423,
+        "h": 612
+      },
+      "target": [
+        6,
+        2,
+        216,
+        316
+      ],
+      "output": "source/rendered2d/production/songlei/frames/portrait_hero_songlei_full.png",
+      "sourceHash": "f9a0303e7e4bd8d1d48e1fc9b24665bfde4065b97807d49d46c60db9f67cbb22",
+      "outputHash": "f2654b5b4926adcdbe47ab98f44f9759da2f07bbf9faa317217cab1daa7d6bbb"
+    },
+    "hero_songlei_right_idle": {
+      "master": "masters/sideC.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 79,
+        "y": 1432,
+        "w": 406,
+        "h": 623
+      },
+      "target": [
+        106,
+        46,
+        122,
+        188
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_idle.png",
+      "sourceHash": "b07ab3f5d7c1c7c3ed14fa24f360a193ab62adf8add33b3c6be0df0fc483f217",
+      "outputHash": "676c5222c10642175013c1a4e080db11fe3b80c3c6efa79dd2809af2d1ba6be0"
     },
     "hero_songlei_right_walk_0": {
-      "master": "masters/sideLight.png",
+      "master": "masters/sideC.png",
       "cell": 1,
       "masterRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 273
+        "x": 84,
+        "y": 40,
+        "w": 412,
+        "h": 625
       },
+      "target": [
+        107,
+        46,
+        122,
+        188
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_0.png",
-      "sourceHash": "2b8a943fc106b76672559ec966c66b639c28ec22864d35731c0399d726039af8",
-      "outputHash": "0b3a0ecd57b4c191a98fc25e04c947faa130a63da56f1aeb4d863e6b7c8e2d6f",
-      "approved": "9c0f91ff4b98889cfe5b85d89f9bf2559dbb38dd647e9570c3128b3e2ab157cd",
-      "scaledWidth4x": 1154,
-      "x4": 100,
-      "y4": 16,
-      "visibleRect": {
-        "x": 95,
-        "y": 14,
-        "w": 137,
-        "h": 220
-      }
+      "sourceHash": "c3bf6b2d2975297de5ca89c2989f1a66dd8b20cca403977a2f1a244e48e94eac",
+      "outputHash": "aaee091c6b3ebe8b68d6af3ec57265ac9db6543fc9ccace0a13c0fbf8bed1042"
     },
     "hero_songlei_right_walk_1": {
-      "master": "masters/sideLight.png",
+      "master": "masters/sideC.png",
       "cell": 2,
       "masterRect": {
-        "x": 320,
-        "y": 0,
-        "w": 320,
-        "h": 273
+        "x": 679,
+        "y": 39,
+        "w": 409,
+        "h": 627
       },
+      "target": [
+        108,
+        45,
+        122,
+        189
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_1.png",
-      "sourceHash": "504bf501ce188abb34d1fe5cd449aceec0038435c5dbc825fd9cd14ec8a2d02a",
-      "outputHash": "b33534ef17cb10c5c9931edfb6da0bf157f3b1a1a7be3150005a05e12ebc16af",
-      "approved": "c31c766cc8394fb21cbec7ac2d49be1c5c7087a95d42191630e71a35a0e12406",
-      "scaledWidth4x": 1152,
-      "x4": 105,
-      "y4": 17,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 135,
-        "h": 220
-      }
+      "sourceHash": "8c4b48b36fa8dad8494b3ed34c3fb2aa88c45af922907ccc0279ec6ff47fe20b",
+      "outputHash": "86c07ce9ebe68d9aac1fdafd38c4b46af3a56a40c7f52246ed85411f4980f656"
     },
     "hero_songlei_right_walk_2": {
-      "master": "masters/sideLight.png",
-      "cell": 3,
+      "master": "masters/sideC.png",
+      "cell": 4,
       "masterRect": {
-        "x": 640,
-        "y": 0,
-        "w": 320,
-        "h": 273
+        "x": 1850,
+        "y": 37,
+        "w": 416,
+        "h": 628
       },
+      "target": [
+        104,
+        47,
+        123,
+        187
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_2.png",
-      "sourceHash": "4d67fea474f3b77eea1edf3a59647c3c7450c93504a741a28413ba320d77c346",
-      "outputHash": "34747ee446d3f338dba9f8d26f2526f270b34adfee44b42cca6a7cfd5b2a2828",
-      "approved": "5319eedf94184a49bb6f4906346e3955a6652e942eba0f7f08c52ebb5b6c7609",
-      "scaledWidth4x": 1150,
-      "x4": 103,
-      "y4": 17,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 133,
-        "h": 220
-      }
+      "sourceHash": "e649a2af1e3e9a22c8f3b8363ddbe54df60ceed9c0c7eb5b5486deecb746d1cb",
+      "outputHash": "8f9eb9f150534c24e2a8fac55e9a9121a8951141e2a24c3670c3a34e484ae904"
     },
     "hero_songlei_right_walk_3": {
-      "master": "masters/sideLight.png",
-      "cell": 4,
+      "master": "masters/sideC.png",
+      "cell": 7,
       "masterRect": {
-        "x": 960,
-        "y": 0,
-        "w": 320,
-        "h": 273
+        "x": 684,
+        "y": 733,
+        "w": 416,
+        "h": 628
       },
+      "target": [
+        109,
+        46,
+        123,
+        188
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_3.png",
-      "sourceHash": "b898d4ada77417db30f6649079e6e548bad0012e52d728dfabd939e959ba7281",
-      "outputHash": "0696f8c7e59742a7eb0f19fa58608d31b9ec70a47b37e224f6d5583e4e894918",
-      "approved": "796c9f617885305d31871d24e7a2c65633343330699353185f36f33e2e4d37f2",
-      "scaledWidth4x": 1147,
-      "x4": 104,
-      "y4": 17,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 133,
-        "h": 219
-      }
+      "sourceHash": "b55637025ffe2111febbde1fe6b876905715145983ef48df29c74ebb2fd9a432",
+      "outputHash": "07c37613bf7b76a4a04cbf4ff85c8dd11eff2937396fe9a60dc8704140c77aa6"
     },
     "hero_songlei_right_walk_4": {
-      "master": "masters/sideLight.png",
-      "cell": 5,
+      "master": "masters/sideC.png",
+      "cell": 8,
       "masterRect": {
-        "x": 1280,
-        "y": 0,
-        "w": 320,
-        "h": 273
+        "x": 1279,
+        "y": 733,
+        "w": 412,
+        "h": 629
       },
+      "target": [
+        110,
+        44,
+        123,
+        190
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_4.png",
-      "sourceHash": "6979f7d587bd1b29d76fc8dde4fd1be6dfafe63bf88ace95758c994b92a58b95",
-      "outputHash": "3c50b49a6244a18af8119b8cd43047ba13d4e6c539faea837a49c59c6dfc85d4",
-      "approved": "fb26d3a32491235911173e4139b67b67f187a88c5417af203a44964a0437dab0",
-      "scaledWidth4x": 1150,
-      "x4": 103,
-      "y4": 17,
-      "visibleRect": {
-        "x": 95,
-        "y": 14,
-        "w": 134,
-        "h": 219
-      }
+      "sourceHash": "6f8ac8d15b76aaaedad791b7ef67d0cfc1ccab9d8150637c9d75287aac9d1e34",
+      "outputHash": "43832bf68552a23f70a563b3a096a597567acd7054d11b005d0b0d3347370f18"
     },
     "hero_songlei_right_walk_5": {
-      "master": "masters/sideLight.png",
-      "cell": 6,
-      "masterRect": {
-        "x": 1600,
-        "y": 0,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_5.png",
-      "sourceHash": "5ae2cfcd371b7c1a4fe65db3f89facd14bf8f94a1db076d19e8c86ec8b9a0c03",
-      "outputHash": "abd3b4e5c54ea0fa42e2280fb06458ed742edd3a6065cd4fa0d395b7431c7e9f",
-      "approved": "843a2c768d410bcbe149a135319c1a0a6afac37f09ff4d326583d60d179441f2",
-      "scaledWidth4x": 1156,
-      "x4": 99,
-      "y4": 15,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 135,
-        "h": 220
-      }
-    },
-    "hero_songlei_right_walk_6": {
-      "master": "masters/sideLight.png",
-      "cell": 7,
-      "masterRect": {
-        "x": 0,
-        "y": 273,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_6.png",
-      "sourceHash": "d1bf869fc2b88aa5bfe3042681e118effbd769ddf9ad2d43df3447b02feae0e9",
-      "outputHash": "0f9e08569b4aa363dd6bfadf467c898c1200146eb1080138aaec4d8d0eef1603",
-      "approved": "40dc7aa380daad25f387a983e9f781be9fd30f14f576d9a02c6c39b37180bc64",
-      "scaledWidth4x": 1159,
-      "x4": 98,
-      "y4": 10,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 136,
-        "h": 219
-      }
-    },
-    "hero_songlei_right_walk_7": {
-      "master": "masters/sideLight.png",
-      "cell": 8,
-      "masterRect": {
-        "x": 320,
-        "y": 273,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_7.png",
-      "sourceHash": "c0ba7ed07a3665eba7e8f89c18ed09a72b3956892d7a2b03e3b5da2c0cc6ed52",
-      "outputHash": "67d656fe5593b5cfe05a27fbec12275b406908122166aecc9d74582c5c1d09c8",
-      "approved": "62cc6ca3753407fd092c5739b68aec82994c9c630826ee6748cba00546c6e365",
-      "scaledWidth4x": 1159,
-      "x4": 98,
-      "y4": 10,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 134,
-        "h": 220
-      }
-    },
-    "hero_songlei_right_walk_8": {
-      "master": "masters/sideLight.png",
+      "master": "masters/sideC.png",
       "cell": 9,
       "masterRect": {
-        "x": 640,
-        "y": 273,
-        "w": 320,
-        "h": 273
+        "x": 1854,
+        "y": 733,
+        "w": 416,
+        "h": 629
       },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_8.png",
-      "sourceHash": "c35a106d1f0cfc9348840f23af95f559916afadcfabc1ef3ecbc8674b2cdf9b1",
-      "outputHash": "0f669e430580b27039580bda185c0c92f30652e982b827638f99e239d51f181d",
-      "approved": "489eb3c11e8d730da20c8625a68b62bb4db7955e2d859302150c7a1055d42fe3",
-      "scaledWidth4x": 1164,
-      "x4": 94,
-      "y4": 10,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 134,
-        "h": 219
-      }
-    },
-    "hero_songlei_right_walk_9": {
-      "master": "masters/sideLight.png",
-      "cell": 10,
-      "masterRect": {
-        "x": 960,
-        "y": 273,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_9.png",
-      "sourceHash": "e0e1ab9456d6a9eaedda153ee13a0581b3e208d17716946ebf2089b3cc6eed1c",
-      "outputHash": "4d1f7d4f101dc32b5cebb1cabaa65cc356a52980043aea1b772b1e42fe6ce354",
-      "approved": "9d1dfd3c513ee958c02725787a05fd47b5d24600859b4534995333b678223940",
-      "scaledWidth4x": 1154,
-      "x4": 100,
-      "y4": 11,
-      "visibleRect": {
-        "x": 94,
-        "y": 15,
-        "w": 135,
-        "h": 219
-      }
-    },
-    "hero_songlei_right_walk_10": {
-      "master": "masters/sideLight.png",
-      "cell": 11,
-      "masterRect": {
-        "x": 1280,
-        "y": 273,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_10.png",
-      "sourceHash": "1edc5ff955d8d8dc98c0af6801b4988c521cdf667830bb249a34fd84c4448355",
-      "outputHash": "43606b4cde68d5cda79543837763296e2a0379147d01d6dfe9d75f9179cef824",
-      "approved": "fedba7bfc73bbe69b52224c294bde15ce9d4a6fe8845be7c929241c09040b866",
-      "scaledWidth4x": 1164,
-      "x4": 94,
-      "y4": 9,
-      "visibleRect": {
-        "x": 93,
-        "y": 14,
-        "w": 137,
-        "h": 220
-      }
-    },
-    "hero_songlei_right_walk_11": {
-      "master": "masters/sideLight.png",
-      "cell": 12,
-      "masterRect": {
-        "x": 1600,
-        "y": 273,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_11.png",
-      "sourceHash": "a049a4f4d84754bcd1573ee507abc52cb3cb3ea63e3064942464f75d93eb1e60",
-      "outputHash": "a2a71aa6f6d7265fcb0e50a3132c2163266476a863d369723c2fd899741ed578",
-      "approved": "6dc86e3a04a990bef99df0c633117e903138e076ea095dbc5d05043728a99355",
-      "scaledWidth4x": 1159,
-      "x4": 98,
-      "y4": 10,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 136,
-        "h": 220
-      }
+      "target": [
+        105,
+        46,
+        123,
+        188
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_walk_5.png",
+      "sourceHash": "32374be515aaef3acdd89e8a1f62b60d83b6ba0d522359fdd0f134662edbdf7f",
+      "outputHash": "78817cb843440273be49508af7a948d0c35c9c9c9e504952531ccaeac8a33948"
     },
     "hero_songlei_right_single_attack_0": {
-      "master": "masters/sideLight.png",
-      "cell": 14,
-      "masterRect": {
-        "x": 320,
-        "y": 546,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_0.png",
-      "sourceHash": "7b8d24f31eac8ef16b07bb0a5af4c3d969523e23e9a2f8bee04061220fbb1581",
-      "outputHash": "2afbe7e775020fca7b3132e1e11a26d6030bf5a089a8df9f95db4fe79adc1af7",
-      "approved": "fbf8c85475b76c1aa25739b0f68853b200adedd96dea2f540c08e8c70a75604b",
-      "scaledWidth4x": 1134,
-      "x4": 81,
-      "y4": 21,
-      "visibleRect": {
-        "x": 68,
-        "y": 21,
-        "w": 145,
-        "h": 212
-      }
-    },
-    "hero_songlei_right_single_attack_1": {
-      "master": "masters/sideLight.png",
-      "cell": 15,
-      "masterRect": {
-        "x": 640,
-        "y": 546,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_1.png",
-      "sourceHash": "bba1dc5280a2f0fd3b8deec7855eb2e28cd66fa4a778bf7b10f30e9da6b7b89c",
-      "outputHash": "8ed59a9b5bf57d318a16a56d6623ec351b698648f1f5236d702d10442704067c",
-      "approved": "c2cc4c3f69a2a5342e1cf828dabbea80701f91107369a5a2dc61f8a083d68fdc",
-      "scaledWidth4x": 1124,
-      "x4": 228,
-      "y4": 28,
-      "visibleRect": {
-        "x": 86,
-        "y": 28,
-        "w": 242,
-        "h": 205
-      }
-    },
-    "hero_songlei_right_single_attack_2": {
-      "master": "masters/sideLight.png",
-      "cell": 16,
-      "masterRect": {
-        "x": 960,
-        "y": 546,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_2.png",
-      "sourceHash": "094b3ae314cfe5403936683cbd527585602459b31b38b8fc60b109588c0e0155",
-      "outputHash": "a82e2c93f9ef161b2baf89871b3110b409a612f61dc85dc36f007b0a719c1847",
-      "approved": "bf2f7addedfb37f7b0a5affc8ff8216c6a0c8644dc61184394bf421efcc68c1d",
-      "scaledWidth4x": 1140,
-      "x4": 154,
-      "y4": 17,
-      "visibleRect": {
-        "x": 79,
-        "y": 19,
-        "w": 184,
-        "h": 215
-      }
-    },
-    "hero_songlei_right_single_attack_3": {
-      "master": "masters/sideLight.png",
-      "cell": 17,
-      "masterRect": {
-        "x": 1280,
-        "y": 546,
-        "w": 320,
-        "h": 273
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_3.png",
-      "sourceHash": "6104f076cc6e59c1ed69123a554aecb925e42adda89831679877e4967a73d9f5",
-      "outputHash": "0353bfaff9ab98cfdaaa019a6d2c6597db7ba3dcc66d51a0128dd23b2bc7e134",
-      "approved": "a9be4e16a1a238c2e184112f5d37b8d0eff1482dd9561c5d2f18d82fce4ea62d",
-      "scaledWidth4x": 1157,
-      "x4": 106,
-      "y4": 3,
-      "visibleRect": {
-        "x": 94,
-        "y": 14,
-        "w": 134,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_0": {
-      "master": "masters/rearAll.png",
-      "cell": 1,
-      "masterRect": {
-        "x": 0,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_0.png",
-      "sourceHash": "5a4813b25c46e99c8b61395743093fb5621e68b70ad2bb2bb74bef65d6d5e9c1",
-      "outputHash": "5cf171f924251fd1a38996c92a8cadea0cf83f6b846933f17f14a92b98db5bc7",
-      "approved": "7cee0d67b5c8b4e2695ef07b3950264794571056757a9bdbf92084977ceee335",
-      "scaledWidth4x": 918,
-      "x4": 210,
-      "y4": -5,
-      "visibleRect": {
-        "x": 105,
-        "y": 14,
-        "w": 125,
-        "h": 219
-      }
-    },
-    "hero_songlei_up_walk_1": {
-      "master": "masters/rearAll.png",
-      "cell": 2,
-      "masterRect": {
-        "x": 280,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_1.png",
-      "sourceHash": "fc20c6a03f4f02e619a1989f6c5e1ae3962b6cbdefd95a7dda651b452af30153",
-      "outputHash": "7a4ddfb1146e5ac80ed06807728686a8ae7b859d3f5f2a9c91e3ef4798480d81",
-      "approved": "a2089b504e835e342422c10a28c071eef4001ddfd52d71abe67cf96363a3ebf7",
-      "scaledWidth4x": 919,
-      "x4": 209,
-      "y4": -6,
-      "visibleRect": {
-        "x": 105,
-        "y": 14,
-        "w": 125,
-        "h": 219
-      }
-    },
-    "hero_songlei_up_walk_2": {
-      "master": "masters/rearAll.png",
-      "cell": 3,
-      "masterRect": {
-        "x": 560,
-        "y": 0,
-        "w": 281,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_2.png",
-      "sourceHash": "4f0f80a38a5ec5d9773fa8e8f34fbbb19ed41e12b034b8f7abaf40779a958841",
-      "outputHash": "2913baa1e09241b26190d8320d8abd0d1f5239fdd33f7ed56dbf00c151bff891",
-      "approved": "4dbd35a078555eaa5e8b9dda0b31ee494f99e7015e95fd41cf36112135889f3c",
-      "scaledWidth4x": 920,
-      "x4": 210,
-      "y4": -5,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 123,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_3": {
-      "master": "masters/rearAll.png",
-      "cell": 4,
-      "masterRect": {
-        "x": 841,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_3.png",
-      "sourceHash": "80048a4b98c45fb91c9c24aed5191383ce0606fbb475b8cd3d152745e4dc7c7f",
-      "outputHash": "705a5ef1f8dd3779c959e5e9ff7b50f4e8f7eed0d85eb0e41bbfb3a54e504a2d",
-      "approved": "b74a3d713f5d774e6a6fee34225a382aa46d9eaa82b44ae68a15286e26c6d6aa",
-      "scaledWidth4x": 916,
-      "x4": 212,
-      "y4": -5,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 123,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_4": {
-      "master": "masters/rearAll.png",
-      "cell": 5,
-      "masterRect": {
-        "x": 1121,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_4.png",
-      "sourceHash": "d21d8783a2bd82df9aaa8fea5006fdfc9ff1427fbc6373494b2bb9914ed724e8",
-      "outputHash": "8bf45828fae88887c435ddea75334542fe9ff3260db55a9e134427e1eb453d75",
-      "approved": "d8fad37706443a2a8dfaddb949085a1fb58e2aeee1c8a0009bdf0fdc62c45278",
-      "scaledWidth4x": 915,
-      "x4": 212,
-      "y4": -5,
-      "visibleRect": {
-        "x": 105,
-        "y": 14,
-        "w": 124,
-        "h": 219
-      }
-    },
-    "hero_songlei_up_walk_5": {
-      "master": "masters/rearAll.png",
-      "cell": 6,
-      "masterRect": {
-        "x": 1401,
-        "y": 0,
-        "w": 280,
-        "h": 312
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_5.png",
-      "sourceHash": "45656df69952f91e577dda8f2d4bdc3ca963708075190b84184a05da708d8880",
-      "outputHash": "fc4d44862f232ffb541148ae595db8bc382dec4165e83c4d3a0c18177fa8209c",
-      "approved": "41d2157fb874249c762ebe592418821445b77525afc404f8024bb6a2b271b314",
-      "scaledWidth4x": 915,
-      "x4": 212,
-      "y4": -5,
-      "visibleRect": {
-        "x": 102,
-        "y": 14,
-        "w": 127,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_6": {
-      "master": "masters/rearAll.png",
-      "cell": 7,
-      "masterRect": {
-        "x": 0,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_6.png",
-      "sourceHash": "5f8d016ca3c6422bb193656fde508ffba75306d1ec6eb6bdac215639a1a4c081",
-      "outputHash": "7ddd60e3c6e14fbd4b2460e2392d4566f3ad7efc5afe462e507be053de470283",
-      "approved": "f814a19e623606952390eb5f07aa8a0ab5d1e1312c0ae41270e9962a2eca71d8",
-      "scaledWidth4x": 911,
-      "x4": 213,
-      "y4": -2,
-      "visibleRect": {
-        "x": 93,
-        "y": 14,
-        "w": 136,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_7": {
-      "master": "masters/rearAll.png",
-      "cell": 8,
-      "masterRect": {
-        "x": 280,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_7.png",
-      "sourceHash": "4448db1ff85ae064909a133ee513239f3ad54700084119a8b64ed1ece0751658",
-      "outputHash": "f906a6cf139d3ad8a072d3b9adbbe5fc490fe2ceac49110f533f23849f4627f1",
-      "approved": "1fe45acea948afd99548fe85fbf3882e275c38ba3f6898c6246b20cdcd71f7fb",
-      "scaledWidth4x": 912,
-      "x4": 213,
-      "y4": -2,
-      "visibleRect": {
-        "x": 98,
-        "y": 14,
-        "w": 131,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_8": {
-      "master": "masters/rearAll.png",
-      "cell": 9,
-      "masterRect": {
-        "x": 560,
-        "y": 312,
-        "w": 281,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_8.png",
-      "sourceHash": "a7e30293fa6b77e44faae0fa8bf514d28c4681d563652f8f004f89ad69eddd7c",
-      "outputHash": "bd28c3e75717f48044172457a22a03838bbf0bd458922090e24e44436eb2447d",
-      "approved": "9bae131fe516903118c32df58030e6029506b9cbea90405ef43113718be169ac",
-      "scaledWidth4x": 916,
-      "x4": 211,
-      "y4": -2,
-      "visibleRect": {
-        "x": 103,
-        "y": 14,
-        "w": 126,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_9": {
-      "master": "masters/rearAll.png",
-      "cell": 10,
-      "masterRect": {
-        "x": 841,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_9.png",
-      "sourceHash": "bed6f9402af84acf9417efa1e6265ed3f5f8df20e90874cf98093096ddeb25f5",
-      "outputHash": "dc88a8ccff4de724585d8ca983b1bee99d43679437487ddba5245da93709e1d6",
-      "approved": "b24d2b8ec17a4be80da6c047b8f046ece5a4dd1e818d0086aa0eb83d426bd5c9",
-      "scaledWidth4x": 914,
-      "x4": 213,
-      "y4": -2,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 123,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_10": {
-      "master": "masters/rearAll.png",
-      "cell": 11,
-      "masterRect": {
-        "x": 1121,
-        "y": 312,
-        "w": 280,
-        "h": 311
-      },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_10.png",
-      "sourceHash": "dc65813dbea0a2c0d457540950a395f6af93a6ad53a49b53447812ee6cde2449",
-      "outputHash": "03345d7ce5bdb1c6655bce1301e89e6b58d9f85b8e004f1d72fe9eaefe312e36",
-      "approved": "753b667b0263ffaf34a7939115cff4fa6ec58f65ed699568733373158ba9b845",
-      "scaledWidth4x": 913,
-      "x4": 213,
-      "y4": -2,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 123,
-        "h": 220
-      }
-    },
-    "hero_songlei_up_walk_11": {
-      "master": "masters/rearAll.png",
+      "master": "masters/sideC.png",
       "cell": 12,
       "masterRect": {
-        "x": 1401,
-        "y": 312,
-        "w": 280,
-        "h": 311
+        "x": 673,
+        "y": 1432,
+        "w": 417,
+        "h": 623
       },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_11.png",
-      "sourceHash": "24a54a8c8aafc322f26432f438ad45ced38bd3108a0e5fd8937bbe21a6501091",
-      "outputHash": "fae468a473af0b4b82cb4513c8adcc02baa038ad31d4187c97856d11f1d8859c",
-      "approved": "6ad74c021a04461eb6c80e9c86b415b27bc72f98fb11c7b56b14c9240c89b96e",
-      "scaledWidth4x": 911,
-      "x4": 213,
-      "y4": -2,
-      "visibleRect": {
-        "x": 106,
-        "y": 14,
-        "w": 126,
-        "h": 220
-      }
+      "target": [
+        106,
+        48,
+        123,
+        186
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_0.png",
+      "sourceHash": "5b348ecafad70941a1c3682a805da62d1390cb7213a06916448cd6d874c2799d",
+      "outputHash": "6cd5dbea6456dcc6a814929c85058a0d195afe5a0fb75f48e36ebf9b163ba334"
     },
-    "hero_songlei_up_single_attack_0": {
-      "master": "masters/rearAll.png",
-      "cell": 14,
+    "hero_songlei_right_single_attack_1": {
+      "master": "masters/sideC.png",
+      "cell": 13,
       "masterRect": {
-        "x": 280,
-        "y": 623,
-        "w": 280,
-        "h": 312
+        "x": 1268,
+        "y": 1436,
+        "w": 406,
+        "h": 619
       },
-      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_single_attack_0.png",
-      "sourceHash": "a9056273a9ee5920e1ef281fc9eecbc1429f5d1ea1252573dc91bd27f6ebd6ea",
-      "outputHash": "50f5b9ae6d07c128a93ab6761a2a00ddf7e017a2a0cdee51a15e69d039ce369a",
-      "approved": "ea60b6d90a8268183976ab2a76f1c2c9802ee3609901dd0b1d54a88c3ddb9518",
-      "scaledWidth4x": 909,
-      "x4": 209,
-      "y4": 7,
-      "visibleRect": {
-        "x": 99,
-        "y": 28,
-        "w": 129,
-        "h": 206
-      }
+      "target": [
+        107,
+        47,
+        122,
+        187
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_1.png",
+      "sourceHash": "28d802b1c5dadb065a829c4f608895cfd99172d4815c0aadcb087335e13f0d99",
+      "outputHash": "f537f4d2a375428d26982ebb31c8b999ed38270855ce53c8ba6112902389de2f"
     },
-    "hero_songlei_up_single_attack_1": {
-      "master": "masters/rearAll.png",
+    "hero_songlei_right_single_attack_2": {
+      "master": "masters/sideC.png",
       "cell": 15,
       "masterRect": {
-        "x": 560,
-        "y": 623,
-        "w": 281,
-        "h": 312
+        "x": 2467,
+        "y": 1435,
+        "w": 411,
+        "h": 620
       },
+      "target": [
+        112,
+        49,
+        122,
+        185
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_2.png",
+      "sourceHash": "638305cc38440a812c2c9d3afda80096714a8bc9913eaf11b87d48337582a04e",
+      "outputHash": "2879f9d04bec33ab99f3752f0279a0f9416b5f8ab8192abb843d4cdc85a2b739"
+    },
+    "hero_songlei_right_single_attack_3": {
+      "master": "masters/sideC.png",
+      "cell": 14,
+      "masterRect": {
+        "x": 1866,
+        "y": 1435,
+        "w": 408,
+        "h": 620
+      },
+      "target": [
+        109,
+        47,
+        122,
+        187
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_right_single_attack_3.png",
+      "sourceHash": "6bf166e08232856079fc8308145ed58b4738aee96e6caf00edc96a79c6e080b4",
+      "outputHash": "4faecf7903b646d2988be3fbcf4274fed7052cf0b6be1ee65da20c0f4e13ba90"
+    },
+    "hero_songlei_up_idle": {
+      "master": "masters/backC.png",
+      "cell": 11,
+      "masterRect": {
+        "x": 83,
+        "y": 1420,
+        "w": 425,
+        "h": 635
+      },
+      "target": [
+        108,
+        42,
+        127,
+        192
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_idle.png",
+      "sourceHash": "6a3d43b9553568e42857c8fcbab121b628a056fbe32a39c30fe7004e3b0d1df5",
+      "outputHash": "8575c04b6bbfefdae01c46257d55941f909114021902e21f08144226a7e65a5e"
+    },
+    "hero_songlei_up_walk_0": {
+      "master": "masters/backC.png",
+      "cell": 1,
+      "masterRect": {
+        "x": 85,
+        "y": 12,
+        "w": 421,
+        "h": 650
+      },
+      "target": [
+        108,
+        38,
+        126,
+        196
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_0.png",
+      "sourceHash": "5323a28f2811d38970466b161971edddf0d2b245a06b5378190af7019c22672f",
+      "outputHash": "38d1d259e8a52e947e53a354ff20a6fe74c8cb9d2c51aaa2262b36ace4858b38"
+    },
+    "hero_songlei_up_walk_1": {
+      "master": "masters/backC.png",
+      "cell": 2,
+      "masterRect": {
+        "x": 682,
+        "y": 12,
+        "w": 421,
+        "h": 651
+      },
+      "target": [
+        109,
+        38,
+        126,
+        196
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_1.png",
+      "sourceHash": "57599493b055f4e32caf6b29610297b0faefe6533cd269de90376507562e5c30",
+      "outputHash": "ca55c46fd90f074886e448ef1f6e4be0055c43445bee3cc6b3f36d52cf999d24"
+    },
+    "hero_songlei_up_walk_2": {
+      "master": "masters/backC.png",
+      "cell": 4,
+      "masterRect": {
+        "x": 1869,
+        "y": 14,
+        "w": 419,
+        "h": 649
+      },
+      "target": [
+        110,
+        37,
+        126,
+        197
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_2.png",
+      "sourceHash": "f5894dad401eabd34c9f0a5b2f7691f3d924001e9bdcb106d410d8afe9e1b222",
+      "outputHash": "e4f362066a26e864f48c27d16b3c5c57cf38d15bf48ede4571178fc062572f04"
+    },
+    "hero_songlei_up_walk_3": {
+      "master": "masters/backC.png",
+      "cell": 7,
+      "masterRect": {
+        "x": 675,
+        "y": 723,
+        "w": 429,
+        "h": 638
+      },
+      "target": [
+        107,
+        43,
+        128,
+        191
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_3.png",
+      "sourceHash": "1465dd775822f9a44f925cc2e886ab893d6abd6f69f37e32520ee08083a0ea5f",
+      "outputHash": "e6cfa6ee0a132c389c660099b1f41fcf7e6c0521800499c3a76e5dd5a61d61aa"
+    },
+    "hero_songlei_up_walk_4": {
+      "master": "masters/backC.png",
+      "cell": 8,
+      "masterRect": {
+        "x": 1264,
+        "y": 726,
+        "w": 426,
+        "h": 635
+      },
+      "target": [
+        106,
+        43,
+        127,
+        191
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_4.png",
+      "sourceHash": "185f2dcb67c15593c7a01dedff8c91b9d3169a4d4b4fca37b7021c93f217d3e3",
+      "outputHash": "80eeddbed484fa85ec400b900afe4f8a409e527a0da707bcaf1e279f70724322"
+    },
+    "hero_songlei_up_walk_5": {
+      "master": "masters/backC.png",
+      "cell": 9,
+      "masterRect": {
+        "x": 1854,
+        "y": 724,
+        "w": 429,
+        "h": 636
+      },
+      "target": [
+        105,
+        43,
+        128,
+        191
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_walk_5.png",
+      "sourceHash": "2084f3e6d8e20fb41e5f4072bf3b7a2e4c179d049ff4d53872f47dec6c5687ed",
+      "outputHash": "bf16a0bfca96ee56fc84a6993aa69db1a52c7fde5284b2fd77918e90ff8e99b9"
+    },
+    "hero_songlei_up_single_attack_0": {
+      "master": "masters/backC.png",
+      "cell": 12,
+      "masterRect": {
+        "x": 678,
+        "y": 1417,
+        "w": 424,
+        "h": 638
+      },
+      "target": [
+        107,
+        41,
+        127,
+        193
+      ],
+      "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_single_attack_0.png",
+      "sourceHash": "1bc7a6ae0ccfbf5ea2f5db40aa59ce1ef450d50139f576ddeb334642fe87a134",
+      "outputHash": "e58689a7a8cc2723b6e2dc9dbf941b820634fca69365a63ac54a0d95b9b9612a"
+    },
+    "hero_songlei_up_single_attack_1": {
+      "master": "masters/backC.png",
+      "cell": 14,
+      "masterRect": {
+        "x": 1861,
+        "y": 1424,
+        "w": 427,
+        "h": 632
+      },
+      "target": [
+        107,
+        43,
+        128,
+        191
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_single_attack_1.png",
-      "sourceHash": "44dc5f0257f84b58a7b0495df194ca692825328e66c1140306acef743221f8e9",
-      "outputHash": "abaa0538e28c4b9662d4a44923543d64bd859c149010c5efe7c2a56033249285",
-      "approved": "164ea184c38ad1bf1c94a73f5762d36f4c48a894d162b0944b041899432baca6",
-      "scaledWidth4x": 914,
-      "x4": 231,
-      "y4": 3,
-      "visibleRect": {
-        "x": 75,
-        "y": 23,
-        "w": 184,
-        "h": 211
-      }
+      "sourceHash": "a7dfdaac9db8495ce2847e3a374324d06be10e55eb4b8e1263375ce61691dbe6",
+      "outputHash": "f4ded2d4c24b54546a9da08308158fec46aa7219abae3a07a9261aaaaaa4229b"
     },
     "hero_songlei_up_single_attack_2": {
-      "master": "masters/rearAll.png",
+      "master": "masters/backC.png",
       "cell": 16,
       "masterRect": {
-        "x": 841,
-        "y": 623,
-        "w": 280,
-        "h": 312
+        "x": 83,
+        "y": 2119,
+        "w": 425,
+        "h": 633
       },
+      "target": [
+        108,
+        43,
+        127,
+        191
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_single_attack_2.png",
-      "sourceHash": "cdd17a29cb4c2e51fe7628387b763e937a966d9846912fb9223e34831b4b19e8",
-      "outputHash": "5cf49f6407ee84929c613564d5cc62a8bc23508f82f62b4a0966f2e682228b89",
-      "approved": "bed4e20170a080fc7cd10bb43bf3c0a0680a0b24384122820cfab1b2aa7cc58b",
-      "scaledWidth4x": 910,
-      "x4": 221,
-      "y4": 3,
-      "visibleRect": {
-        "x": 75,
-        "y": 19,
-        "w": 183,
-        "h": 215
-      }
+      "sourceHash": "519e8a347e0fbb7e521f65bc44f8e3a96fa818439b5199a26beb848ed01a5a67",
+      "outputHash": "59cd7c4a32a900be281c2a2c5ddc5699c86b8d1d209ae0950b83063a2e5850d7"
     },
     "hero_songlei_up_single_attack_3": {
-      "master": "masters/rearAll.png",
-      "cell": 17,
+      "master": "masters/backC.png",
+      "cell": 18,
       "masterRect": {
-        "x": 1121,
-        "y": 623,
-        "w": 280,
-        "h": 312
+        "x": 1271,
+        "y": 2115,
+        "w": 424,
+        "h": 637
       },
+      "target": [
+        107,
+        41,
+        127,
+        193
+      ],
       "output": "source/rendered2d/production/songlei/frames/hero_songlei_up_single_attack_3.png",
-      "sourceHash": "b19ac52404eee092883362c9550a0dbcb39775a2b1e3325ae078bf7ed45f8740",
-      "outputHash": "4063420b129c4504de678f3f2a8a7fa9c4951c50820aa7622b474474735498a5",
-      "approved": "d421e2f0c82aeb937a894a235a64bc5400c64d5929c795b78719a0517d2b7a2c",
-      "scaledWidth4x": 916,
-      "x4": 212,
-      "y4": -5,
-      "visibleRect": {
-        "x": 105,
-        "y": 14,
-        "w": 125,
-        "h": 220
-      }
+      "sourceHash": "e02000deec8998d9b5b033ae526dbc3ec53fe808e910f236bfc40ca151368441",
+      "outputHash": "2601bbf3be3f4d6ef855da2b0acf8c0a5c13413a569ba12a470ff3979324ab63"
     }
   },
   "clips": {
@@ -1287,13 +761,7 @@
       "hero_songlei_down_walk_2",
       "hero_songlei_down_walk_3",
       "hero_songlei_down_walk_4",
-      "hero_songlei_down_walk_5",
-      "hero_songlei_down_walk_6",
-      "hero_songlei_down_walk_7",
-      "hero_songlei_down_walk_8",
-      "hero_songlei_down_walk_9",
-      "hero_songlei_down_walk_10",
-      "hero_songlei_down_walk_11"
+      "hero_songlei_down_walk_5"
     ],
     "hero_songlei_up_walk": [
       "hero_songlei_up_walk_0",
@@ -1301,13 +769,7 @@
       "hero_songlei_up_walk_2",
       "hero_songlei_up_walk_3",
       "hero_songlei_up_walk_4",
-      "hero_songlei_up_walk_5",
-      "hero_songlei_up_walk_6",
-      "hero_songlei_up_walk_7",
-      "hero_songlei_up_walk_8",
-      "hero_songlei_up_walk_9",
-      "hero_songlei_up_walk_10",
-      "hero_songlei_up_walk_11"
+      "hero_songlei_up_walk_5"
     ],
     "hero_songlei_right_walk": [
       "hero_songlei_right_walk_0",
@@ -1315,56 +777,28 @@
       "hero_songlei_right_walk_2",
       "hero_songlei_right_walk_3",
       "hero_songlei_right_walk_4",
-      "hero_songlei_right_walk_5",
-      "hero_songlei_right_walk_6",
-      "hero_songlei_right_walk_7",
-      "hero_songlei_right_walk_8",
-      "hero_songlei_right_walk_9",
-      "hero_songlei_right_walk_10",
-      "hero_songlei_right_walk_11"
+      "hero_songlei_right_walk_5"
     ],
     "hero_songlei_down_single_attack": [
       "hero_songlei_down_single_attack_0",
       "hero_songlei_down_single_attack_1",
       "hero_songlei_down_single_attack_2",
-      "hero_songlei_down_single_attack_3"
+      "hero_songlei_down_single_attack_3",
+      "hero_songlei_down_idle"
     ],
     "hero_songlei_up_single_attack": [
       "hero_songlei_up_single_attack_0",
       "hero_songlei_up_single_attack_1",
       "hero_songlei_up_single_attack_2",
-      "hero_songlei_up_single_attack_3"
+      "hero_songlei_up_single_attack_3",
+      "hero_songlei_up_idle"
     ],
     "hero_songlei_right_single_attack": [
       "hero_songlei_right_single_attack_0",
       "hero_songlei_right_single_attack_1",
       "hero_songlei_right_single_attack_2",
-      "hero_songlei_right_single_attack_3"
-    ]
-  },
-  "approvedDelaysCs": {
-    "idle": [
-      36
-    ],
-    "walk": [
-      8,
-      9,
-      8,
-      8,
-      9,
-      8,
-      8,
-      9,
-      8,
-      8,
-      9,
-      8
-    ],
-    "attack": [
-      25,
-      19,
-      14,
-      42
+      "hero_songlei_right_single_attack_3",
+      "hero_songlei_right_idle"
     ]
   }
 }

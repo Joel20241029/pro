@@ -1,3 +1,4 @@
+import { GOLDEN_SUPPLY as GOLD } from "../config/EndlessConfig";
 import { PATROL, PATROL_MODE, PATROL_SPIN_FAST_TWIN, PATROL_SPIN_SOLO, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { RULE } from "../config/RuleConfig";
 import { ENEMIES } from "../config/EnemyConfig";
@@ -40,11 +41,26 @@ export class Patrol {
         const rhythm = state.wave?.rhythm;
         this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, rhythm, state.night?.patrolSkillStars)
             : patrolStats(state.patrol.level, this.squad, rhythm);
+        const b = state.endless?.boosts;
+        if (b) this.stats = {
+            ...this.stats, damage: Math.ceil(this.stats.damage * (1 + (b.spin || 0) / 100)),
+            ticks: Math.ceil(this.stats.ticks / (1 + (b.ready || 0) / 100))
+        };
         this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolRapidNumbers(rhythm).reloadSeconds, rhythm) : null;
         this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, rhythm,
             isPatrolSpinEntry(state.night.patrolSpinEntry),
             state.night.patrolSpinEntry === PATROL_SPIN_SOLO,
-            state.night.patrolSpinEntry === PATROL_SPIN_FAST_TWIN) : null;
+            state.night.patrolSpinEntry === PATROL_SPIN_FAST_TWIN, b?.spinRange, b?.[GOLD.repeat]) : null;
+    }
+
+    refreshSupply(state: GameState, tick: number) {
+        if (!this.spin) return;
+        const base = patrolSpinStats(state.patrol.level, state.wave?.rhythm, state.night?.patrolSkillStars);
+        const perks = state.endless!.boosts;
+        const ticks = Math.ceil(base.ticks / (1 + (perks.ready || 0) / 100));
+        this.spin.refreshClock(tick, ticks / this.stats.ticks, perks.spinRange || 0);
+        this.stats.damage = Math.ceil(base.damage * (1 + (perks.spin || 0) / 100));
+        this.stats.ticks = ticks;
     }
 
     secondsUntil(tick: number) { return this.rapid?.reloadRemaining ?? this.spin?.secondsUntil(tick) ?? Math.max(0, this.due - tick) * RULE.step; }

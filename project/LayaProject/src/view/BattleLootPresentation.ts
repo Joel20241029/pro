@@ -101,7 +101,8 @@ export class BattleLootPresentation {
             this.remove(pickup);
             return false;
         });
-        this.bagCount.text = `暂存 ${this.picked}`;
+        this.bagCount.text = battle.base.endless?.flow ? "已拾取" : `暂存 ${this.picked}`;
+        if (battle.base.endless?.flow && !this.pickups.length) this.layer.visible = false;
         if (flare < PICKUP.flash) {
             const t = flare / PICKUP.flash, radius = 18 + 19 * t, ray = 7 + 18 * (1 - t);
             this.flash.pos(target.x, target.y).alpha = (1 - t) ** 2;

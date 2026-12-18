@@ -56,9 +56,9 @@ export function drawClinic(ctx: GamePanels, s: GameState, panel: Panel,
     }
     rect(24, 156, 893, 1392, 43, "#b86b31", ink, 6);
     rect(26, 148, 889, 1388, 42, cream, "#ad6e3a", 5);
-    rect(37, 163, 867, 118, 37, "#244c3e", ink, 4);
-    rect(43, 166, 855, 102, 32, teal, "#90bb86", 4);
-    text(CLINIC.title, 470, 216, 70, cream, 6);
+    image("ui_crown_blue", 39, 106, 863, 185);
+    text(CLINIC.title, 470, 206, 55, "#ffffff", 5);
+    for (const x of [267, 633]) image("ui_pin_star", x, 185, 40, 39);
     for (const x of [85, 855]) {
         dot(x, 218, 36, x === 85 ? gold : "#ffbf9c", ink, 4);
         text(x === 85 ? "?" : "×", x, 216, 51);
@@ -120,8 +120,8 @@ export function drawClinic(ctx: GamePanels, s: GameState, panel: Panel,
         g.drawLines(0, 0, points, hot ? "#fc6d1c" : "#39aff4", hot ? 24 : 16);
         g.drawLines(0, 0, points, "#ffffce", 7);
         star(128, 652, 50);
-        for (let i = 0; i < 9; i++) {
-            const a = i * 2 * PI / 9, d = 60 + scene.age * 240;
+        for (let i = 0; i < 4; i++) {
+            const a = i * 2 * PI / 4, d = 60 + scene.age * 240;
             star(793 + d * cos(a), 739 + d * sin(a), 28 * (1 - scene.age / flash));
         }
     }

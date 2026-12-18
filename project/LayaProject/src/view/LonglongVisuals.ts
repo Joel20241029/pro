@@ -24,7 +24,7 @@ const RELEASE_HAND = { DOWN: { x: -2, y: -26 }, RIGHT: { x: 50, y: -57 }, UP: { 
 const BEAT_ART = { pulse: .13, leftHeight: .59, rightHeight: .43, bob: .08, swing: 6,
     sparkleSeconds: .13, hitHeight: .48 } as const;
 // 用等弧长采样把弯曲程度与速度分开。尾迹最多保留约三分之一段航程，所有粒子共用战斗时钟。
-const FLIGHT = { segments: 16, trail: 8, tailFraction: .40, initialSpeed: .46,
+const FLIGHT = { segments: 16, trail: 4, tailFraction: .40, initialSpeed: .46,
     basic: { outward: 27, lift: 38 }, dance: { outward: 50, lift: 54 } } as const;
 
 export class LonglongVisuals {
@@ -40,6 +40,8 @@ export class LonglongVisuals {
     private readonly curve = Array.from({ length: FLIGHT.segments + 1 }, () => ({ x: 0, y: 0, distance: 0 }));
     private readonly danceFloor = new Laya.Sprite();
     private readonly walk: WalkAnimation;
+    // 记录本场首次舞蹈的起始步，允许该段标题完整播放；后续舞蹈仅保留舞池和音符。
+    private firstDanceStart?: number;
     private previousBattle: BattleSimulation | null = null;
     private sparkle?: { at: RoadPoint; tick: number; side?: -1 | 1 };
 
@@ -62,6 +64,7 @@ export class LonglongVisuals {
     update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], time = 0,
         day = false, pickable = false): WorldItem[] {
         if (battle !== this.previousBattle) {
+            this.firstDanceStart = undefined;
             this.walk.reset();
             this.sparkle = undefined;
         }
@@ -87,7 +90,7 @@ export class LonglongVisuals {
         const mirror = direction === "LEFT";
         const root = C.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-        let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+        let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero, this.stroll) },
             root + "_walk", width, layout, time);
         if (dancing) {
             const clip = this.art.animation(C.spritePrefix + "_dance");
@@ -136,7 +139,7 @@ export class LonglongVisuals {
             from.y += hand.y * unit;
             to.y -= height * ART.noteLift * endScale;
             this.flyingNote.visible = true;
-            this.fly(this.basic, this.flyingNote.graphics, from, to, startScale, endScale, t, left ? -1 : 1);
+            this.fly(this.basic, this.flyingNote.graphics, from, to, battleActorScale(layout, origin.y), endScale, t, left ? -1 : 1);
             depth.push({ id: this.flyingNote.name, node: this.flyingNote,
                 y: heroShotDepth(dir === "UP", t, at.y, Infinity) });
         }
@@ -161,7 +164,8 @@ export class LonglongVisuals {
                 icon.visible = growth > 0;
                 icon.pos(anchor.x, anchor.y).scale(scale * growth, scale * growth);
             }
-            if (phase < hero.dance.rules.seconds / 3) {
+            this.firstDanceStart ??= hero.dance.startsAt;
+            if (this.firstDanceStart === hero.dance.startsAt && phase < hero.dance.rules.seconds / 3) {
                 // 沿用原来的显示时间。短促弹起后保持读字，末段收光，位置避开两侧音符。
                 const pop = Math.min(1, phase / .18);
                 const zoom = scale * (.82 + .18 * pop + .16 * Math.sin(pop * Math.PI));
@@ -180,7 +184,7 @@ export class LonglongVisuals {
             const to = projectBattlePoint(layout, aim);
             to.y -= height * BEAT_ART.hitHeight * toScale;
             const t = Math.min(1, Math.max(0, (battle.tick - 1 - thrown) / (contact - thrown)));
-            this.fly(side < 0 ? this.violet : this.gold, this.music.graphics, from, to, fromScale, toScale, t, side);
+            this.fly(side < 0 ? this.violet : this.gold, this.music.graphics, from, to, battleActorScale(layout, origin.y), toScale, t, side);
         }
         if (this.sparkle) {
             const { at: point, side } = this.sparkle;

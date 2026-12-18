@@ -1,3 +1,4 @@
+import { SeededRandom } from "./SeededRandom";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
 import { LAOTANER } from "../config/TacticConfig";
@@ -7,20 +8,31 @@ import type { Enemy } from "./BattleSimulation";
 export type LaotanerHit = { type: "laotanerHit"; tick: number; at: RoadPoint; hurt: Enemy[] };
 type Runner = { index: number; start: number; lane: number; progress: number; position: RoadPoint; finished: boolean };
 
-/** 临时冲锋队列。进度和碰撞只使用战斗步与原道路，重演无额外随机数。 */
+/** 粪球轨迹在施放时一次确定，不消耗出怪、英雄或村庄随机流。 */
 export class LaotanerCharge {
     readonly runners: readonly Runner[];
     private readonly hitCounts = new Map<number, number>();
     private readonly entry: number;
     private readonly distancePerTick: number;
+    private readonly entryShare: number;
 
-    constructor(private readonly road: BattleRoad, readonly startTick: number, pace: number) {
+    constructor(private readonly road: BattleRoad, readonly startTick: number, pace: number, seed?: number) {
         this.entry = road.length - LAOTANER.gateInset;
         this.distancePerTick = LAOTANER.speed * RULE.step / pace;
-        const { lanes, groups, groupGap, laneDelay } = LAOTANER;
+        const { lanes, groups, groupGap, laneDelay, scatter } = LAOTANER;
+        const random = seed === undefined ? undefined : new SeededRandom(seed);
+        this.entryShare = random ? scatter.entryShare : LAOTANER.entryLaneShare;
+        const starts = random?.choices(lanes.map((_, i) => i * scatter.firstGap), lanes.length);
         this.runners = Array.from({ length: groups * lanes.length }, (_, index) => {
             const column = index % lanes.length, group = Math.floor(index / lanes.length);
-            const lane = lanes[column], start = startTick + Math.round((group * groupGap + laneDelay[column]) * pace / RULE.step);
+            let lane: number = lanes[column], start: number;
+            if (random && starts) {
+                lane += (random.next() / 0x100000000 * 2 - 1) * scatter.laneJitter;
+                if (group) starts[column] += scatter.gapMin + random.range(scatter.gapMax - scatter.gapMin + 1);
+                start = startTick + starts[column];
+            } else {
+                start = startTick + Math.round((group * groupGap + laneDelay[column]) * pace / RULE.step);
+            }
             return { index, start, lane, progress: this.entry, position: this.point(this.entry, lane), finished: false };
         });
     }
@@ -30,7 +42,7 @@ export class LaotanerCharge {
     private point(progress: number, lane: number): RoadPoint {
         const y = this.road.progressY(progress), { left, right } = this.road.roadFootprintBounds(y, LAOTANER.foot);
         const t = Math.min(1, (this.entry - progress) / LAOTANER.spreadDistance);
-        const share = LAOTANER.entryLaneShare + (1 - LAOTANER.entryLaneShare) * t * t * (3 - 2 * t);
+        const share = this.entryShare + (1 - this.entryShare) * t * t * (3 - 2 * t);
         return { x: (left + right) / 2 + (right - left) * .5 * lane * share, y };
     }
 

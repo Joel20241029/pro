@@ -25,6 +25,8 @@ const live = (target: HeroTarget, tick: number) => target.enemy.hp > 0 && !zhaoA
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 
 export class MengzhaoyiSortie implements FieldActor {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    totemBonus = 0;
     readonly position = { ...HERO.restPoint };
     fieldMoveScale = 1;
     walkDistance = 0;
@@ -135,7 +137,7 @@ export class MengzhaoyiSortie implements FieldActor {
                 target.enemy.hp -= egg.damage;
                 result = { type: "mengzhaoyiHit", at: target.at, hurt: [{ ...target.enemy }], tick, source: "egg" };
                 if (!this.basicOnly && !order?.charmed && !order?.returningFromTeleport && !this.totem && !this.pendingTotem &&
-                    this.random.range(100) < T.chance) this.plant(tick);
+                    this.random.range(100) < T.chance + this.totemBonus) this.plant(tick);
             }
         }
         if (!order?.charmed && this.attack && tick < this.attack.finish) {

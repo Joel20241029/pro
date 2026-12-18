@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
+const { SIBEIER } = read('config/SibeierHeroConfig');
 const { MENGZHAOYI_TOTEM } = read('config/MengzhaoyiHeroConfig');
 const { DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_ROADSIDE_PARKING, DELIVERY_ROAD_CENTER_PARKING } = read('config/DeliveryHeroConfig');
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
@@ -599,7 +600,8 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
             b.step();
             for (const { id, actor } of b.scheduler.members) {
                 const buffed = before.has(id) && b.mengzhaoyi?.inTotem('buff', before.get(id), startTick);
-                const speed = HERO.steadyMovement.walk * (buffed ? MENGZHAOYI_TOTEM.buff.movement : 1);
+                const speed = HERO.steadyMovement.walk * (buffed ? MENGZHAOYI_TOTEM.buff.movement : 1) *
+                    (b.sibeier?.blessing?.actor === actor ? SIBEIER.prayer.movement : 1);
                 assert(exact(actor.fieldSpeed, speed), id);
                 if (!before.has(id)) continue;
                 const moved = gap(before.get(id), actor.position);

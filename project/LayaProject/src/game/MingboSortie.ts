@@ -20,6 +20,8 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 
 /** 一次挥砍只在接触格结算。尔币随机流和待结算账目均归本场战斗所有。 */
 export class MingboSortie implements FieldActor {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    gainBonus = 0;
     readonly position = { ...HERO.restPoint };
     readonly coinChanges: number[] = [];
     basicOnly = false;
@@ -73,6 +75,7 @@ export class MingboSortie implements FieldActor {
                 const gained = this.random.range(rules.gainChance + rules.lossChance) < rules.gainChance;
                 const [min, max] = gained ? rules.gain : rules.loss;
                 event.coins = (gained ? 1 : -1) * (min + this.random.range(max - min + 1));
+                if (gained && this.gainBonus) event.coins = Math.ceil(event.coins * (1 + this.gainBonus / 100));
                 this.coinChanges.push(event.coins);
             }
             return event;

@@ -1,3 +1,5 @@
+import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import { ENDLESS } from "../../config/EndlessConfig";
 import { GameState } from "../../game/GameState";
 import { nightPace } from "../../config/RuleConfig";
 import { C, UI } from "../UiTheme";
@@ -31,7 +33,15 @@ function guideBody(ctx: PanelContext, section: GuideSection, card: Laya.Sprite, 
 }
 export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, available: number, deferRankingCanvas = false) {
     if (p.type === "ranking") {
-        const box = ctx.modal("好友守村榜", "");
+        const modes = s.legacy.bestNight >= ENDLESS.unlock;
+        const box = ctx.modal(p.endless ? "好友无尽榜" : "好友守村榜", "", true, { width: UI.panelWidth, height: UI.panelHeight + (modes ? 72 : 0) });
+        if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
+        if (modes) ["闯关榜", "无尽榜"].forEach((label, i) => {
+            const active = !!p.endless === !!i;
+            ctx.ui.tabButton(box, label, 34 + i * 306, 113, 294, 64, active, () => {
+                if (!active) { p.endless = !!i; ctx.refresh(); }
+            });
+        });
         // 构造前分配请求ID；原生能力失败保留外框与关闭操作，并记录具体错误。
         const trace = ctx.platform.rankingDiagnostics, request = trace.begin();
         ctx.platform.inspectRankingAuthorization(request);
@@ -45,8 +55,10 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         };
         try {
             trace.record("construct_start", request);
-            ranking = new RankingView(ctx.platform, s.legacy.bestNight, request);
-            ranking.pos(34, 132);
+            const best = s.legacy.endlessKillBest;
+            const names = best?.team.map(id => HERO_CARD_ROSTER.find(hero => hero.actorId === id)!.name.split("·").pop()).join("·");
+            ranking = new RankingView(ctx.platform, p.endless ? (best?.kills ?? 0) : s.legacy.bestNight, request, !!p.endless, p.endless ? names : undefined);
+            ranking.pos(34, modes ? 202 : 132);
             box.addChild(ranking);
             trace.record("attached", request);
             ranking.refreshRanking(deferRankingCanvas ? showError : undefined);
@@ -100,8 +112,8 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         });
         const sections = chapter.sections.map((section, index) => ({ section, index }))
             .filter(({ section }) => !section.tactic || tacticRevealed(s, section.tactic));
-        const icons = active === 0 ? ["icon_night_shield", "motion_house_body", "icon_coin", "icon_backpack", "icon_coin", "icon_build", "motion_house_body"] : [];
-        const chapterIcons = ["motion_house_body", "icon_population", "icon_build", "icon_night_shield"];
+        const icons = active === 0 ? ["gate_stone_closed", "motion_house_body", "icon_coin", "icon_backpack", "icon_coin", "icon_build", "motion_house_body"] : [];
+        const chapterIcons = ["motion_house_body", "icon_population", "icon_build", "gate_stone_closed"];
         const detail = sections.find(row => row.index === p.index);
         const body = detail ? new Laya.Sprite().size(rowWidth, 0) : null;
         if (body && detail) {

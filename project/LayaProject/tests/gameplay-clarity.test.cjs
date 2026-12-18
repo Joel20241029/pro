@@ -816,7 +816,7 @@ test('night preparation shows full-width tactics before items unlock and returns
     assert(!nodes(view.box).some(n => n.name === 'PatrolDetails' || n.name === 'PatrolActionDot'));
     const tactics = nodes(view.box).find(n => n.text === '战技').parent.parent;
     assert.equal(tactics.width, tactics.parent.width);
-    assert(texts().some(t => t.startsWith(game.state.gate + '/')));
+    assert(texts().some(t => t.startsWith('城门 ' + game.state.gate + '/')));
     assert.equal(nodes(view.box).filter(node => node.name === 'LineupVacancy').length, 3);
     assert(!texts().includes('基础结算合计'));
     assert(!nodes(view.box).some(node => node.name === 'ScrollList'));
@@ -865,7 +865,7 @@ test('night preparation shows full-width tactics before items unlock and returns
     assert.equal(view.current, panel);
 });
 
-test('备战列阵分步入场，切页、后台和重绘不重播，不改村庄进度', () => {
+test('备战列阵首帧即用全身立绘，后台和重绘脚点稳定，不改村庄进度', () => {
     const {game} = session(), view = preparationView(game);
     const nodes = node => [node,...node.children.flatMap(nodes)];
     const find = name => nodes(view.box).find(node => node.name === name);
@@ -874,21 +874,20 @@ test('备战列阵分步入场，切页、后台和重绘不重播，不改村�
     const before = canonical(game.state), panel = {type:'start'};
     view.open(panel);
     const team = () => game.state.selectedHeroes.map(id => find('Lineup:' + id));
-    const [first, chair, last] = team(), origin = first.y;
-    view.advance(.1);
-    assert(first.y > origin && last.y === origin);
-    assert(first.frame.startsWith('hero_longlong_down_walk'));
-    view.advance(.5);
-    assert(chair.y > origin && chair.frame === 'hero_zhaoliang_down_idle');
+    const portraits = () => team().map(actor => [actor.assetId, actor.y + actor.height]);
+    const expected = [['portrait_hero_longlong_full', 251], ['portrait_hero_zhaoliang_full', 263],
+        ['portrait_hero_sibeier_full', 251]];
+    assert.deepEqual(portraits(), expected);
+    view.advance(.6);
+    assert.deepEqual(portraits(), expected);
     game.pause('BACKGROUND');
     view.advance(2);
     assert.equal(panel.preparationTime, .6);
     game.resume('BACKGROUND');
     view.advance(2);
-    const feet = team().map(actor => actor.y);
-    assert(team().every(actor => actor.frame.endsWith('_down_idle')));
+    assert.deepEqual(portraits(), expected);
     view.refresh();
-    assert.deepEqual(team().map(actor => actor.y), feet);
+    assert.deepEqual(portraits(), expected);
     assert.equal(canonical(game.state), before);
     find('LineupSelect').event('click', {});
     assert.equal(view.current.type, 'heroCommittee');
@@ -1086,11 +1085,11 @@ test('synthesis reveals hero identity and the first trial reveals skills and sta
     assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
 });
 
-test('商城切换主标签和卡册分类保持原抽卡页尺寸，短屏统一适配', () => {
+test('商城和卡册保持同一尺寸，极短屏按安全区缩放，货架独立滚动', () => {
     const { game } = session(), view = panelView(game);
     prepareTestOpening(game.state);
     view.ui.image = imageNode;
-    for (const [safeHeight, expected] of [[1190, 1040], [900, 852]]) {
+    for (const [safeHeight, expected] of [[1190, 1124], [1100, 1052], [900, 972], [580, 972]]) {
         view.layout.safeBottom = view.layout.safeTop + safeHeight;
         view.open({type:'shop'});
         const width = view.box.width;
@@ -1100,6 +1099,8 @@ test('商城切换主标签和卡册分类保持原抽卡页尺寸，短屏统�
             view.box.getChildByName(name).event('click');
             assert.equal(view.box.width, width, name);
             assert.equal(view.box.height, expected, name);
+            assert(view.box.height * (view.box.scaleY ?? 1) <= safeHeight - 48);
+            assert(view.box.getChildByName("ShopStall"));
         }
         view.close();
     }
@@ -1123,7 +1124,10 @@ test('shop catalog tabs filter cards and restore the same page and scroll after 
     assert.equal(panel.shopCatalog.page, 'heroes');
     assert.equal(cards().length, HERO_CARD_ROSTER.length);
     assert.equal(summary(), `已发现 1 / ${HERO_CARD_ROSTER.length}`);
-    assert(offer().children.some(node => node.text === '马桶彩蛋机'));
+    assert(nodes(view.box.getChildByName('ShopStall')).some(node => node.text === '马桶彩蛋机'));
+    assert(offer().getChildByName('CardDrawBuy:1'));
+    assert(offer().getChildByName('CardDrawBuy:5'));
+    assert(offer().getChildByName('CardDrawBuy:10'));
     const offerY = offer().y, tabsY = tab('heroes').y;
     scroll().setOffset(68);
     assert.equal(scroll().content.y, -68);
@@ -1873,7 +1877,8 @@ test('guide shade leaves a live target window and disappears with the guide',()=
     target.x=300;
     target.name='button:开始守村'; target.size(120,120);
     guide.tick(1,layout,.3,target);
-    assert.deepEqual(rounds.at(-1).slice(0,3),[360,1080,68]);
+    assert.equal(rounds.length,0);
+    assert.deepEqual(rings.at(-1).slice(0,4),[292,1012,136,136]);
     assert.deepEqual([target.x,target.y,target.width,target.height],[300,1020,120,120]);
     target.y=650;
     guide.tick(1,layout,0,target);
@@ -2135,15 +2140,25 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
         assert.equal(icon.x, page.width - label.x - label.width);
     }
     tab('战斗道具').event('click');
-    assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager','ShopProduct:rewind_tape','ShopProduct:father_permit']);
+    assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager','ShopProduct:rewind_tape','ShopProduct:father_permit','ShopProduct:xuchao_call']);
     tab('消耗品').event('click');
     assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:handa_night', 'ShopProduct:monster_incense', 'ShopProduct:favor_envelope',
         'ShopProduct:village_horn', 'ShopProduct:liang_essence']);
-    for (const row of rows().content.children) {
-        const id = row.name.split(':')[1];
-        const description = row.getChildByName('ShopProductEffect');
-        assert(description.text.startsWith(ITEMS[id].description));
-        assert(description.y + description.height <= row.getChildByName('button:购买').y);
+    const nodes = n => [n, ...n.children.flatMap(nodes)];
+    const before = canonical(s);
+    assert.equal(rows().maximum, 0);
+    for (const {name} of rows().content.children) {
+        const id = name.split(':')[1];
+        rows().content.getChildByName(name).event('click');
+        assert.equal(view.current, shop);
+        assert(nodes(view.box.getChildByName('ShopStall')).some(n => n.text === ITEMS[id].name));
+        assert.equal(canonical(s), before);
+        tab('详情').event('click');
+        assert.equal(view.current.id, id);
+        assert(nodes(view.box).some(n => n.text === ITEMS[id].description));
+        assert(!tab('确认购买'));
+        view.box.getChildByName('PanelBack').event('click');
+        assert.equal(view.current, shop);
     }
     assert(tabBadge('弹药') && !tabBadge('消耗品'));
     const safeBottom = view.layout.safeBottom;
@@ -2171,14 +2186,15 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     rows().setOffset(0);
     const hasText = (node, text) => node.text === text || node.children.some(child => hasText(child, text));
     const effect = ITEMS.ice_ammo.description;
-    const offer = view.box.getChildByName('ScrollList').content.getChildByName('ShopProduct:ice_ammo');
-    const purchase = offer.getChildByName('button:补给 10 场');
-    assert(offer.height - purchase.y - purchase.height >= 18);
-    const offerCopy = offer.getChildByName('ShopProductEffect');
-    assert(offerCopy.y + offerCopy.height <= purchase.y);
-    assertCellBadge(offer, 'ShopOfferHint');
-    assert(hasText(offer, effect));
-    purchase.event('click');
+    const shelf = rows().content.getChildByName('ShopProduct:ice_ammo');
+    assert(shelf.mouseEnabled && !shelf.getChildByName('button:补给 10 场'));
+    assert.equal(rows().maximum, 0);
+    assert(rows().y + rows().height < view.box.getChildByName('ShopProductEffect').y);
+    tab('详情').event('click');
+    assert(nodes(view.box).some(n => n.text?.startsWith(effect)));
+    assert(!tab('确认补给'));
+    view.box.getChildByName('PanelBack').event('click');
+    tab('补给 10 场').event('click');
     assert.equal(view.current.type, 'itemOffer');
     assert.equal(game.state.coins, ICE_AMMO_OFFER.coins);
     assert(!game.state.iceAmmoUnlocked);
@@ -2193,7 +2209,7 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     view.box.getChildByName('PanelBack').event('click');
     assert.equal(view.current, shop);
     assert.equal(rows().content.children[0].name, 'ShopProduct:ice_ammo');
-    rows().content.children[0].getChildByName('button:补给 10 场').event('click');
+    tab('补给 10 场').event('click');
     const confirm = view.box.getChildByName('button:确认补给');
     assert(confirm.y + confirm.height < view.box.height);
     assert(!confirm.getChildByName('buttonFace').getChildByName('ShopBuyHint'));
@@ -2206,6 +2222,10 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     assert(!view.box.getChildByName('ShopOfferPrice') && !view.box.getChildByName('button:确认补给'));
     view.box.getChildByName('PanelBack').event('click');
     assert.equal(view.current, shop);
+    assert(!tab('补给 10 场') && !tab('剩余 10 场').mouseEnabled);
+    tab('详情').event('click');
+    assert(hasText(view.box, '剩余 10 场') && !tab('确认补给'));
+    view.box.getChildByName('PanelBack').event('click');
     assert(!itemActionHints(game, game.state, false).shop, 'the remaining balance cannot cover the opening pull');
     assert.equal(game.state.coins, 0);
     openAmmo();
@@ -2513,4 +2533,36 @@ test('战斗道具从备战到左侧竹匾，暂停不可用，使用后重绘�
     assert(game.battle.battleItemUsed);
     draw();
     assert.equal(slot(),undefined);
+});
+
+test('货架选中和翻页只改变展示，锁定商品可看详情，余额不足不能确认', () => {
+    const { game } = session(), view = panelView(game), s = game.state;
+    const { REWIND, HANDA_NIGHT } = require(path.join(compiled, 'config/ShopConfig'));
+    view.ui.image = imageNode;
+    s.coins = 0;
+    s.handaNightReady = true;
+    const shop = {type:'shop', tab:1};
+    const nodes = n => [n, ...n.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(n => n.name === name);
+    const click = name => find(name).event('click');
+    const before = canonical(s);
+    view.open(shop);
+    click('ShopProduct:' + REWIND.id);
+    assert(!find('button:未解锁').mouseEnabled);
+    const y = find('ShopDisplay').y;
+    view.advance(.4);
+    assert.notEqual(find('ShopDisplay').y, y);
+    click('button:详情');
+    assert(nodes(view.box).some(n => n.text?.includes('守住第 ' + REWIND.unlockWaves + ' 波后可购买')));
+    assert(!find('button:确认购买'));
+    click('PanelBack');
+    click('button:消耗品');
+    assert.match(find('ShopProductEffect').text, /已生效/);
+    click('button:购买');
+    assert.equal(view.current.id, HANDA_NIGHT.id);
+    assert(!find('button:确认购买').mouseEnabled);
+    click('PanelBack');
+    click('button:战斗道具');
+    assert.match(find('ShopProductEffect').text, /小怪退/);
+    assert.equal(canonical(s), before);
 });

@@ -11,7 +11,8 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('only hero walks supply full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,51); assert(walks.every(c=>c.id.startsWith('hero_')));
+ assert.equal(walks.length,54); assert(walks.every(c=>c.id.startsWith('hero_')));
+ assert.deepEqual(recipe.animations.walkDirections.hero_erjie.LEFT, { clip:"hero_erjie_right_walk", mirror:true });
  assert.deepEqual(recipe.animations.walkDirections.hero_sibeier.LEFT, { clip:'hero_sibeier_right_walk', mirror:true });
  assert.deepEqual(recipe.animations.walkDirections.hero_caodazhuang.LEFT, { clip:'hero_caodazhuang_right_walk', mirror:true });
  assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
@@ -23,7 +24,7 @@ test('only hero walks supply full frames plus a separate rest pose',()=>{
   assert.deepEqual(recipe.animations.walkDirections.hero_mengzhaoyi.LEFT, { clip:'hero_mengzhaoyi_right_walk', mirror:true });
   assert.deepEqual(recipe.animations.walkDirections.hero_handa.LEFT, { clip:'hero_handa_right_walk', mirror:true });
  for(const c of walks){
-  assert.equal(c.frameCount,c.mapping==='songlei'?12:6,c.id);
+  assert.equal(c.frameCount,6,c.id);
   assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? .54 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
   const frames=c.frameIds.map(id=>recipe.assets.find(a=>a.id===id));
   const uniqueFrames=new Set(c.frameIds).size;
@@ -146,9 +147,11 @@ test('1x/2x/3x movement advances the same phase for the same total travel, witho
   assert.equal(walk.frameAt('test',pose,id,width,space),c.frameIds[Math.round(.76*c.frameIds.length)%c.frameIds.length]);
  }
 });
-test('summons retain only the three required static poses',()=>{
+test('only the patrol spin keeps a rear pose, rolling balls use their own sprites',()=>{
  assert.equal(PATROL_SPIN_ACTOR_FRAME,'hd_elite_male_up_idle');
- for(const id of [PATROL_SPIN_ACTOR_FRAME,'hd_red_up_idle','hd_blue_up_idle']) assert(RESOURCE_CONTRACT.village.frames.includes(id),id);
+ assert(RESOURCE_CONTRACT.village.frames.includes(PATROL_SPIN_ACTOR_FRAME));
+ assert(RESOURCE_CONTRACT.village.frames.includes('fx_dung_roll_0'));
+ for(const id of ['fx_dung_roll_1','fx_dung_roll_2','fx_dung_roll_3','fx_dung_burst']) assert(RESOURCE_CONTRACT.night.frames.includes(id),id);
  for(const stage of Object.values(RESOURCE_CONTRACT)) assert(!stage.clips.some(id=>/^(villager_|patrol_walk)/.test(id)));
  assert(!recipe.animations.walkDirections.blue && !recipe.animations.walkDirections.red);
 });
@@ -182,4 +185,35 @@ test("Walking faces the actual travel axis, keeps hysteresis at the diagonal bou
     assert.equal(walkDirection(10, -13, "RIGHT"), "UP");
     assert.equal(walkDirection(11, -10, "UP"), "UP");
     assert.equal(walkDirection(13, -10, "UP"), "RIGHT");
+});
+
+test('village paths spend the remaining frame distance after each corner',()=>{
+ const w=new HeroStroll([{x:0,y:0},{x:100,y:100}]),space={worldY:y=>y};
+ const nav={route:()=>[{x:1,y:0},{x:1,y:2},{x:100,y:2}]};
+ w.advance(3,space,nav);
+ w.advance(.1,space,nav);
+ assert(Math.abs(w.walkDistance-4.2)<1e-8);
+ assert(Math.abs(w.position(space).x-2.2)<1e-8);
+ assert.equal(w.position(space).y,2);
+ assert.equal(heroWalkTravel(null,w).distance,w.walkDistance);
+});
+test('step interpolation keeps the same stride at 30/60/120 Hz and leaves teleports untouched',()=>{
+ const {HeroWalkStep,displayedHeroFoot}=require(path.join(process.env.DAIDAI_TEST_BUILD,'game/HeroWalkStep.js'));
+ for (const fps of [30,60,120])for(const multiplier of [1,1.2,1.4,2]){
+   const clock=new HeroWalkStep(), actor={position:{x:0,y:0},walkDistance:0};
+   const b={erjie:actor},speed=42*NIGHT_PACE.normal*multiplier,dt=RULE.step/NIGHT_PACE.normal;
+   let time=0;
+   for(let i=0;i<fps*3;i++){
+      time+=1/fps;
+      while(time+1e-10>=dt){
+       clock.capture(b);actor.position.x+=speed*dt;actor.walkDistance+=speed*dt;time-=dt;
+      }
+      clock.phase=Math.max(0,time/dt);
+      const want=speed*Math.max(0,(i+1)/fps-dt);
+      assert(Math.abs(displayedHeroFoot(actor.position).x-want)<1e-7);
+      assert(Math.abs(heroWalkTravel(actor).distance-want)<1e-7);
+   }
+   clock.capture(b);actor.position.y+=500;
+   assert.deepEqual(displayedHeroFoot(actor.position),actor.position);
+ }
 });

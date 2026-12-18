@@ -16,6 +16,9 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
     patrolFlight: { file: "patrol_flight.mp3", volume: .24 },
     // 每次真实落地只产生一个事件，空砸和群体命中使用同一声，无需现实时间限频。
     patrolLanding: { file: "patrol_landing.mp3", volume: .36, intervalMs: 0 },
+    // 屎来运转整次施放共用一声滚动。约 0.2 秒的爆裂音按听感限频，合并同时命中的多颗球。
+    dungRoll: { file: "dung_roll.mp3", volume: .30, intervalMs: 0 },
+    dungSplat: { file: "dung_splat.mp3", volume: .34, intervalMs: 180 },
     // 机关枪每次实际扣弹播放一次发射声，使用原试听稿的音量。
     rapidFire: { file: "patrol_rapid_fire.mp3", volume: .30, intervalMs: 0 },
     // 所有英雄共用实际命中的短击声。50 毫秒间隔防重播，保留三倍速下相距约 83 毫秒的双瓶接触。

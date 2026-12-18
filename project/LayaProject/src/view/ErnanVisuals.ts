@@ -63,7 +63,7 @@ export class ErnanVisuals {
         const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
         const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking, travel: heroWalkTravel(active, this.stroll) },
             root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;

@@ -3,7 +3,7 @@ import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, heroGateLift, projectHeroPoint } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
@@ -118,7 +118,7 @@ export class ZhaiyiVisuals {
         const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
         const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+        const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking, travel: heroWalkTravel(active, this.stroll) },
             root + "_walk", width, layout, time);
         const slam = active && this.slam.sample(this.art, root, battle!.tick, active.motion, active.motionSeconds, !!contact);
         const frame = slam ? slam.frame : walkFrame;
@@ -130,7 +130,6 @@ export class ZhaiyiVisuals {
         if (active?.auraActive && !battle?.outcome) {
             const radius = active.auraRadius;
             const { x, y } = active.position;
-            const lift = heroGateLift(layout, active.position);
             const depthScale = battleActorScale(layout, y);
             const boost = active.auraBoosted;
             const texture = this.art.get(STENCH_ART.frame);
@@ -144,7 +143,7 @@ export class ZhaiyiVisuals {
                 const width = (67 + 35 * age) * depthScale;
                 const height = (48 + 18 * age) * depthScale;
                 const alpha = (boost ? .76 : .64) * Math.min(1, age / .23, (1 - age) / .33);
-                graphics.drawTexture(texture, foot.x - width / 2, foot.y - lift - height / 2 - (6 + 19 * age) * depthScale,
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (6 + 19 * age) * depthScale,
                     width, height, undefined, alpha);
             }
             if (boost) for (const [dx, dy, delay] of SPREAD_PUFFS) {
@@ -156,7 +155,7 @@ export class ZhaiyiVisuals {
                 const width = (92 + 44 * age) * depthScale;
                 const height = (54 + 19 * age) * depthScale;
                 const alpha = .86 * Math.min(1, age / .21, (1 - age) / .64);
-                graphics.drawTexture(texture, foot.x - width / 2, foot.y - lift - height / 2 - (8 + 15 * age) * depthScale,
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (8 + 15 * age) * depthScale,
                     width, height, undefined, alpha);
             }
             for (const side of [-1, 1]) {

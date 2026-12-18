@@ -15,7 +15,7 @@ import type { layoutVillage } from "./VillageScene";
 // 村牌下有 56 逻辑像素空隙。相框在两根石柱间居中，微光每七秒经过一次，独立于静态缩略图。
 const FRAME = { width: 74, height: 52, period: 7, sweep: .74 } as const;
 // 只供玩家主动翻看照片时使用。按已归来人数选题字，未归来的位置不透露身份。
-const WAITING = ["他还在回家的路上。", "再等等，他一定会回来的。", "智卓一直给他留着位置。", "也许下一次，推开村门的就是他。"];
+const WAITING = ["老友还在回家的路上。", "再等等，一定会回来的。", "智卓一直留着这个位置。", "也许明天就能重逢了。"];
 const MEMORIES = [
     [1, "村口的灯亮着，我等你们回来。"], [4, "终于，又有人陪我守夜了。"],
     [8, "村子里，渐渐有了当年的热闹。"], [12, "那些熟悉的笑声，一个个都回来了。"]
@@ -133,7 +133,8 @@ export class VillageAlbum {
             const id = albumFaceAt(at.x, at.y);
             if (id) this.inspect(id);
         });
-        this.label("那年夏天", -425, 44, true, this.page);
+        const header = this.page.addChild(new Laya.Sprite()).size(620, 136).pos(-310, -493);
+        this.ui.ribbon(header, "那年夏天", 76, "ui_pin_daisy");
         this.back = ui.button(this.page, "返回村庄", -118, 405, 236, () => {
             if (!this.back.visible) return;
             if (this.selected || this.ending !== undefined) this.overview();
@@ -151,6 +152,7 @@ export class VillageAlbum {
         label.strokeColor = "#391909";
         label.stroke = 3;
         label.wordWrap = false;
+        label.overflow = Laya.Text.SHRINK;
         return label;
     }
     private overview() {
@@ -159,10 +161,10 @@ export class VillageAlbum {
         this.lines = [];
         this.captions.destroyChildren();
         const copy = !this.count ? "老兄弟们，还能再聚一回吗？" : this.complete ? "那年嫌挤的地方，今天一个人也没少。" :
-            MEMORIES.find(([max]) => this.count <= max)?.[1] ?? "再挤一挤，还有兄弟没回来呢。";
+            MEMORIES.find(([max]) => this.count <= max)?.[1] ?? "再挤一挤，还有老友没回来呢。";
         this.label("已归来  " + this.count + " / " + HERO_CARD_ROSTER.length + " 人", 193, 36, true);
         this.label(copy, 255, 30);
-        this.label("轻点照片中的兄弟，重温归村宣言", 323, 25).alpha = .84;
+        this.label("轻点照片中的老友，重温归村宣言", 323, 25).alpha = .84;
         this.controls(false);
     }
     private controls(detail: boolean) {

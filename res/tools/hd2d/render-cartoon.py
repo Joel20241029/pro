@@ -132,21 +132,12 @@ def draw_on(asset, img, registered, *, foot=False):
 # Approved solid-color palette. Each tuple is edge, face, bottom band, logical radius,
 # edge weight, and band thickness. The ellipse uses the same stepped profile.
 UI_SURFACES = {
-    'panel_parchment': ('#654732', '#fff1ca', '#e6bd73', 28, 5, 9),
-    'panel_header': ('#654732', '#d96f64', '#b1544b', 25, 4, 8),
     'panel_header_night': ('#495978', '#687ba7', '#495978', 25, 4, 8),
-    'panel_header_fern': ('#47613a', '#7fac61', '#537645', 25, 4, 8),
-    'panel_card': ('#c4a26e', '#fff7dd', '#eddbab', 22, 2.5, 4),
     'panel_card_disabled': ('#aca18a', '#e9e1cf', '#d6cbb2', 22, 2.5, 4),
     'panel_card_fern': ('#88a15f', '#edf2d5', '#dce6b7', 22, 2.5, 4),
     'panel_card_blue': ('#9eafc9', '#e9edf2', '#d5e0ed', 22, 2.5, 4),
     'panel_anchored_tip': ('#96704d', '#fff7dd', '#e6bd73', 19, 3, 4),
     'panel_portrait_frame': ('#c4a26e', '#f7dda0', '#e9c881', 18, 2.5, 4),
-    'panel_button_green': ('#a98b5f', '#f3deb3', '#c5a579', 16, 2.5, 4),
-    'panel_button_fern': ('#577747', '#a4cb76', '#678c50', 16, 3, 5),
-    'panel_button_gold': ('#94613a', '#ffc65d', '#d28a42', 19, 3, 6),
-    'panel_button_red': ('#a36359', '#f8bd9e', '#ce8a77', 22, 3, 4),
-    'panel_button_disabled': ('#a99e85', '#ddd3bc', '#c5b79b', 16, 2.5, 4),
     'button_heart_round': ('#805230', '#ffc65d', '#cc8843', 0, 10, 16),
 }
 
@@ -565,10 +556,10 @@ def main():
     if not (options.gate_only or options.patrol_cannon_only or options.ui_surfaces_only):
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
-    # The approved hit lettering and blast cloud have standalone source art outside these contact sheets.
-    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] not in ('terrain', 'enemies', 'characters', 'ui/resident-panel') and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
-            and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
-            and a.get('animation') != 'fx_timed_blast_cloud' and a.get('mapping') != 'tower-ammo']
+    # The blast cloud has standalone source art outside these contact sheets.
+    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] not in ('terrain', 'enemies', 'characters', 'ui/resident-panel')
+            and a.get('provenance', {}).get('renderer') not in ('tools/hd2d/import-hero.py', 'AIArt/village-ribbon')
+            and a.get('animation') != 'fx_timed_blast_cloud' and a.get('mapping') not in ('tower-ammo', 'dung-roll')]
     if options.gate_only:
         active = [a for a in active if a['id'] in ('motion_gate_body', 'motion_gate_doors_0')
                   or a['id'] in STONE_GATE_DECORATIONS]

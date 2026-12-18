@@ -5,7 +5,7 @@ import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 /** 老六的 BP 机，守村准备时可选一件。售价按单次金伞定为 15，调整影响购买和扣款。 */
 export const PAGER = { id: "airdrop_pager", coins: 15 } as const;
 /** 战斗道具以单个物品 ID 进场。每场只有一格，每次携带一件。 */
-export type BattleItemId = typeof PAGER.id | typeof REWIND.id | typeof PERMIT.id;
+export type BattleItemId = typeof PAGER.id | typeof REWIND.id | typeof PERMIT.id | typeof XUCHAO_CALL.id;
 
 /** 龙龙的旧磁带。守住第 12 波后每盘 20 尔币。倒带距离占全路的比例，巨型怪按首领计算。
  * 时间按常速秒，准备、倒放、收尾共用战斗时钟，改变时间会同步影响位移、预判、图像和音效。 */
@@ -22,11 +22,21 @@ export const PERMIT = {
     stampGap: .19, noticeSeconds: 1.55, line: "感谢 father！又批了一张！"
 } as const;
 
+/** 徐超的召唤。第36胜后每次60，按定稿独立选取候补，种子域不影响免费补给。
+ * 飞行员与宝箱沿用老六的出场时长。支援时长按常速秒，只有落地才开始计算。
+ * 落点在第二、三排之间，偏右给免费箱留出操作区。调整会改变初次索敌和走位。 */
+export const XUCHAO_CALL = {
+    id: "xuchao_call", coins: 60, unlockWaves: 36, seconds: 60, seedDomain: 0x5843414c,
+    landingProgress: .70, sideOffset: 72,
+    lore: "村长问徐超，这回召唤要耗多少法力？徐超掏出对讲机说，别管法力了，先给老六结下油钱。"
+} as const;
+
 /** 商店页签、红点、购买和备战共用每件道具的开放门槛。 */
 export function battleItemUnlock(id: string) {
     if (id === PAGER.id) return AIRDROP.unlockWaves;
     if (id === REWIND.id) return REWIND.unlockWaves;
     if (id === PERMIT.id) return PERMIT.unlockWaves;
+    if (id === XUCHAO_CALL.id) return XUCHAO_CALL.unlockWaves;
 }
 
 /** 白天背包道具与商店共用的单件价格。按招工约八夜回本、早期特殊场加奖及一次改任务定价。
@@ -47,6 +57,7 @@ export const ITEMS = {
     [PAGER.id]: { name: "老六的 BP 机", description: `点竹匾呼叫金伞，落地前点箱。\n${AIRDROP.frenzy.tip} · ${AIRDROP.frenzy.seconds} 秒。`, icon: "icon_airdrop_pager" },
     [REWIND.id]: { name: "龙龙的旧磁带", description: `点竹匾倒带，场上小怪后退全程的 ${REWIND.ordinary * 100}%。\n首领和巨型怪后退 ${REWIND.boss * 100}%，生命不变。`, icon: "icon_rewind" },
     [PERMIT.id]: { name: "四辈儿的特批条", description: "战技生效时点竹匾，再放另一招。\n两招同时生效，第二招成功才用掉。", icon: "icon_father_permit" },
+    [XUCHAO_CALL.id]: { name: "徐超的召唤", description: `随机空投一名在世候补英雄。点箱即落地，未点自动开箱，落地后支援 ${XUCHAO_CALL.seconds} 秒。`, icon: "icon_xuchao_call" },
     ice_ammo: { name: TOWER_AMMO.SLOW.name, description: `爆开黏液减速。每组可供全村石炮塔使用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.SLOW.icon },
     bamboo_ammo: { name: TOWER_AMMO.PIERCE.name, description: `直线贯穿最多 3 只怪物。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PIERCE.icon },
     pea_ammo: { name: TOWER_AMMO.PEA.name, description: `每轮有 20% 概率连发 3 枚。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PEA.icon },
@@ -75,4 +86,4 @@ export const STARFRUIT_AMMO_OFFER = { id: "starfruit_ammo", ammo: "STARFRUIT", c
 /** 爆米花弹按春笋档定价，独立补给场次和升级。 */
 export const POPCORN_AMMO_OFFER = { id: "popcorn_ammo", ammo: "POPCORN", coins: BATTLE_BALANCE.economy.ammoUnlock.POPCORN } as const;
 /** 按商品上架顺序陈列，详情显示配置的传闻。道具下架后，背包仍按 ITEMS 识别。 */
-export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [HANDA_NIGHT, INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, REWIND, PERMIT, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];
+export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [HANDA_NIGHT, INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, REWIND, PERMIT, XUCHAO_CALL, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];

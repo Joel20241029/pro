@@ -1,3 +1,10 @@
+import { PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
+import { ENDLESS } from "../config/EndlessConfig";
+import { supplyText } from "../game/Endless";
+import { HeroFieldDirector } from "../game/HeroFieldDirector";
+import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
+import { RULE } from "../config/RuleConfig";
+import { projectHeroPoint } from "./HeroWorldAppearance";
 import { HERO } from "../config/HeroConfig";
 import { guideText } from "./config/StarterGuideConfig";
 import { AIRDROP as C, AIRDROP_V1 } from "../config/AirdropConfig";
@@ -14,6 +21,21 @@ const RAY_TAIL = .45;
 function ease(v: number) {
     v = Math.max(0, Math.min(1, v));
     return v * v * (3 - 2 * v);
+}
+
+/** 免费箱、BP 机和援军箱共用老六的携带、松手、喷焰。各自独立计时和命中区。 */
+function drawPilot(art: SpriteFrames, pilot: Laya.Sprite, g: Laya.Graphics, px: number, py: number,
+    dir: number, scale: number, flight: number, fall: number) {
+    pilot.visible = true;
+    art.applyFrame(pilot, fall <= 0 ? "fx_airdrop_carry" : "fx_airdrop_release", 106 * scale);
+    pilot.scale(dir, 1).pos(px - 6 * scale * dir, py - 4 * scale);
+    for (const dy of [-11, 2]) {
+        const left = px - dir * 54 * scale, nozzle = py + dy * scale;
+        const tail = dir * scale * (42 + 9 * Math.sin(41 * flight + dy) + 19 * ease(fall / .35));
+        g.drawPoly(left, nozzle, [0,-7,-tail*.5,-6,-tail*1.25,1,-tail*.58,3,-tail*.71,6,0,7], "#ff692c");
+        g.drawPoly(left, nozzle, [0,-5,-tail,0,0,5], "#ffe66b");
+        g.drawPoly(left, nozzle, [0,-3,-tail*.55,0,0,3], "#fffbd9");
+    }
 }
 
 /** 投放员与伞共用箱心坐标。触摸区只覆盖正在下落的伞和箱，底栏、瞄准与弹窗保留原有输入。 */
@@ -127,16 +149,7 @@ export class AirdropVisuals {
         if (!taken && fall < 1.2) {
             const px = fall < 0 ? x : mid + dir * (352 * drift + 245 * drift * drift);
             const py = (fall < 0 ? y : flyY) - (82 + 23 * ease(drift / .38)) * scale;
-            this.pilot.visible = true;
-            this.art.applyFrame(this.pilot, fall <= 0 ? "fx_airdrop_carry" : "fx_airdrop_release", 106 * scale);
-            this.pilot.scale(dir, 1).pos(px - 6 * scale * dir, py - 4 * scale);
-            for (const dy of [-11, 2]) {
-                const left = px - dir * 54 * scale, nozzle = py + dy * scale;
-                const tail = dir * scale * (42 + 9 * Math.sin(41 * flight + dy) + 19 * ease(drift / .35));
-                g.drawPoly(left, nozzle, [0,-7,-tail*.5,-6,-tail*1.25,1,-tail*.58,3,-tail*.71,6,0,7], "#ff692c");
-                g.drawPoly(left, nozzle, [0,-5,-tail,0,0,5], "#ffe66b");
-                g.drawPoly(left, nozzle, [0,-3,-tail*.55,0,0,3], "#fffbd9");
-            }
+            drawPilot(this.art, this.pilot, g, px, py, dir, scale, flight, fall);
         }
         const active = drop.active(tick);
         // 四种补给统一用预览中的青绿色分光和命中闪光。
@@ -177,10 +190,6 @@ export class AirdropVisuals {
         if (age < .75) {
             const p = ease(age / .75);
             this.spark(x, y, Math.sin(Math.PI * p) * 58, "#fff9cf");
-            for (let i = 0; i < 20; i++) {
-                const r = (i % 3 * 21 + 55) * p;
-                this.spark(x + Math.cos(i * 2.4) * r, y + Math.sin(i * 2.4) * r + 22 * p * p, (1 - p) * 10, "#ffec82");
-            }
         }
         // 以实际起效帧为终点，避免战斗步长取整造成图标和光束错开一帧。
         const since = (tick - drop.activeFrom) / drop.hz;
@@ -238,4 +247,163 @@ export class AirdropVisuals {
         }
         if (t < 1) this.spark(px, py, 17, "#fffef1");
     }
+}
+
+/** 右侧携带援军的宝箱。点击只请求提前落地，自然落地始终由战斗模拟推进。 */
+export class HeroChestVisuals {
+    readonly node = new Laya.Sprite();
+    private readonly pilot = new Laya.Sprite();
+    private readonly canopy = new Laya.Sprite();
+    private readonly box = new Laya.Sprite();
+    private readonly notice: Laya.Text;
+    private readonly area = new Laya.Rectangle();
+
+    constructor(private game: GameSession, private art: SpriteFrames, ui: UiWidgets) {
+        this.node.name = "HeroReinforcement";
+        this.node.hitArea = this.area;
+        this.box.name = "HeroChest";
+        for (const sprite of [this.pilot, this.canopy, this.box]) {
+            this.node.addChild(sprite);
+            sprite.mouseEnabled = false;
+        }
+        this.notice = ui.label(this.node, "", 0, 0, 300, 23, "#fff5bd", true, 36);
+        this.notice.mouseEnabled = false;
+        this.notice.align = "center";
+        this.notice.stroke = 4;
+        this.notice.strokeColor = "#4e2716";
+        ui.bindClick(this.node, () => {
+            if (this.node.visible && this.node.mouseEnabled) this.game.openHeroChest();
+        });
+        this.reset();
+    }
+
+    reset() {
+        this.node.visible = this.node.mouseEnabled = false;
+        this.pilot.texture = this.canopy.texture = this.box.texture = null;
+        this.node.graphics.clear();
+    }
+
+    update(layout: GameLayout, blocked: boolean) {
+        const battle = this.game.battle, drop = battle?.heroDrop;
+        this.node.visible = this.node.mouseEnabled = false;
+        if (!battle || !drop || battle.outcome || !this.art.ready("night")) return;
+        const tick = battle.tick, sec = RULE.step / battle.normalPace;
+        const ground = projectHeroPoint(layout, drop.at);
+        const g = this.node.graphics;
+        g.clear();
+        this.pilot.visible = this.canopy.visible = this.box.visible = false;
+        this.node.visible = true;
+        const label = this.notice;
+        label.alpha = 1;
+        label.color = "#fff0a3";
+        const mid = LAYOUT.width / 2;
+        if (drop.landed !== undefined) {
+            const age = (tick - drop.landed) * sec;
+            const remaining = (drop.until! - tick) * sec;
+            if (remaining <= 0) {
+                const t = -remaining / .75;
+                this.node.visible = t < 1;
+                label.text = "到点下班！";
+                label.alpha = Math.max(0, 1 - t);
+                label.pos(ground.x - 150, ground.y - 95 - t * 54);
+                return;
+            }
+            if (age < .38) {
+                const progress = age / .38;
+                this.box.visible = true;
+                this.box.texture = this.art.get("chicken_streak_chest_open");
+                this.box.size(84, 84).pivot(42, 42).pos(ground.x, ground.y - 34);
+                this.box.alpha = 1 - progress;
+                this.box.rotation = 0;
+                g.drawCircle(ground.x, ground.y - 12, 18 + 60 * progress, null, "#ffdc79", 4 * (1 - progress));
+            }
+            const hero = HERO_CARD_ROSTER.find(h => h.actorId === drop.id)!;
+            const foot = battle.scheduler instanceof HeroFieldDirector ? battle.scheduler.activeFoot(drop.id) : undefined;
+            const at = foot ? projectHeroPoint(layout, foot) : ground;
+            label.text = (age < 1.5 ? hero.name : "援军") + " · " + Math.ceil(remaining) + "秒";
+            label.color = remaining <= 5 ? "#ff8364" : remaining <= 10 ? "#ffcf43" : "#fff0a3";
+            label.alpha = remaining <= 5 ? .82 + .18 * Math.cos(remaining * tau * 2) : 1;
+            label.pos(at.x - 150, Math.max(layout.leftControlsY, at.y - 146));
+            return;
+        }
+
+        // 右侧开伞，与免费补给的中央触控带分开。最后一段向落点收拢。
+        const fall = (tick - drop.release) * sec, flight = (tick - drop.start) * sec;
+        const t = Math.max(0, fall / ((drop.autoOpen - drop.release) * sec));
+        const scale = Math.max(.72, Math.min(1, (layout.gateY - layout.leftControlsY) / 620));
+        const releaseX = mid + 195, flyY = layout.leftControlsY + 186 * scale;
+        const x = fall < 0 ? releaseX - (LAYOUT.width - releaseX + 120) * fall / C.carry :
+            releaseX + Math.sin(t * tau) * 10 + (ground.x - releaseX) * ease(t);
+        const y = flyY + (ground.y - 34 - flyY) * t;
+        if (fall < 1.2) {
+            const px = fall < 0 ? x : releaseX - (420 * fall + 210 * fall * fall);
+            drawPilot(this.art, this.pilot, g, px, flyY - 87 * scale, -1, scale, flight, fall);
+        }
+        const opening = ease((fall - .08) / .25);
+        if (opening > 0) {
+            this.canopy.visible = true;
+            this.art.applyFrame(this.canopy, "fx_airdrop_canopy", 164 * scale);
+            this.canopy.pos(x, y).scale(opening, opening).rotation = Math.sin(t * tau) * 5;
+        }
+        const size = 85 * scale;
+        this.box.visible = true;
+        this.box.texture = this.art.get("chicken_streak_chest_closed");
+        this.box.size(size, size).pivot(size / 2, size / 2).pos(x, y);
+        this.box.alpha = 1;
+        this.box.rotation = -this.canopy.rotation * opening;
+        label.text = fall < 0 ? "援军来啦" : "援军 · 点箱落地";
+        label.pos(x - 150, y + size * .38);
+        this.node.mouseEnabled = !blocked && this.game.canOpenHeroChest;
+        // 同屏时按两个箱子的中线划分，不覆盖免费箱中心。
+        const left = Math.max(x - 72 * scale, battle.airdrop?.canCollect(tick) ? (mid + x) / 2 : 0);
+        this.area.setTo(left, y - 135 * scale, x + 72 * scale - left, 203 * scale);
+    }
+}
+
+
+/** 波间暂停模拟，沿用淡紫的携带、松手和伞锚点。重绘按会话时钟还原，无独立定时器。 */
+export function endlessDelivery(game: GameSession, art: SpriteFrames, ui: UiWidgets, parent: Laya.Sprite, top: number, bottom: number) {
+    const r = game.endless!, item = game.endlessLast;
+    const root = parent.addChild(new Laya.Sprite());
+    const ground = top + (bottom - top) * .52, start = top + (bottom - top) * .22;
+    if (item) {
+        const icon = item.icon === PATROL_SPIN_ACTOR_FRAME ? ui.patrolPair(root, -44, -44, 88) : ui.image(root, item.icon, -44, -44, 88);
+        const text = ui.label(root, item.name + " · " + supplyText(item), -295, 47, 590, 29, "#fff7bf", true, 50);
+        text.align = "center"; text.stroke = 4; text.strokeColor = "#543321";
+        root.pos(360, ground);
+        return () => {
+            const p = Math.min(1, game.endlessElapsed / ENDLESS.reward), q = ease((p - .35) / .65);
+            icon.pos(-44 - 273 * q, -44 + (bottom - ground + 24) * q - 84 * Math.sin(q * Math.PI)).scale(1 - .6 * q, 1 - .6 * q);
+            text.alpha = 1 - q; text.y = 46 - p * 28;
+        };
+    }
+    const pilot = root.addChild(new Laya.Sprite()), canopy = root.addChild(new Laya.Sprite());
+    const gold = game.endlessGold, rare = r.flow ? game.flightBox?.kind !== "normal" : r.won % ENDLESS.boss === 0;
+    art.applyFrame(canopy, gold ? "fx_airdrop_gold" : "fx_airdrop_canopy", 180);
+    if (rare && !gold) canopy.filters = [new Laya.ColorFilter([
+        .65, .18, .12, 0, 32, .15, .32, .13, 0, 12, .22, .38, .5, 0, 48, 0, 0, 0, 1, 0])];
+    const parcel = root.addChild(new Laya.Sprite()).size(188, 180).pivot(94, 70);
+    parcel.name = "EndlessDrop";
+    ui.image(parcel, "chicken_streak_chest_closed", 44, 20, 100, 100);
+    const tag = parcel.addChild(new Laya.Sprite()).pos(4, 127);
+    tag.graphics.drawRoundRect(0, 0, 180, 47, 23, 23, 23, 23, rare && !gold ? "#71478d" : "#643718", "#ffda83", 2);
+    ui.label(tag, gold ? "金色空投" : rare ? "选择强化" : "点击空投", 0, 0, 180, 26, "#fff1be", true, 47).align = "center";
+    ui.bindClick(parcel, () => { if (!game.pauses.size) game.openEndlessDrop(); });
+    return () => {
+        const t = game.endlessElapsed, fall = t - ENDLESS.fly, p = Math.min(1, Math.max(0, fall / ENDLESS.fall));
+        const px = 360 + fall * 420, x = fall < 0 ? px : 360 + Math.sin(p * Math.PI * 2) * 31 + (r.flow ? 229 * ease(p) : 0);
+        const y = start + (ground - start) * p + Math.sin(t * 5) * 4;
+        const g = root.graphics;
+        g.clear();
+        pilot.visible = px < 855;
+        if (pilot.visible) drawPilot(art, pilot, g, px, start - 82 - 42 * ease(fall), 1, 1, t, fall);
+        const open = ease(fall / .32);
+        canopy.visible = fall > 0; canopy.alpha = 1 - ease((p - .72) / .28);
+        canopy.pos(x, y).scale(open, open).rotation = -Math.sin(p * Math.PI * 2) * 6;
+        parcel.pos(x, y).scale(r.flow ? .86 : 1, r.flow ? .86 : 1); tag.visible = parcel.mouseEnabled = fall >= 0;
+        if (fall >= 0) for (let i = 0; i < 5; i++) {
+            const a = t * 2 + i * tau / 5;
+            g.drawCircle(x + Math.cos(a) * 60, y + Math.sin(a) * 48, 3 + Math.cos(a * 3) * 2, gold ? "#ffdb4e" : "#fff6c8");
+        }
+    };
 }

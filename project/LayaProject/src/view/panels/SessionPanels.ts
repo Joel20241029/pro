@@ -1,17 +1,18 @@
+import { drawEndless } from "./EndlessPanels";
 import { GameState } from "../../game/GameState";
 import { C, UI } from "../UiTheme";
 import { coinReason } from "../ViewText";
 import { DAILY_GIFT_ITEM } from "../../game/DailyRation";
 import { ITEMS } from "../../config/ShopConfig";
 import { PanelContext } from "./PanelContext";
-import { cardArt } from "./PanelCards";
 
 /** 启动、恢复和离开守夜都使用插图与独立操作区。 */
 const STATUS = { artY: 119, art: 130, copyY: 263, copyHeight: 76, footer: 359 } as const;
 function statusBox(ctx: PanelContext, title: string, copy: string, image: string, width: number,
     footer: number = STATUS.footer, buttonHeight: number = UI.action.height) {
     const box = ctx.modal(title, "", false, { width, height: footer + buttonHeight + UI.action.bottom });
-    cardArt(ctx, box, image, (width - STATUS.art) / 2, STATUS.artY, STATUS.art);
+    ctx.ui.image(box, "ui_ray_blue", (width - STATUS.art) / 2, STATUS.artY, STATUS.art);
+    ctx.ui.image(box, image, (width - STATUS.art) / 2 + 15, STATUS.artY + 15, STATUS.art - 30);
     if (copy) {
         const label = ctx.ui.label(box, copy, 36, STATUS.copyY, width - 72, 28, C.ink, false, STATUS.copyHeight);
         label.align = "center"; label.valign = "middle";
@@ -59,10 +60,16 @@ export function drawPending(ctx: PanelContext, retry = () => ctx.game.retry()) {
 export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
     const width = 620, y = STATUS.footer, gap = 12;
     const battle = ctx.game.battle;
+    if (ctx.game.endless) {
+        const box = statusBox(ctx, "结束无尽挑战？", ctx.game.endless.flow ? "保留本局击杀纪录和已获得的杂物。" : "已守住的波数和已入库的杂物会保留。", "gate_stone_closed", width, y, UI.action.pairHeight);
+        ctx.ui.button(box, "继续守村", 36, y, 263, () => ctx.close(), C.green, UI.action.pairHeight);
+        ctx.ui.button(box, "结束挑战", 321, y, 263, () => ctx.game.abandonNight("VILLAGE", battle), C.red, UI.action.pairHeight);
+        return;
+    }
     const available = !!s.night?.returnPoint;
     const text = !available ? "这场旧版防守缺少战前记录。\n下一场防守就可以使用退出。" :
         s.wave?.special ? "重来或回村都不会中断连胜。\n回村后仍可挑战本场附加关。" : "重来会从本场开战时重新开始。\n退出会回到开战前的村庄。";
-    const box = statusBox(ctx, available ? "离开本次守村？" : "本场暂不可退出", text, "icon_night_shield", width, y, UI.action.pairHeight);
+    const box = statusBox(ctx, available ? "离开本次守村？" : "本场暂不可退出", text, "gate_stone_closed", width, y, UI.action.pairHeight);
     if (!available) {
         ctx.ui.centerButton(box, "继续守村", y, () => ctx.close(), C.muted, true, 240, UI.action.pairHeight);
         return;
@@ -75,14 +82,15 @@ export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
         () => ctx.game.abandonNight("VILLAGE", battle), C.red, UI.action.pairHeight);
 }
 /** 保存、每日礼和回前台先处理，随后是结算，再接失败、清晨或普通界面。 */
-export function drawSessionPanel(ctx: PanelContext, s: GameState, drawResult?: () => boolean) {
+export function drawSessionPanel(ctx: PanelContext, s: GameState, drawResult?: () => boolean, safeHeight = UI.panelHeight as number) {
     if (ctx.game.saves.pending)
         drawPending(ctx);
     else if (ctx.game.dailyRationDate !== null) {
         const gift = ITEMS[DAILY_GIFT_ITEM];
         const buttonY = 415, buttonHeight = 82;
         const box = ctx.modal("每日村礼", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
-        cardArt(ctx, box, gift.icon, 191, 109, 158);
+        ctx.ui.image(box, "ui_ray_gold", 191, 109, 158);
+        ctx.ui.image(box, gift.icon, 212, 130, 116);
         ctx.ui.label(box, gift.name + " ×1", 34, 271, 472, 57, C.cream, true, 66).align = "center";
         ctx.ui.label(box, "领进背包，每天一次", 34, 347, 472, 26, C.muted, false, 45).align = "center";
         ctx.ui.centerButton(box, ctx.game.pauses.has("WAIT_RESUME") ? "确认并继续" : "确认领取", buttonY, () => ctx.game.claimDailyRation(), C.gold, true, 292, buttonHeight);
@@ -91,6 +99,10 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, drawResult?: (
         const buttonY = STATUS.footer, buttonHeight = 82;
         const box = statusBox(ctx, "欢迎回来", "村庄已暂停。点继续回到离开前的进度。", "icon_population", 540, buttonY, buttonHeight);
         ctx.ui.centerButton(box, "继续游戏", buttonY, () => { ctx.game.resume("WAIT_RESUME"); ctx.refresh(); }, C.gold, true, 286, buttonHeight);
+    }
+    else if (ctx.game.endless && !ctx.game.pauses.has("BACKGROUND")) {
+        if (ctx.game.endlessBlocked) drawEndless(ctx, safeHeight);
+        else if (ctx.current?.type === "nightExit") ctx.draw(s, ctx.current);
     }
     else if (!ctx.game.pauses.has("BACKGROUND") && drawResult?.()) return;
     // 切后台只释放已打开的开放域；回前台点“继续游戏”后再请求授权与绘制。

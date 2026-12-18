@@ -5,7 +5,7 @@ import { RANKING_CANVAS } from "../config/RankingConfig";
 export class RankingView extends Laya.Sprite {
     private requestRevision = 0;
     private revealError?: (error: unknown) => void;
-    constructor(private platform: WechatPlatform, private bestNight: number, private requestId: string) {
+    constructor(private platform: WechatPlatform, private bestNight: number, private requestId: string, private endless = false, private team?: string) {
         super();
         this.name = "FriendRankingCanvas";
         this.size(RANKING_CANVAS.width, RANKING_CANVAS.height); this.mouseEnabled = false;
@@ -46,11 +46,12 @@ export class RankingView extends Laya.Sprite {
         // 开放域 Layout 必须先取得排版视口才能绘制，实际画布在弹入期间继续藏在屏外。
         if (revealError) this.platform.postRanking({ type: "updateViewPort", box }, this.requestId);
         else this.updateViewPort();
-        this.platform.postRanking({ showRanking: true, bestNight: this.bestNight }, this.requestId);
+        const score = this.endless ? { endless: true, bestEndless: this.bestNight, team: this.team } : { bestNight: this.bestNight };
+        this.platform.postRanking({ showRanking: true, ...score }, this.requestId);
         const isCurrent = () => !this.destroyed && revision === this.requestRevision && this.platform.rankingCanvas.owns(this.requestId);
         this.platform.authorizeRanking(isCurrent, error => {
             if (!isCurrent()) { this.platform.rankingDiagnostics.record("authorization_stale", this.requestId); return; }
-            this.platform.postRanking(error ? { authorizationError: error } : { refreshRanking: true, bestNight: this.bestNight }, this.requestId);
+            this.platform.postRanking(error ? { authorizationError: error } : { refreshRanking: true, ...score }, this.requestId);
         }, this.requestId);
         try { Laya.timer.once(RANKING_CANVAS.sampleDelay, this, this.sampleRender); }
         catch (error) { this.platform.rankingDiagnostics.failure("diagnostic_probe_error", this.requestId, error); }

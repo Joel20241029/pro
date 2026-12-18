@@ -80,7 +80,7 @@ export class CombatPresentation {
                 }
                 this.immediateHit(event.enemy);
             } else if (event.type === "heroHit" || event.type === "zhizhuoWhirl" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
-                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "maguochengHit" ||
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "erjieHit" || event.type === "maguochengHit" ||
                 event.type === "sibeierHit" || event.type === "caodazhuangHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
@@ -96,7 +96,7 @@ export class CombatPresentation {
                         ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);
                     const spec = FEEDBACK.heroRecoil, boss = ENEMIES[enemy.kind].boss;
                     const distance = boss ? spec.bossPixels : spec.commonPixels;
-                    const slam = event.type === "maguochengHit" && event.slam && event.expanded && !boss;
+                    const slam = !boss && event.type === "maguochengHit" && event.slam && event.expanded;
                     this.heroHits.set(enemy.seq, { started: this.clock, dx, dy,
                         pixels: distance * (event.type === "zhaiyiAura" ? spec.auraShare : slam ? 1.55 : 1),
                         ...(slam ? { slam: true } : {}), delivery: event.type === "deliveryHit",

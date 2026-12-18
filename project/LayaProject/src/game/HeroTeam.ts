@@ -1,3 +1,7 @@
+import { XUCHAO_CALL } from "../config/ShopConfig";
+import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
+import { appearanceSeed } from "./EnemySeed";
+import { SeededRandom } from "./SeededRandom";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
@@ -55,6 +59,20 @@ export function heroLevelForNight(state: GameState, id: HeroChoice) {
 
 export function selectedHeroes(state: GameState): readonly HeroChoice[] {
     return state.selectedHeroes ?? (state.heroCards ? [] : [state.selectedHero ?? HERO.actorId]);
+}
+
+/** 备战与开战均排除正式席位，包括尚未出门或暂时受控的英雄。 */
+export function reserveHeroes(s: GameState) {
+    const team = selectedHeroes(s);
+    return HERO_CARD_ROSTER.map(h => h.actorId).filter(id => !!s.heroCards?.living[id] && !team.includes(id));
+}
+
+/** 单独抽签并存入本夜道具。相同阵容重开同波得到相同结果，空候补留给点击时提示。 */
+export function reinforcementForNight(s: GameState): HeroChoice | null {
+    const pool = reserveHeroes(s);
+    if (!pool.length) return null;
+    const rng = new SeededRandom(appearanceSeed(XUCHAO_CALL.seedDomain, s.rng.world, s.run, s.day));
+    return pool[rng.range(pool.length)];
 }
 
 export function validHeroTeam(state: GameState, value: unknown, minimum = state.heroCards ? 0 : 1): value is HeroChoice[] {

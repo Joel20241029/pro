@@ -377,13 +377,13 @@ for (const [label, alter] of [
     f.downloads.get('night').resolve(); assert.equal(await retry, true);
     f.main.onDestroy();
 });
-test('village stage loads four stills, panel parts and summon poses without villager clips or factory', async () => {
+test('village stage loads four stills, panel parts and patrol pose without villager clips or factory', async () => {
     const f = setup(); await boot(f);
     const art = f.main.frames;
     for (const id of ['shadow_actor', 'fx_rage_up', 'icon_coin', 'icon_population', 'motion_house_body',
         'hd_blue_down_idle', 'hd_red_down_idle', 'hd_baby_idle_1', 'hd_elder_chair', 'hd_elite_male_up_idle',
-        'hd_blue_up_idle', 'hd_red_up_idle', 'resident_panel_lawn', 'resident_panel_star']) assert(art.get(id));
-    for (const id of ['fx_rage_orbit', 'fx_hearts', 'fx_quality_legendary', 'icon_baby_cry', 'icon_family', 'sew_station',
+        'fx_dung_roll_0', 'resident_panel_lawn', 'resident_panel_star']) assert(art.get(id));
+    for (const id of ['hd_blue_up_idle', 'hd_red_up_idle', 'fx_rage_orbit', 'fx_hearts', 'fx_quality_legendary', 'icon_baby_cry', 'icon_family', 'sew_station',
         'motion_factory_body', 'yard_factory_low', 'hd_blue_work_right_1', 'portrait_hd_blue_down_idle'])
         assert.throws(() => art.get(id), /未声明的图片/);
     for (const identity of ['blue', 'red']) {

@@ -8,7 +8,7 @@ export function drawNightResourcePanel(ctx: PanelContext) {
     const state = ctx.resources.states.night, failed = state.phase === "FAILED";
     const buttonY = 373, buttonHeight = 80;
     const box = ctx.modal("恢复防守", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
-    cardArt(ctx, box, "icon_night_shield", 195, 119, 150);
+    cardArt(ctx, box, "gate_stone_closed", 195, 119, 150);
     const progress = new ResourceProgress("panel");
     progress.setWidth(460);
     progress.pos(40, 287);

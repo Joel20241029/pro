@@ -42,6 +42,8 @@ export function spiced(enemy: Enemy, tick: number) {
 
 /** 二楠只有进路、索敌和出手，没有回门或休息阶段。 */
 export class ErnanSortie {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    spiceBonus = 0;
     basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
@@ -150,7 +152,7 @@ export class ErnanSortie {
         const spiceCandidates = (this.skillClock ? hurt : [victim]).filter(enemy => enemy.hp > 0);
         const applied = !this.basicOnly && spiceCandidates.length > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance;
         if (applied) {
-            const until = tick + (this.skillClock ? this.skillClock(skill.duration) : ticks(C.spice.seconds));
+            const until = tick + (this.skillClock ? this.skillClock(skill.duration * (1 + this.spiceBonus / 100)) : ticks(C.spice.seconds));
             for (const enemy of spiceCandidates.slice(0, this.skillClock ? skill.targets : 1)) enemy.ernanSpiceUntil = until;
         }
         return { type: "ernanHit", at: { ...this.position }, hurt: hurt.map(enemy => ({ ...enemy })), tick, direction: this.direction,

@@ -89,53 +89,11 @@
     128,
     120
   ],
-  "panel_button_green": [
-    0,
-    0,
-    86,
-    86
-  ],
-  "panel_button_gold": [
-    0,
-    0,
-    94,
-    94
-  ],
-  "panel_button_red": [
-    0,
-    0,
-    102,
-    102
-  ],
-  "panel_button_disabled": [
-    0,
-    0,
-    86,
-    86
-  ],
-  "panel_card": [
-    0,
-    0,
-    106,
-    106
-  ],
   "panel_card_disabled": [
     0,
     0,
     106,
     106
-  ],
-  "panel_parchment": [
-    0,
-    0,
-    130,
-    130
-  ],
-  "panel_header": [
-    0,
-    0,
-    118,
-    118
   ],
   "panel_tip": [
     0,
@@ -160,12 +118,6 @@
     0,
     380,
     384
-  ],
-  "icon_night_shield": [
-    4,
-    0,
-    119,
-    128
   ],
   "button_heart_round": [
     1,
@@ -863,12 +815,6 @@
     228,
     216
   ],
-  "panel_button_fern": [
-    0,
-    0,
-    86,
-    86
-  ],
   "panel_card_blue": [
     0,
     0,
@@ -882,12 +828,6 @@
     106
   ],
   "panel_header_night": [
-    0,
-    0,
-    118,
-    118
-  ],
-  "panel_header_fern": [
     0,
     0,
     118,

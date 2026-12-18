@@ -132,7 +132,6 @@ export class ProjectileVisuals {
                 const r = 18 + 54 * (1 - (1 - t) ** 2);
                 g.drawCircle(x, y, r * .86, "rgba(255,216,85,.30)");
                 g.drawCircle(x, y, r * .76, null, "#ffcb40", 6 * (1 - t));
-                g.drawCircle(x, y, r * .69, null, "#fffadd", 3 * (1 - t));
                 for (let j = 0; j < 12; j++) {
                     const a = j * Math.PI / 6 + .13, dist = r * (j % 2 ? .86 : 1.1);
                     const dx = Math.cos(a), dy = Math.sin(a);
@@ -148,7 +147,7 @@ export class ProjectileVisuals {
                 const dx = dest.x - x, dy = dest.y - y - enemyImpactLift(this.art, enemy, copterActionPose(this.art, enemy, battle.tick - 1, battle.normalPace)) * depth * enemyDisplayScale(enemy, battle.special?.id);
                 const u = (bloom - spec.bloom) / (spec.flight + spec.stagger * i);
                 const arc = Math.abs(dx) < 30 && dy < 0 ? 6 : 54 - i * 8;
-                for (let j = 1; j <= 7; j++) {
+                for (let j = 1; j <= 7; j += 3) {
                     const p = u - j * .03;
                     if (p < 0) break;
                     g.drawCircle(x + dx * p, y + dy * p - 4 * arc * p * (1 - p), (8 - j) * .75,

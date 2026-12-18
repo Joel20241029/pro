@@ -1,0 +1,122 @@
+{
+  "title": "屎来运转 · 滚动",
+  "authorship": "Original procedural synthesis",
+  "sampleRate": 22050,
+  "durationSeconds": 0.68,
+  "mp3Bitrate": "32k",
+  "bundle": "battle",
+  "synthesis": {
+    "seed": 1217199,
+    "peak": 0.74,
+    "notes": [
+      {
+        "voice": "bubble",
+        "at": 0,
+        "length": 0.145,
+        "fromHz": 200,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.107,
+        "length": 0.145,
+        "fromHz": 244,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.193,
+        "length": 0.145,
+        "fromHz": 195,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.269,
+        "length": 0.145,
+        "fromHz": 250,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.354,
+        "length": 0.145,
+        "fromHz": 212,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.423,
+        "length": 0.145,
+        "fromHz": 256,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "bubble",
+        "at": 0.51,
+        "length": 0.145,
+        "fromHz": 190,
+        "toHz": 75,
+        "gain": 0.85,
+        "decay": 1.7
+      },
+      {
+        "voice": "water",
+        "at": 0,
+        "length": 0.17,
+        "fromHz": 124,
+        "toHz": 76,
+        "gain": 0.44,
+        "decay": 1.2
+      },
+      {
+        "voice": "water",
+        "at": 0.122,
+        "length": 0.17,
+        "fromHz": 124,
+        "toHz": 76,
+        "gain": 0.44,
+        "decay": 1.2
+      },
+      {
+        "voice": "water",
+        "at": 0.23,
+        "length": 0.17,
+        "fromHz": 124,
+        "toHz": 76,
+        "gain": 0.44,
+        "decay": 1.2
+      },
+      {
+        "voice": "water",
+        "at": 0.34,
+        "length": 0.17,
+        "fromHz": 124,
+        "toHz": 76,
+        "gain": 0.44,
+        "decay": 1.2
+      },
+      {
+        "voice": "water",
+        "at": 0.459,
+        "length": 0.17,
+        "fromHz": 124,
+        "toHz": 76,
+        "gain": 0.44,
+        "decay": 1.2
+      }
+    ]
+  }
+}

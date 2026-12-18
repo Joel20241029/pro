@@ -5,7 +5,7 @@ import { equippedTactics, nextTacticSlotReady, tacticRevealed, tacticUnavailable
 import { actionHintsBlocked } from "../ActionHints";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
-import { detailTabs, waveTitleTrim } from "./PanelCards";
+import { detailTabs } from "./PanelCards";
 import { lineupPlate, rosterLawn, rosterText, ROSTER_VIEW } from "./HeroRosterArt";
 import { openCardShop } from "./CardDrawNavigation";
 import { Panel, PanelContext } from "./PanelContext";
@@ -33,7 +33,7 @@ function briefEffect(skill: TacticDefinition, pace: number) {
         case "TIMED_BLAST": return `埋弹 ${seconds} 秒后引爆`;
         case "MIND_LOCK": return `全场停步 ${seconds} 秒`;
         case "DRAGON_POISON": return "来敌入场染毒";
-        case "LAOTANER_CHARGE": return `召唤 ${LAOTANER.groups * LAOTANER.lanes.length} 人冲撞`;
+        case "LAOTANER_CHARGE": return `滚出 ${LAOTANER.groups * LAOTANER.lanes.length} 颗粪球`;
         case "DAMAGE_SHARE": return `群内共享伤害 ${GROUP_CHAT.rounds} 轮`;
     }
 }
@@ -77,7 +77,7 @@ function tacticTile(ctx: PanelContext, tile: Laya.Sprite, skill: TacticDefinitio
 export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel, available: number) {
     const { ui } = ctx, equipped = equippedTactics(s), day = s.phase === "DAY", blocked = actionHintsBlocked(ctx.game);
     const pace = nightPace(s.night), percentCombat = usesPercentCombat(s.night);
-    const slot = Math.min(panel.index ?? 0, equipped.length - 1), slotReady = !blocked && nextTacticSlotReady(s);
+    const slot = Math.min(panel.index ?? 0, equipped.length - 1), slotReady = !ctx.game.endlessDraft && !blocked && nextTacticSlotReady(s);
     const vacantSlot = !blocked && hasTacticForVacantSlot(s, equipped) ? equipped.indexOf(null) : -1;
     const guiding = s.openingGuide && !s.openingGuide.complete && !s.tactics.equipped;
     const firstSpare = TACTICS.find(t => tacticRevealed(s, t.id) && !equipped.includes(t.id));
@@ -96,7 +96,6 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
         holder.mouseEnabled = true;
         holder.addChild(box).pos(0, 0).scale(scale, scale);
     }
-    waveTitleTrim(box, 112);
     const backToCards = () => { delete panel.preview; ctx.refresh(); };
     if (detail || panel.back) ui.backButton(box, detail ? backToCards : () => ctx.open(panel.back!, true));
 
@@ -107,13 +106,14 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
         ui.image(lawn, "ground_tower_paving", x - 82, 153, 164, 52);
         const card = ui.button(box, "", UI.inset + 4 + x - 90, 144, 180, () => {
             if (ctx.current !== panel || actionHintsBlocked(ctx.game)) return;
+            if (!opened && ctx.game.endlessDraft) return;
             if (!opened) { ctx.open({ type: "tacticSlotUnlock", index: i, back: panel }); return; }
             panel.index = i;
             delete panel.scroll;
             delete panel.preview;
             delete panel.tacticSelection;
             ctx.refresh();
-        }, C.muted, 216, day && !blocked);
+        }, C.muted, 216, day && !blocked && (opened || !ctx.game.endlessDraft));
         card.name = `TacticSlot:${i + 1}`;
         const face = card.getChildByName("buttonFace") as Laya.Sprite;
         const g = face.graphics;
@@ -152,7 +152,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     } else {
         rosterText(ctx, box, "我的战技", 34, 419, 148, 32, C.ink, "left");
         rosterText(ctx, box, `${s.tactics.learned.length} / ${TACTICS.length}`, 190, 419, 130, 26, C.muted, "left");
-        if (day) {
+        if (day && !ctx.game.endlessDraft) {
             const shop = ui.button(box, "去抽卡", 464, 391, 170, () => openCardShop(ctx, panel), C.muted, 55, !blocked);
             ui.buttonIcon(shop, "icon_shop", 35);
             shop.name = "TacticShopLink";
@@ -199,7 +199,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     const canEquip = day && !blocked && (removable || !tacticUnavailableReason(s, current.id, slot));
     const title = !day ? "守村中" : removable ? "卸下" : at >= 0 ? `已装在 ${at + 1} 号槽` : guiding ? "装配" : `装配到 ${slot + 1} 号槽`;
     const button = ui.button(box, title, 248, 936, 386, () => {
-        const active = ctx.game.state, id = current.id;
+        const active = ctx.game.endlessDraft ?? ctx.game.state, id = current.id;
         if (!active || ctx.current !== panel || panel.pendingTactic || actionHintsBlocked(ctx.game) ||
             (removable ? equippedTactics(active)[slot] !== id : tacticUnavailableReason(active, id, slot))) return;
         panel.pendingTactic = { id: removable ? null : id, slot, openingEquip: !!guiding && !removable && id === DEFAULT_TACTIC && slot === 0 };

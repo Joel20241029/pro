@@ -37,6 +37,7 @@ export const DECLARATIONS: Record<HeroChoice, readonly [string, string]> = {
     "Hero:handa": ["智卓，往后不用再怕天黑了。", "越是黑夜，我越能护你周全！"],
     "Hero:maguocheng": ["报告村长，保安队长马国成归队！", "您这班岗，站得够久了。"],
     "Hero:caodazhuang": ["智卓，把腰杆挺直了！", "咱哥俩的腰，跳舞能弯，认输可不行！"],
+    "Hero:erjie": ["智卓，还记得谁教你攥拳头吗？", "这回换二姐站你前头！"],
     "Hero:sibeier": ["这些年，我一直祈祷你平安。", "后来我想，还是回来陪你吧。"]
 };
 function ease(time: number, from: number, to: number) {

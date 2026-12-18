@@ -20,7 +20,10 @@ const STROLL = [{ x: 410, y: 924 }, { x: 355, y: 971 }, { x: 302, y: 917 }, { x:
 export const CAODAZHUANG_TIP = { width: 274, height: 60, font: 28, seconds: 1.45 } as const;
 // 定稿 20 fps，人物可见高 176。弧度、光带、离手点和火星半径同倍率转换，命中高度取怪物当前帧。
 const FPS = 20, HEIGHT = 176, POP_FRAMES = 7;
-const RELEASE = { UP: [-.076, -.38], DOWN: [.076, -.38], RIGHT: [.344, -.457], LEFT: [-.344, -.457] } as const;
+// 以定稿脚点 (240,400) 和 414 像素站高换算 attack_2 的弹弓叉口；背向从身体后方离手。
+export const CAODAZHUANG_RELEASE = { UP: [-.072, -.324], DOWN: [.072, -.324], RIGHT: [.283, -.406], LEFT: [-.283, -.406] } as const;
+// attack_1 拉弦时弹体在皮兜内，按同一站高量取。背向由身体遮住。
+const DRAW_POUCH = { DOWN: [-.130, -.287], RIGHT: [-.043, -.302], LEFT: [.043, -.302] } as const;
 const SPLIT_BEND = [-30, -24, 36] as const;
 const ART = {
     plain: "fx_caodazhuang_kidney", bright: "fx_caodazhuang_bright", blast: "fx_caodazhuang_blast", flare: "fx_caodazhuang_flare",
@@ -90,7 +93,7 @@ export class CaodazhuangVisuals {
             const { frameScale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero, this.stroll) },
                 root + "_walk", width * frameScale, layout, hero ? time / NIGHT_PACE.presentationRate : time);
             const attack = hero?.motion === "attack";
             const frame = followThrough || attack ? this.art.animation(root + "_attack").frameIds[followThrough ? 3 : hero.attackFrame] : walkFrame;
@@ -104,9 +107,9 @@ export class CaodazhuangVisuals {
                 const elapsed = (tick - hero.burstStartedAt) * dt, remaining = (hero.burstEndsAt - tick) * dt;
                 if (elapsed >= 0 && remaining > -.25) this.aura(at, height / HEIGHT, elapsed * FPS, remaining * FPS);
                 if (attack && hero.attackFrame === 1 && direction !== "UP") {
-                    const down = direction === "DOWN";
-                    this.place(this.front, remaining > 0 ? ART.bright : ART.plain, at.x + height * (down ? -.116 : left ? .034 : -.034),
-                        at.y - height * (down ? .324 : .322), height * .115, 1, -.15);
+                    const [x, y] = DRAW_POUCH[direction];
+                    this.place(this.front, remaining > 0 ? ART.bright : ART.plain, at.x + height * x,
+                        at.y + height * y, height * .115, 1, -.15);
                 }
                 const empty = hero.depletedAt > hero.burstStartedAt && (tick - hero.depletedAt) * dt >= .30;
                 const start = empty ? hero.depletedAt : hero.burstStartedAt;
@@ -187,16 +190,17 @@ export class CaodazhuangVisuals {
         const child = shot.kind === "split", hot = shot.kind !== "normal";
         const origin = child ? projectBattlePoint(layout, shot.origin) : projectHeroPoint(layout, shot.origin);
         const target = projectBattlePoint(layout, shot.aim);
-        const startScale = child ? battleActorScale(layout, shot.origin.y) : heroAttachedScale(layout, shot.origin);
+        const startScale = battleActorScale(layout, shot.origin.y);
         const endScale = battleActorScale(layout, shot.aim.y), height = WORLD_ART.heroStandingHeight;
         const z = height / HEIGHT * (startScale + t*(endScale - startScale));
         if (child) {
             const pop = this.pops.find(p => p.hot && p.tick === shot.thrown);
             if (pop) origin.y -= pop.lift * startScale;
         } else {
-            const [x, y] = RELEASE[shot.direction];
-            origin.x += x * height * startScale;
-            origin.y += y * height * startScale;
+            const [x, y] = CAODAZHUANG_RELEASE[shot.direction];
+            const handHeight = height * heroAttachedScale(layout, shot.origin);
+            origin.x += x * handHeight;
+            origin.y += y * handHeight;
         }
         target.y -= lift * endScale;
         const dx = target.x - origin.x, dy = target.y - origin.y, length = Math.hypot(dx, dy);

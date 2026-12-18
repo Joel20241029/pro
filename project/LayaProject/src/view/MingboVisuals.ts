@@ -74,7 +74,7 @@ export class MingboVisuals {
             const { frameScale, size } = heroBodyAppearance(layout, at.y, position);
             const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking, travel: heroWalkTravel(active, this.stroll) },
                 root + "_walk", width * frameScale, layout, time);
             let frame = walkFrame;
             if (active && (contact || active.motion === "attack")) {

@@ -80,6 +80,10 @@ export class XuchaoSortie {
         }
     }
 
+    setSummonDamage(value: number) {
+        this.summonConfig.summonDamage = value;
+        this.summonFieldActor.damage = this.summonConfig.summonDamage;
+    }
     get position() { return this.owner.position; }
     get fieldSpeed() { return (this.uniformWalkSpeed ?? C.walkSpeed * this.movement) * this.fieldMoveScale; }
     get fieldReleaseDelay() { return ticks(C.wave.windup); }

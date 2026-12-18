@@ -1,3 +1,4 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
@@ -68,7 +69,7 @@ export class WorldInteraction {
             node.globalToLocal(this.pickPoint.setTo(stageX, stageY));
             // 英雄和电动车只取自身贴图，建筑包含自己的可见部件。
             const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId ||
-                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId || item.id === MINGBO.actorId || item.id === MAGUOCHENG.actorId || item.id === MENGZHAOYI.actorId || item.id === HANDA.actorId || item.id === CAODAZHUANG.actorId || item.id === SIBEIER.actorId);
+                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId || item.id === MINGBO.actorId || item.id === ERJIE.actorId || item.id === MAGUOCHENG.actorId || item.id === MENGZHAOYI.actorId || item.id === HANDA.actorId || item.id === CAODAZHUANG.actorId || item.id === SIBEIER.actorId);
             const scooter = item.id === DELIVERY_SCOOTER_ID && state.phase === "DAY" && node.mouseEnabled;
             const singleImage = hero || scooter;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);

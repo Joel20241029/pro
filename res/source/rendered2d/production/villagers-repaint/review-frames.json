@@ -22,28 +22,6 @@
         122
       ]
     },
-    "hd_blue_up_idle": {
-      "action": "staticPose",
-      "master": "villager_blue_walk_up.png",
-      "rectangle": [
-        101,
-        25,
-        350,
-        379
-      ],
-      "reference_bounds": [
-        32,
-        6,
-        112,
-        122
-      ],
-      "new_bounds": [
-        32,
-        5,
-        112,
-        122
-      ]
-    },
     "hd_red_down_idle": {
       "action": "staticPose",
       "master": "villager_red_walk_down.png",
@@ -64,28 +42,6 @@
         5,
         125,
         123
-      ]
-    },
-    "hd_red_up_idle": {
-      "action": "staticPose",
-      "master": "villager_red_walk_up.png",
-      "rectangle": [
-        66,
-        26,
-        374,
-        383
-      ],
-      "reference_bounds": [
-        24,
-        6,
-        119,
-        122
-      ],
-      "new_bounds": [
-        22,
-        6,
-        122,
-        122
       ]
     },
     "hd_elite_male_up_idle": {

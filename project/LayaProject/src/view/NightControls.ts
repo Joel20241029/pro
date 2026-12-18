@@ -1,3 +1,4 @@
+import { ENDLESS } from "../config/EndlessConfig";
 import { tacticClock } from "../game/Tactics";
 import { specialStatus } from "./SpecialNightView";
 import { guideText, VILLAGE_TIPS } from "./config/StarterGuideConfig";
@@ -44,7 +45,7 @@ export class NightControls {
         const paused = game.pauses.has("USER");
         const pause = cfg.pause;
         const exit = ui.button(this.node, "退出", pause.x, cfg.exitY, pause.width,
-            () => panels.open({ type: "nightExit" }), C.muted, pause.height);
+            () => {if(!game.endlessBlocked) panels.open({ type: "nightExit" });}, C.muted, pause.height);
         exit.size(pause.width, pause.hitHeight);
         const exitFace = exit.getChildByName("buttonFace") as Laya.Sprite;
         exitFace.y += pause.y;
@@ -146,7 +147,9 @@ export class NightControls {
             }
         }
         const stateText = this.game.pauses.size ? "已暂停 · " : this.game.patrolAiming ? "瞄准中 · " : "";
-        this.status.text = battle.special && !stateText ? specialStatus(battle) : `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
+        this.status.text = this.game.endless?.step==="drop" ? `第${this.game.endless.won}波已守住` :
+            this.game.endless?.step === "result" ? "挑战结束" : this.game.endless?.flow ?
+                stateText || (this.game.endless.flow.active.length ? "首领来袭" : "距首领 " + Math.max(0, (this.game.endless.flow.chiefs + 1) * ENDLESS.killsPerTier * ENDLESS.boss - this.game.endless.kills) + " 只") : battle.special && !stateText ? specialStatus(battle) : `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
         const available = !this.game.specialIntroLeft && !stateText && !battle.outcome && !this.game.saves.pending;
         if (this.castHint) {
             const { node, label, ring } = this.castHint;

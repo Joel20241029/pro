@@ -5,7 +5,7 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import { battleActorScale, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, heroGateLift, projectHeroPoint } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, projectHeroPoint } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -74,7 +74,7 @@ export class MengzhaoyiVisuals {
         const mirror = direction === "LEFT";
         const root = C.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const walking = actor ? actor.motion === "walk" : this.stroll.walking;
-        let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(actor) },
+        let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(actor, this.stroll) },
             root + "_walk", width, layout, time);
         if (actor?.motion === "attack") {
             const clip = this.art.animation(root + "_attack"), tick = actor.motionTicks;
@@ -100,7 +100,6 @@ export class MengzhaoyiVisuals {
             const t = progress(tick, thrown, contact);
             const point = { x: mix(origin.x, aim.x, t), y: mix(origin.y, aim.y, t) };
             const egg = projectBattlePoint(layout, point), eggScale = battleActorScale(layout, point.y);
-            egg.y -= heroGateLift(layout, origin) * (1 - t);
             const left = flying === "LEFT", hand = RELEASE[left ? "RIGHT" : flying];
             const handScale = heroAttachedScale(layout, origin) * width / this.art.contentBounds(C.portrait).sourceSize.w;
             this.art.applyFrame(this.egg, "fx_mengzhaoyi_egg", ART.eggSize * eggScale);

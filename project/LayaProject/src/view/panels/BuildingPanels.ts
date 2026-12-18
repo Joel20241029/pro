@@ -61,7 +61,7 @@ export function drawGateActions(ctx: GamePanels, s: GameState, p: Panel) {
     const tag = ctx.overlay.addChild(new Laya.Sprite()).size(width, 159);
     tag.name = "GateActions";
     tag.graphics.drawPoly(middle, 156, [-18, -2, 0, 15, 18, -2], "#825632", "#825632", 2);
-    tag.graphics.drawRoundRect(0, 0, width, 159, 24, 24, 24, 24, "#fff1c9", "#825632", 4);
+    ctx.art.panel(tag, "panel_card", width, 159);
     tag.graphics.drawPoly(middle, 151, [-18, 0, 0, 15, 18, 0], "#fff1c9");
     const title = ctx.ui.label(tag, `城门 · ${amount(s.gateLevel)} 级`, 20, 7, middle - 28, 27, C.ink, true, 43);
     const hp = ctx.ui.label(tag, `耐久  ${amount(s.gate, true)}/${amount(repair.maximum, true)}`, middle - 4, 7,

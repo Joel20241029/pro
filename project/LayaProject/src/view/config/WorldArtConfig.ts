@@ -34,6 +34,8 @@ export const WORLD_ART = {
     // 正面待机可见高度是城内外共同基准。巡村一秒一轮，每轮两步。
     villageActor: { standingHeight: 96 * ACTOR_DISPLAY_SCALE, displayScale: ACTOR_DISPLAY_SCALE, walkCycleSeconds: 1 },
     heroStandingHeight: 96 * ACTOR_DISPLAY_SCALE * HERO_DISPLAY_SCALE,
+    // 沿用原村内中景倍率（0.84 × 1.3），标准站高约 104。村内、守村与无尽的英雄及随身表现共用，独立于场景透视。
+    heroMapScale: 1.092,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。
     shadow: { centerX: .5, centerY: .74 },
     // 单张臭雾贴图同时用于翟毅脚下和接触目标。这里只定表现节拍与目标脚边尺寸，伤害与范围读战斗状态。

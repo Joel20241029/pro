@@ -111,7 +111,7 @@ export class NightResultPresentation {
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || this.shownResults.has(battle) || battle.base.run !== s.run) return;
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
-            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "sibeierHit" || event.type === "caodazhuangHit" ||
+            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "erjieHit" || event.type === "maguochengHit" || event.type === "sibeierHit" || event.type === "caodazhuangHit" ||
             event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         const challengeDone = !!battle.special && s.phase === "DAY" && s.day === battle.base.day &&
             s.lastSpecialDay === s.day && !s.wave?.special;

@@ -20,6 +20,7 @@ export const SUMMER_GRIPS = [
 
 // 首次合成的镜头焦点，和清晰遮片共用母图坐标。
 export const SUMMER_FRIENDS = {
+    "Hero:erjie": { key: "erjie", x: -354, y: -174 },
     "Hero:handa": { key: "handa", x: -242, y: -160 },
     "Hero:mingbo": { key: "mingbo", x: -137, y: -174 },
     "Hero:songlei": { key: "songlei", x: 232, y: -161 },

@@ -5,6 +5,7 @@ const { CaodazhuangVisuals } = read('view/CaodazhuangVisuals');
 const { CaodazhuangSortie } = read('game/CaodazhuangSortie');
 const { CAODAZHUANG: C } = read('config/CaodazhuangHeroConfig');
 const { NIGHT_PACE, RULE } = read('config/RuleConfig');
+const { WORLD_ART } = read('view/config/WorldArtConfig');
 const { SpriteFrames } = read('view/SpriteFrames');
 const { roadFor } = read('game/BattleRoad');
 const shadowTexture = require('./shadow-texture.cjs');
@@ -75,7 +76,7 @@ test('Caodazhuang uses a single registered canvas through six walk poses, both s
             step(hero.walkDistance / 100.8);
             cycle.push(body.frame);
             assert.equal(body.width, width);
-            assert.equal(body.scaleX, direction === 'LEFT' ? -1 : 1);
+            assert.equal(body.scaleX, direction === 'LEFT' ? -WORLD_ART.heroMapScale : WORLD_ART.heroMapScale);
         }
         assert.deepEqual(cycle, [2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1].map(i => clip.frameIds[i]));
         hero.motion = 'idle';

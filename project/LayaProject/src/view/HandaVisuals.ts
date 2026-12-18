@@ -3,7 +3,7 @@ import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { RoadPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { HandaSortie } from "../game/HandaSortie";
-import { projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
@@ -17,7 +17,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 const route = [{ x: 323, y: 981 }, { x: 405, y: 981 }, { x: 405, y: 1018 }, { x: 323, y: 1018 }] as const;
 const hover = [0, 1, 2, 1] as const;
 // 人形扔出格以脚底为原点。按标准站姿量手指松开的位置，正侧面把投掷物靠手一端接到指尖。
-const hand = { DOWN: [-23, -36], RIGHT: [30, -33], UP: [35, -33], LEFT: [-30, -33] } as const;
+const hand = { DOWN: [-30, -35], RIGHT: [43, -34], UP: [35, -34], LEFT: [-43, -34] } as const;
 const flashSeconds = .24 * NIGHT_PACE.presentationRate;
 // 展开半径按人形标准实显宽口径。只在分身互相靠近时拉开，出生从真实击杀点展开。
 const spread = { horizontal: 76, vertical: 50, overlap: 96, birthSeconds: .22 } as const;
@@ -104,7 +104,7 @@ export class HandaVisuals {
             if (active && !active.ranged && active.transformAt !== null && !active.transforming(tick)) {
                 this.drawPink(this.body, this.shadow, active, active.main, layout, at, 0, 0, tick, time, width, depth);
             } else {
-                const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(active?.main) },
+                const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(active?.main, this.stroll) },
                     root + "_walk", frameWidth, layout, time);
                 let frame: string;
                 if (active && active.transforming(tick)) {
@@ -148,12 +148,13 @@ export class HandaVisuals {
             const from = projectHeroPoint(layout, shot.from), to = projectBattlePoint(layout, shot.point);
             const travel = (tick - shot.release) / (shot.contact - shot.release);
             const [hx, hy] = hand[shot.direction];
-            const scale = heroBodyAppearance(layout, from.y, shot.from).size;
+            const handScale = heroBodyAppearance(layout, from.y, shot.from).size;
+            const scale = battleActorScale(layout, shot.from.y);
             const aim = facing[shot.direction];
             // 以出手时的宽度固定起点，后续旋转和弹体起伏不拖动离手点。
             const releaseWidth = 50 * 1.3;
-            const x = from.x + (hx + aim.x * releaseWidth * .30) * scale;
-            const y = from.y + (hy + aim.y * releaseWidth * .18) * scale;
+            const x = from.x + hx * handScale + aim.x * releaseWidth * .30 * scale;
+            const y = from.y + hy * handScale + aim.y * releaseWidth * .18 * scale;
             this.bra.visible = true;
             this.art.applyFrame(this.bra, "fx_handa_bra", (releaseWidth + 6 * 1.3 * Math.sin(travel * Math.PI) ** 2) * scale);
             this.bra.pos(x + (to.x - x) * travel, y + (to.y - 20 * scale - y) * travel - 64 * travel * (1 - travel) * scale);

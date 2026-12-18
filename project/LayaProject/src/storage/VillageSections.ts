@@ -20,7 +20,7 @@ const OWNER: Record<keyof GameState, Section> = {
     deliveryUnlocked: "heroes", songLeiUnlocked: "heroes", zhaoUnlocked: "heroes",
     ernanUnlocked: "heroes", zhaiyiUnlocked: "heroes", erbaiUnlocked: "heroes",
     patrol: "skills", tactics: "skills",
-    wave: "battle", night: "battle", rng: "battle", lastSpecialDay: "battle",
+    endless: "battle", wave: "battle", night: "battle", rng: "battle", lastSpecialDay: "battle",
     reservedSpecial: "battle", handaNightReady: "battle",
     coins: "inventory", battleLoot: "inventory", lastCardDraw: "shop", dailyTasks: "tasks", clinic: "tasks",
     laohu521: "machine521", chickenStreak: "streak", xuyongExpress: "express", bbq: "barbecue"

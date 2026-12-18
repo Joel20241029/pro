@@ -44,6 +44,7 @@ export class GamePanels implements PanelContext {
         const previous = this.panel;
         if (previous === next) return;
         this.panel = next;
+        if (!next) this.game.endlessDraft = null;
         if (previous?.type === "start") delete previous.preparationPreview;
         if (previous?.type === "patrol") delete previous.patrolPreview;
         if (previous?.type === "heroDraw") {
@@ -76,6 +77,8 @@ export class GamePanels implements PanelContext {
         readonly prepareCoinClaim?: PanelContext["prepareCoinClaim"],
         readonly clinicSound?: (cue: import("../game/Clinic").Pulse | null) => void) { }
     open(panel: Panel, _preserve = false) {
+        // 无尽战斗不办理建塔或升级，必须在申请面板暂停之前拦截。
+        if (this.game.endless && (panel.type === "tower" || panel.type === "towerConfirm")) return;
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "gate" && (this.game.state?.phase !== "DAY" || this.game.heroTrialActive ||
             this.game.bossTrialActive || actionHintsBlocked(this.game))) return;
@@ -220,10 +223,12 @@ export class GamePanels implements PanelContext {
         box.pos((720 - width) / 2, this.layout.safeTop + (this.layout.safeBottom - this.layout.safeTop - height) / 2);
         box.size(width, height);
         box.mouseEnabled = true;
-        this.art.panel(box, "panel_parchment", width, height);
+        // 纸张从飘带后方开始。保留原面板坐标系和内容位置，避免标题上方露出一截空白边框。
+        const paperTop = size?.hideHeading ? 0 : 28;
+        this.art.panel(box, "panel_parchment", width, height - paperTop, paperTop);
         this.overlay.addChild(box);
         const custom = size?.hideHeading === true;
-        // 公共标题居于82高的栏内。自绘标题用各自的招牌中线，问号和关闭共用一个定位。
+        // 关闭和帮助共用一条中线。飘带向上拱，标题相对控件上移。
         const { centerY, buttonSize, right } = size?.headerControls ?? { centerY: 58, buttonSize: 52, right: 28 };
         const closeX = width - right - buttonSize;
         const controls = () => {
@@ -239,22 +244,16 @@ export class GamePanels implements PanelContext {
             }
         };
         if (custom) { controls(); return box; }
-        const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
-        const page = this.current?.type;
-        const battleHeader = page === "start" || page === BATTLE_ITEM_PICKER || page === "ammoShortage" || page === "nightDetails" ||
-            page === "nightExit" || page === "tactics" || page === "tacticSlotUnlock" ||
-            page === "ranking" || ["守村成功", "附加关挑战成功", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
-        const villageHeader = page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
-            page === "ammoUpgrade" || page?.startsWith("hero") || page === "patrol" ||
-            page === "spendConfirm" && this.current?.back?.type === "gate";
-        const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
-        this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
-        const headingInset = help ? 154 : 86;
-        const heading = this.ui.label(box, title, headingInset, centerY - 26, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 52);
-        heading.name = "PanelHeaderTitle";
-        heading.align = "center"; heading.wordWrap = false; heading.overflow = Laya.Text.SHRINK;
-        // 字形上下墨迹不对称，按实际可见中心与横幅和按钮中线对齐。
-        heading.y = centerY - this.ui.glyphInk(heading).center;
+        const gold = title.startsWith("金色空投");
+        const pin = gold ? "ui_pin_treasure" : title === "选择强化" ? "ui_pin_crate" :
+            title === "商城" ? "icon_shop" : title === "背包" ? "icon_backpack" :
+            title === "村民" ? "icon_population" : title === "每日村礼" ? "resident_panel_grain" :
+            title.includes("排行") || title.includes("好友") || title.includes("成功") ? "icon_trophy" :
+            title.includes("战技") ? "icon_tactic_scroll" : title.includes("英雄") || title.includes("守村") ? "ui_pin_sword" :
+            title.includes("塔") || title.includes("城门") ? "icon_build" :
+            title.includes("淡紫") ? "ui_pin_daisy" : "ui_pin_scroll";
+        const reserve = help ? width - closeX + (close ? buttonSize * 1.18 : 0) : close ? width - closeX : 0;
+        this.ui.ribbon(box, title, centerY - 12, pin, gold, reserve);
         if (subtitle) {
             // 流程说明可占两行，常驻状态栏只占一行，给紧接的筛选或操作区留白。
             const multiline = subtitle.includes("\n") || !close && subtitle.length > 27;
@@ -267,6 +266,7 @@ export class GamePanels implements PanelContext {
         return box;
     }
     draw(s: GameState, p: Panel) {
+        s = this.game.endlessDraft ?? s;
         if (p.pendingChoice && !this.game.saves.pending) {
             const choice = p.pendingChoice;
             delete p.pendingChoice;

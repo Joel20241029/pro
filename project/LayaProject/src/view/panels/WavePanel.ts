@@ -1,12 +1,12 @@
+import { ENDLESS } from "../../config/EndlessConfig";
 import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { SPECIAL_NIGHTS, specialPercent } from "../../config/SpecialNightConfig";
 import { drawSpecialCard, specialCardHeight } from "../SpecialNightView";
-import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { selectedHeroes } from "../../game/HeroTeam";
-import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { BambooCopter } from "../BambooCopter";
-import { cardArt, residentCardText, villageGateStage, waveTitleTrim } from "./PanelCards";
+import { cardArt, residentCardText, villageGateStage } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
@@ -28,7 +28,6 @@ import { amount } from "../ViewText";
 import { Panel, PanelContext } from "./PanelContext";
 import { ResourceProgress } from "../ResourceProgress";
 import { actionHintsBlocked } from "../ActionHints";
-import { tacticActionReady } from "./TacticLoadoutPanels";
 import { BATTLE_ITEM_PICKER, battleItemOptions, drawBattleItemPicker } from "./BattleItemPicker";
 import { backpackInventory } from "./ItemPanels";
 import { SHOP_AMMO_TAB } from "./CardDrawNavigation";
@@ -42,8 +41,8 @@ const affixName = (s: GameState) => s.wave!.special ? SPECIAL_NIGHTS[s.wave!.spe
 /** 定稿按 600 逻辑像素排版。备战内容自然撑高，短屏等比适配，不滚动。 */
 const PREPARATION = {
     top: 115, scene: 316, threat: 93, slots: 157, repair: 70, gap: 12, progress: 72, warning: 38, start: 83,
-    // 只驱动备战预览。每人错开八分之一秒，在一轮两步的时间内走到各自脚点。
-    stepDelay: .125, walkSeconds: .92, approach: 43
+    // 共用全身立绘，按石台间距限宽，留出上方城门血条和换人按钮。
+    portraitWidth: 150, portraitHeight: 164
 } as const;
 
 function waveView(s: GameState, kind: EnemyKind) {
@@ -73,7 +72,7 @@ function preparationText(ctx: PanelContext, node: Laya.Sprite, text: string, x: 
     return label;
 }
 
-/** 村门列阵使用村庄分包的实景和英雄脚点。进入详情后只保留面板时间，不保留旧精灵。 */
+/** 村门列阵直接展示静态立绘。只有花瓣使用场景时间。 */
 function drawLineup(ctx: PanelContext, s: GameState, p: Panel, parent: Laya.Sprite, y: number, run: ((time: number) => void)[]) {
     const { ui, art } = ctx, v = PREPARATION, team = selectedHeroes(s);
     const { outside, lawn } = villageGateStage(ctx, parent, 0, y, v.scene);
@@ -95,9 +94,9 @@ function drawLineup(ctx: PanelContext, s: GameState, p: Panel, parent: Laya.Spri
     const bar = lawn.addChild(new Laya.Sprite()).pos(mid - 87, 11);
     bar.graphics.drawRoundRect(0, 0, 174, 41, 19, 19, 19, 19, "#543528", "#ffe0a4", 2);
     if (fill > 0) bar.graphics.drawRoundRect(4, 4, fill, 32, radius, radius, radius, radius, gate.count ? "#d8812b" : "#77ad40");
-    const hp = preparationText(ctx, bar, `${amount(s.gate, true)}/${amount(gate.maximum, true)}`, 4, 1, 166, 37, 24, "#fffae9");
+    const hp = preparationText(ctx, bar, `城门 ${amount(s.gate, true)}/${amount(gate.maximum, true)}`, 4, 1, 166, 37, 22, "#fffae9");
     hp.stroke = 3; hp.strokeColor = gate.count ? "#804321" : "#3d6025";
-    ui.image(bar, "icon_night_shield", -16, -4, 40, 47);
+
 
     const places = ctx.game.heroTrialActive ? team.length : HERO_TEAM.limit;
     for (let i = 0; i < places; i++) {
@@ -111,23 +110,12 @@ function drawLineup(ctx: PanelContext, s: GameState, p: Panel, parent: Laya.Spri
             emptySlot(empty, 0, -4, 29);
             continue;
         }
-        const idle = hero.spritePrefix + "_down_idle";
-        // 赵靓正面为轮椅坐姿，无独立迈步帧。宽造型按同一比例缩放，留出相邻格间距。
-        const clip = hero.actorId === ZHAO.actorId ? undefined : art.animation(hero.spritePrefix + "_down_walk");
-        const bounds = art.contentBounds(idle);
-        const size = Math.min(art.widthForVisibleHeight(idle, 134), 150 * bounds.sourceSize.w / bounds.rect.w);
-        const shadow = lawn.addChild(new Laya.Sprite()), actor = lawn.addChild(new Laya.Sprite());
-        actor.name = "Lineup:" + hero.actorId;
+        const portrait = heroFullPortrait(hero), { rect } = art.contentBounds(portrait);
+        const fit = Math.min(v.portraitWidth / rect.w, v.portraitHeight / rect.h);
+        const width = rect.w * fit, height = rect.h * fit;
+        const shadow = lawn.addChild(new Laya.Sprite()).pos(x, foot + 2);
         shadow.graphics.drawEllipse(0, 0, 44, 9, "rgba(73,37,14,.34)", null, 0);
-        let current = "";
-        run.push(time => {
-            const t = Math.max(0, Math.min(1, (time - i * v.stepDelay) / v.walkSeconds));
-            if (t === 1 && current === idle && actor.y === foot) return;
-            const frame = clip && t > 0 && t < 1 ? art.frameId(clip.id, t * clip.frameIds.length / clip.fps) : idle;
-            if (current !== frame) { art.applyFrame(actor, frame, size); current = frame; }
-            actor.pos(x, foot - v.approach * (1 - t));
-            shadow.pos(x, actor.y + 2);
-        });
+        ui.image(lawn, portrait, x - width / 2, foot - height, width, height).name = "Lineup:" + hero.actorId;
     }
     const petals = [21, 152, 341, 484, 565];
     petals.forEach((x, i) => {
@@ -220,7 +208,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
     const headline = new Laya.Sprite(); headline.pos(UI.inset, 111); box.addChild(headline);
     ctx.art.panel(headline, "panel_card", UI.contentWidth, 76 + notesHeight);
-    ctx.ui.image(headline, "icon_night_shield", 20, 8, 60);
+    ctx.ui.image(headline, "gate_stone_closed", 20, 8, 60);
     const split = wave.special?.id === "SPLIT" || wave.special?.id === "GIANT";
     const title = `${affixName(s)} · ${split ? "首批" : "来敌"} ${amount(wave.entries.length, true)} 名`;
     const heading = ctx.ui.label(headline, ctx.game.heroTrialActive ? title : `${title} · 炮塔 ${towers.length} 座`,
@@ -281,6 +269,42 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
 export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     if (p.type === "nightDetails") return drawNightDetails(ctx, s, p, available);
     const day = s.phase === "DAY", wave = s.wave!;
+    const modes = p.type === "start" && day && !ctx.game.temporaryTestActive;
+    const unlockedEndless = s.legacy.bestNight >= ENDLESS.unlock;
+    const endless = modes && !!p.endless;
+    const ordinary = () => { ctx.game.endlessDraft = null; ctx.open({ type: "start" }); };
+    const tabs = (box: Laya.Sprite, width: number) => {
+        const w = (width - 2 * UI.inset - 12) / 2;
+        ["闯关模式", "无尽模式"].forEach((name, i) => {
+            const active = !!i === endless;
+            const t = ctx.ui.tabButton(box, name, UI.inset + i * (w + 12), 114, w, 65, active, () => {
+                if (active) return;
+                if (!i) return ordinary();
+                if (unlockedEndless) {
+                    ctx.game.prepareEndless();
+                    ctx.finishGuide("endless");
+                }
+                ctx.open({ type: "start", endless: true });
+            });
+            const face = t.getChildByName("buttonFace") as Laya.Sprite;
+            const label = face.getChildByName("buttonText") as Laya.Text;
+            label.x += 21; label.fontSize = 28;
+            if (!i) ctx.ui.image(face, "gate_stone_closed", w / 2 - 87, 12, 46, 38);
+            else preparationText(ctx, face, "∞", w / 2 - 96, 3, 54, 53, 41, active ? C.green : C.ink);
+        });
+    };
+    if (endless && !unlockedEndless) {
+        const box = ctx.modal("无尽守村", "", true, { width: 668, height: 666 });
+        tabs(box, 668);
+        ctx.ui.image(box, "gate_stone_closed", 224, 214, 220, 170);
+        preparationText(ctx, box, `守住第 ${ENDLESS.unlock} 波后开启`, 34, 397, 600, 60, 31);
+        box.graphics.drawRoundRect(123, 477, 422, 34, 17, 17, 17, 17, "#714e33");
+        const w = 414 * s.legacy.bestNight / ENDLESS.unlock;
+        if (w) box.graphics.drawRoundRect(127, 481, w, 26, 12, 12, 12, 12, C.green);
+        preparationText(ctx, box, `${s.legacy.bestNight} / ${ENDLESS.unlock}`, 120, 474, 428, 40, 23, "#fff9dd");
+        ctx.ui.centerButton(box, "继续闯关", 552, ordinary, C.gold, true, 368, 78);
+        return;
+    }
     const built = s.towers.filter(t => t.kind);
     const emptyAmmo = day ? depletedTowerAmmo(s) : [];
     if (p.type === "ammoShortage") {
@@ -299,10 +323,10 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     }
     const status: { message: string; color: string }[] = [];
     if (ctx.game.heroTrialActive) status.push({ message: "英雄试战 · 无塔 · 城门无敌", color: C.green });
-    if (emptyAmmo.length) status.push({ message: emptyAmmo.map(kind => TOWER_AMMO[kind].name).join("、") + " · 已用完", color: C.red });
+    if (emptyAmmo.length) status.push({ message: emptyAmmo.map(kind => TOWER_AMMO[kind].name).join("、") + (endless ? ` · 本局改用${TOWER_AMMO[STARTER_AMMO[0]].name}` : " · 已用完"), color: C.red });
     const loading = ctx.resources.states.night, preparing = !ctx.resources.ready("night"), failed = loading.phase === "FAILED";
     const team = selectedHeroes(s);
-    const showItem = day && s.completed >= AIRDROP.unlockWaves && !ctx.game.heroTrialActive && !ctx.game.bossTrialActive;
+    const showItem = !endless && day && s.completed >= AIRDROP.unlockWaves && !ctx.game.heroTrialActive && !ctx.game.bossTrialActive;
     const inventory = showItem ? backpackInventory(ctx.game) : undefined;
     const choices = inventory ? battleItemOptions(s.completed, inventory, !!team.length, hasPermitPair(s)) : [];
     const blocked = actionHintsBlocked(ctx.game);
@@ -312,25 +336,27 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     if (!chosen) delete p.battleItem;
 
     const repair = gateRepairQuote(s);
-    const canRepair = day && repair.count && !preparing && !ctx.game.heroTrialActive && !ctx.game.bossTrialActive;
+    const canRepair = !endless && day && repair.count && !preparing && !ctx.game.heroTrialActive && !ctx.game.bossTrialActive;
     const hasCao = team.includes(CAODAZHUANG.actorId);
     const v = PREPARATION, cardWidth = UI.contentWidth;
     if (showItem && !inventory) status.push({ message: "背包读取失败", color: C.red });
+    if (endless) status.push({ message: team.length ? "开战后不可更换英雄" : "请先选择出战英雄", color: team.length ? C.green : C.red });
+    const top = v.top + (modes ? 80 : 0);
     const extra = (status.length + Number(hasCao)) * v.warning + (canRepair ? v.repair : 0);
     const sceneTop = wave.special ? specialCardHeight + v.gap : 0;
     const threatTop = sceneTop + v.scene + v.gap + (extra ? extra + v.gap : 0);
     const slotsTop = threatTop + v.threat + v.gap, fullHeight = slotsTop + v.slots;
     const controlsHeight = UI.action.bottom + v.start + 18 + (preparing ? v.progress : 0);
     // 复用道具页的短屏缩放方式。保留标题和开战热区，仅在整页超出安全区时等比收小中间内容。
-    const height = Math.min(v.top + fullHeight + controlsHeight, available - UI.action.bottom);
-    const scale = (height - v.top - controlsHeight) / fullHeight;
+    const height = Math.min(top + fullHeight + controlsHeight, available - UI.action.bottom);
+    const scale = (height - top - controlsHeight) / fullHeight;
     const width = Math.max(492, cardWidth * scale + 2 * UI.inset);
-    const title = ctx.game.bossTrialActive ? "首领试战" : wave.special ? "特殊守村" : `第 ${s.day} 波 · ${affixName(s)}`;
+    const title = endless ? `无尽守村 · 最高击杀 ${s.legacy.endlessKillBest?.kills ?? 0} 只` : ctx.game.bossTrialActive ? "首领试战" : wave.special ? "特殊守村" : `第 ${s.day} 波 · ${affixName(s)}`;
     const box = ctx.modal(title, "", true, { width, height });
-    if (width >= 650) waveTitleTrim(box, 198);
+    if (modes) tabs(box, width);
     const body = box.addChild(new Laya.Sprite()).size(cardWidth, fullHeight);
     body.name = "PreparationContent";
-    body.pos((width - cardWidth * scale) / 2, v.top).scale(scale, scale);
+    body.pos((width - cardWidth * scale) / 2, top).scale(scale, scale);
     if (wave.special) {
         const special = body.addChild(new Laya.Sprite()).size(cardWidth, specialCardHeight);
         ctx.art.panel(special, "panel_card", cardWidth, specialCardHeight);
@@ -359,7 +385,15 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
                 C.gold, 53, !blocked && s.coins >= repair.fullCost);
         }
     }
-    drawThreat(ctx, s, p, body, threatTop, run);
+    if (endless) {
+        const info = body.addChild(new Laya.Sprite()).pos(0, threatTop);
+        ctx.art.panel(info, "panel_card", cardWidth, v.threat);
+        [[preparing ? "gate_stone_closed" : "enemy_nanlou_walk_00", `每${ENDLESS.boss * ENDLESS.killsPerTier}杀首领`], ["chicken_streak_chest_closed", "空投强化"], ["icon_backpack", "杂物入库"]].forEach(([icon, text], i) => {
+            const x = i * cardWidth / 3;
+            ctx.ui.image(info, icon, x + 12, 17, 58, 58);
+            preparationText(ctx, info, text, x + 70, 14, 121, 65, 24);
+        });
+    } else drawThreat(ctx, s, p, body, threatTop, run);
     p.preparationPreview = seconds => {
         p.preparationTime = (p.preparationTime ?? 0) + seconds;
         for (const draw of run) draw(p.preparationTime);
@@ -368,7 +402,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
 
     // 战技和道具共用标题中线。道具未开放或试战不带道具时，战技独占整行。
     const strip = body.addChild(new Laya.Sprite()).size(cardWidth, v.slots).pos(0, slotsTop);
-    const side = 216, main = showItem ? cardWidth - side - v.gap : cardWidth;
+    const side = 216, main = showItem || endless ? cardWidth - side - v.gap : cardWidth;
     const slot = (parent: Laya.Sprite, x: number, w: number, title: string, name: string, action: () => void, enabled: boolean, selected = false) => {
         const button = ctx.ui.button(parent, "", x, 0, w, action, C.green, v.slots, enabled, selected ? "panel_card_fern" : true);
         button.name = name;
@@ -386,9 +420,12 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
             if (id) ctx.ui.image(tactics, tacticDefinition(id, wave.rhythm).icon, x - 32, 62, 64);
             else emptySlot(tactics, x, 95, 22);
         });
-        if (day && !blocked && tacticActionReady(s)) ctx.ui.cellActionBadge(tactics, "TacticActionHint");
     } else ctx.ui.image(tactics, "icon_slot_lock", main / 2 - 33, 60, 66);
 
+    if (endless) {
+        const rank = slot(strip, cardWidth - side, side, "无尽排行", "EndlessRanking", () => ctx.open({ type: "ranking", endless: true, back: p }), !blocked);
+        ctx.ui.image(rank, "icon_trophy", 66, 50, 84);
+    }
     if (showItem) {
         const item = strip.addChild(new Laya.Sprite()).size(side, v.slots).pos(cardWidth - side, 0);
         item.name = "BattleItemPreparation";
@@ -418,11 +455,15 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         progressCard.addChild(progress);
         progress.watch("正在准备守村", loading);
     }
-    const start = ctx.ui.button(box, preparing && failed ? "重试准备守村" : "开始守村", (width - startWidth) / 2, buttonTop, startWidth, () => {
+    const start = ctx.ui.button(box, preparing && failed ? "重试准备守村" : endless ? "挑战无尽" : "开始守村", (width - startWidth) / 2, buttonTop, startWidth, () => {
         if (preparing) void ctx.resources.ensure("night");
+        else if (endless) {
+            ctx.game.startEndless();
+            if (!ctx.game.endlessDraft) { ctx.current = null; ctx.refresh(); }
+        }
         else if (emptyAmmo.length) ctx.open({ type: "ammoShortage", back: p });
         else ctx.send({ type: "NIGHT", battleItem: p.battleItem }, false);
-    }, C.gold, v.start, day && (!preparing || failed));
+    }, C.gold, v.start, day && (preparing ? failed : !endless || !!team.length));
     const face = start.getChildByName("buttonFace") as Laya.Sprite;
     (face.getChildByName("buttonText") as Laya.Text).fontSize = 34;
     if (!preparing) for (const x of [start.width / 2 - 120, start.width / 2 + 120])

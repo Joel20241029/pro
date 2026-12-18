@@ -103,6 +103,8 @@ export function deliveryRecruitmentReason(state: GameState) {
 }
 
 export class DeliverySortie {
+    // 无尽空投仅在本波生效，普通闯关保持原值。
+    splashBonus = 0; liftBonus = 0;
     basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
@@ -420,7 +422,7 @@ export class DeliverySortie {
             const fallRatio = tuned?.fallRatio ?? ZHAO.lift.fallRatio;
             const lift = !this.basicOnly && enemy.hp > 0 && (!(action || this.skillClock) || !zhaoAirborne(enemy, tick)) &&
                 (!this.skillClock || !boss || tick >= (enemy.hardControlReadyAt ?? 0)) &&
-                appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance;
+                appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance + this.liftBonus;
             if (lift) this.liftEnemy(enemy, tick, fallRatio, damage);
             const hurt = [{ ...enemy }];
             if (action) {
@@ -449,7 +451,7 @@ export class DeliverySortie {
         const legacyRush = liveContact && appearanceSeed(DELIVERY_RUSH_SEED, liveContact.appearanceSeed, liveContact.seq, tick) % 100 < skill.chance;
         const rush = !this.basicOnly && this.deliveryExpress || legacyRush;
         if (legacyRush) this.rushReadyAt = tick + this.skillClock!(skill.cooldown);
-        const baseRadius = this.rules.radius * boost.range;
+        const baseRadius = this.rules.radius * boost.range * (1 + this.splashBonus / 100);
         const radius = legacyRush ? baseRadius * (100 + skill.radiusBonus) / 100 : baseRadius;
         const inside = near.filter(t => t.distance <= radius).sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
         const direct = inside.find(t => t.target.enemy.seq === flight.seq && t.distance <= C.directTolerance * boost.range);

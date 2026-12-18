@@ -1,3 +1,4 @@
+import { ERJIE } from "../../config/ErjieHeroConfig";
 import { SIBEIER } from "../../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
@@ -32,7 +33,6 @@ import { openCardShop } from "./CardDrawNavigation";
 import { C, UI } from "../UiTheme";
 import { amount, growthPreview } from "../ViewText";
 import { actionHintsBlocked } from "../ActionHints";
-import { waveTitleTrim } from "./PanelCards";
 import { drawCardImage } from "./CardDrawCards";
 import { cardProgress, lineupPlate, lineupSlot, rosterLawn, rosterText, rosterTile, ROSTER_VIEW as LAYOUT, whirlwindBadge } from "./HeroRosterArt";
 import type { Panel, PanelContext } from "./PanelContext";
@@ -112,7 +112,7 @@ const ROSTER: readonly RosterEntry[] = [
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
         skill: SONGLEI.attackName,
         describe: (s, attack) => !s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule ? [
-            ["普攻", `单棍击中一只怪，伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true) * SONGLEI.singleStrike.damageMultiplier)}。`],
+            ["普攻", `双棒同时电击一只怪，造成一次伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true) * SONGLEI.singleStrike.damageMultiplier)}。`],
             ["麻痹", `命中有 ${SKILL.songlei.chance}% 概率麻痹目标。`],
             ["时长", `普通怪 ${SKILL.songlei.duration} 秒，首领 ${SKILL.songlei.bossDuration} 秒。`],
             ["限制", "每只怪物最多被麻痹一次。"]
@@ -299,6 +299,20 @@ const ROSTER: readonly RosterEntry[] = [
                 ["限制", "余额不足只普攻，失守不扣费。"]
             ];
         }, lore: CAODAZHUANG.lore },
+    { id: ERJIE.actorId, name: ERJIE.name, spritePrefix: ERJIE.spritePrefix, skill: ERJIE.uppercut.name,
+        describe: (s, attack) => {
+            const { chance, primaryDamage, splashDamage, liftSeconds, bossLiftSeconds } = ERJIE.uppercut;
+            const legacy = s.night?.erjieCombat === ERJIE.legacy.rule;
+            const radius = legacy ? ERJIE.legacy.radius : ERJIE.uppercut.radius;
+            const power = attack ?? ERJIE.damage;
+            return [
+                ["普攻", `左右直拳连打同一目标，合计 ${amount(power)} 伤害。`],
+                ["升拳", `起手 ${chance}% 概率，重击 ${amount(power * primaryDamage)}。`],
+                ["波及", `目标周围 ${radius} 范围内其余敌人各受 ${amount(power * splashDamage)} 伤害。`],
+                legacy ? ["冷却", `${ERJIE.legacy.cooldown} 秒。首领也会受到完整伤害。`]
+                    : ["击飞", `无冷却。小怪 ${liftSeconds} 秒，首领 ${bossLiftSeconds} 秒。`]
+            ];
+        }, lore: ERJIE.lore },
 ];
 
 const shortName = (hero: RosterEntry) => hero.name.slice(hero.name.lastIndexOf("·") + 1);
@@ -317,7 +331,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
     const current = detail ?? ROSTER.find(hero => hero.id === (focus ?? p.heroSelection ?? p.id) && heroDiscovered(s, hero.id))
         ?? ROSTER.find(hero => heroDiscovered(s, hero.id));
     p.heroSelection = current?.id;
-    const canAct = () => ctx.current === p && ctx.game.state === s && !actionHintsBlocked(ctx.game);
+    const canAct = () => ctx.current === p && (ctx.game.endlessDraft ?? ctx.game.state) === s && !actionHintsBlocked(ctx.game);
     const box = ctx.modal(detail ? "英雄资料" : "英雄名册", "", true, { width: LAYOUT.width, height: LAYOUT.height });
     // PanelMotion 以面板对象和节点名判断入场。标题变化仍是同一名册，短屏只缩放内部整张画布。
     box.name = "panel:英雄名册";
@@ -330,7 +344,6 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         holder.mouseEnabled = true;
         holder.addChild(box).pos(0, 0).scale(scale, scale);
     }
-    waveTitleTrim(box, 112);
     const back = () => {
         if (detail) {
             if (p.id) p.heroFocus = detail.id;
@@ -361,7 +374,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         rosterText(ctx, box, "我的英雄", 34, 421, 150, 32, C.ink, "left");
         const living = ROSTER.filter(hero => s.heroCards?.living[hero.id]).length;
         rosterText(ctx, box, `${living} / ${ROSTER.length}`, 190, 421, 124, 26, C.muted, "left");
-        if (s.phase === "DAY") {
+        if (s.phase === "DAY" && !ctx.game.endlessDraft) {
             const shop = ui.button(box, "去抽卡", 464, 393, 170, () => openCardShop(ctx, p), C.muted, 55, canAct());
             ui.buttonIcon(shop, "icon_shop", 35);
             shop.name = "HeroRosterShopLink";
@@ -381,7 +394,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             tile.name = discovered ? `heroCommittee:${hero.id}` : `heroCommittee:unknown:${index}`;
             rosterTile(ctx, tile, active, deployed, discovered ? meta : undefined, unlocked, life?.stars);
             if (!discovered) {
-                if (s.phase === "DAY") ui.bindClick(tile, () => { if (canAct()) openCardShop(ctx, p); });
+                if (s.phase === "DAY" && !ctx.game.endlessDraft) ui.bindClick(tile, () => { if (canAct()) openCardShop(ctx, p); });
                 return;
             }
             const count = s.heroCards!.cards[hero.id] ?? 0;
@@ -415,7 +428,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         if (!current) {
             rosterText(ctx, box, "尚未发现英雄", 34, 964, UI.contentWidth, 31);
             if (s.phase === "DAY") ui.button(box, "去商城抽卡", 34, LAYOUT.actions, UI.contentWidth,
-                () => openCardShop(ctx, p), C.gold, LAYOUT.button, canAct()).name = "HeroLockedShopLink";
+                () => openCardShop(ctx, p), C.gold, LAYOUT.button, !ctx.game.endlessDraft && canAct()).name = "HeroLockedShopLink";
         }
     }
     if (current) {
@@ -528,7 +541,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             }
             const left = !unlocked || detail ? UI.inset : 218;
             const width = life ? (detail ? 293 : 195) : LAYOUT.width - UI.inset - left;
-            const use = ui.button(box, life ? action : "合成英雄", left, y, width, spend, C.gold, h, canAct() && ready);
+            const use = ui.button(box, life ? action : "合成英雄", left, y, width, spend, C.gold, h, !ctx.game.endlessDraft && canAct() && ready);
             use.name = life ? "HeroStarAction" : "HeroCombineAction";
             if (life) {
                 const armed = selected || equipped.length < HERO_TEAM.limit;
@@ -558,15 +571,9 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         viewer.name = "panel:英雄立绘";
         viewer.pos((box.width - width) / 2, (box.height - height) / 2);
         mask.addChild(viewer);
-        ctx.art.panel(viewer, "panel_parchment", width, height);
-        const header = new Laya.Sprite().pos(inset, headerTop);
-        viewer.addChild(header);
-        ctx.art.panel(header, "panel_header_fern", width - inset * 2, headerHeight);
-        const title = ctx.ui.label(viewer, preview.name, inset + closeSize, headerTop,
-            width - (inset + closeSize) * 2, UI.title, C.outline, true, headerHeight);
+        ctx.art.panel(viewer, "panel_parchment", width, height - headerTop, headerTop);
+        const title = ctx.ui.ribbon(viewer, preview.name, headerTop + headerHeight / 2 - 10, "ui_pin_sword", false, inset + closeSize + 12);
         title.name = "PortraitHeaderTitle";
-        title.align = "center"; title.valign = "middle"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        title.y = headerTop + headerHeight / 2 - ctx.ui.glyphInk(title).center;
         const close = ctx.ui.button(viewer, "×", width - inset - closeSize - 12,
             headerTop + (headerHeight - closeSize) / 2, closeSize, () => {
                 p.heroPortrait = undefined;

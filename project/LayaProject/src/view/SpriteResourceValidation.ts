@@ -40,7 +40,7 @@ export function validateSpriteStage(content: {
     }
     for (const clip of clips) {
         const directContact = /^hero_(erbai|mingbo)_\w+_attack$/.test(clip.id) ||
-            /^hero_maguocheng_(down|right|up)_attack$/.test(clip.id);
+            /^hero_(maguocheng|erjie)_(down|right|up)_attack$/.test(clip.id);
         // 单锤复用待机起手，双锤多一格收招。两套都在第三格接触，避免回收越界。
         const hammer = /^hero_telang_(down|right|up)_(attack|slam)$/.test(clip.id);
         // 旭勇的攻击片段须同时包含持袋与空手姿势；contactFrame 是独立飞行外卖接替的第一帧。
@@ -48,7 +48,12 @@ export function validateSpriteStage(content: {
         const starts = clip.frameStartSeconds;
         const songleiStrike = clip.id.startsWith("hero_songlei_") && clip.id.endsWith("_single_attack");
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
-            (songleiStrike && (!starts || clip.contactFrame !== 1 || clip.frameIds.length !== 4)) ||
+            (clip.id.startsWith("hero_erjie_") && (
+                (clip.id.endsWith("_attack") && (clip.frameIds.length !== 2 || clip.contactFrame !== 0)) ||
+                (clip.id.endsWith("_uppercut") && (clip.frameIds.length !== 3 || clip.contactFrame !== 1)))) ||
+            // 宋磊沿用四格旧节奏，只在命中前插一格。第三格仍在全程的四分之一接触，末格回正，本体与分身共用。
+            (songleiStrike && (!starts || clip.contactFrame !== 2 || clip.frameIds.length !== 5 ||
+                starts[clip.contactFrame] !== .25 || clip.fps !== clip.frameIds.length || clip.frameIds[4] !== clip.restFrame)) ||
             // 翟毅前两格起跳，第三格落地，三格收招。两种演员均按同一组非等时分界选帧。
             (clip.id.startsWith("hero_zhaiyi_") && clip.id.endsWith("_attack") &&
                 (!starts || clip.contactFrame !== 2 || clip.frameIds.length !== 6)) ||

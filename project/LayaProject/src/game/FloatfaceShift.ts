@@ -42,6 +42,10 @@ export class FloatfaceShift {
 
     bossAt(tick: number): FloatfaceCast { return { nextAt: tick + this.first, round: 0 }; }
 
+    dismissHero(id: HeroChoice) {
+        if (this.move?.hero === id) this.move = undefined;
+        if (this.warning?.hero === id) this.warning = undefined;
+    }
     get marked() { return this.warning?.hero; }
     get effect() { return this.move; }
     holds(id: HeroChoice, tick: number) {

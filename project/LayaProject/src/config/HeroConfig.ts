@@ -39,7 +39,7 @@ export const HERO = {
     gateY: 830,
     restPoint: { x: 360, y: 852 },
     roadEdgeInset: 8,
-    // 新普攻以四帧表现蓄力、命中、卸力和收回。旧夜及宋磊保留两段接触。
+    // 新普攻以四帧表现蓄力、命中、卸力和收回。双击旧夜沿用两段时点，宋磊新夜只用首次时点。
     attackSeconds: 1,
     attackFrames: 4,
     strikeFrames: [1, 2],
@@ -91,8 +91,8 @@ export const SONGLEI = {
     portrait: "songlei_portrait",
     spritePrefix: "hero_songlei",
     attackName: "双棍麻痹",
-    // 新守夜的单手动作沿用首次命中时点，把原来两棍的基础伤害结算为一下。
-    singleStrike: { rule: "SONGLEI_SINGLE_STRIKE_V1", attackName: "单棍麻痹", damageMultiplier: 2 },
+    // 新守夜双棒同时电击，沿用首次命中时点，把原来两棍的基础伤害结算为一下。
+    singleStrike: { rule: "SONGLEI_SINGLE_STRIKE_V1", attackName: "电击麻痹", damageMultiplier: 2 },
     lore: "吴家窑诊所关门后，宋磊拎着两根电棍去了城门。守门人问他来做什么，他说，看看谁跑得最急。",
     // 第一只首领之后开放。尔币费用按开村经营实跑校准，给守门与招募都留支出空间。
     recruitment: { waves: 12, coins: 112 },

@@ -129,12 +129,6 @@ export function drawPeople(ctx: PanelContext, s: GameState, p: Panel) {
         { title: "人口成长", body: `村民自动配对。有空位时可以迎来孩子。孩子经过 ${RULE.growNights} 次胜利后成年，劳作 ${RULE.adultNights} 夜后退休，再过 ${RULE.elderNights} 次胜利离村。` },
         { title: "领取收益", body: "净收益可累计，关闭面板不会领取或丢失。点击「一键领取」才会入账。住满后可继续扩建，次数不限。" }
     ]);
-    center(ui, box.getChildByName("PanelHeaderTitle") as Laya.Text, 334, 54, 0, 2);
-    const close = box.getChildByName("button:×").getChildByName("buttonFace").getChildByName("buttonText") as Laya.Text;
-    center(ui, close, 26, 24, 0, 2);
-    ui.image(box, "resident_panel_grain", 202, 27, 84, 57, false);
-    ui.image(box, "resident_panel_grain", 466, 27, 84, 57, false).scale(-1, 1);
-
     const pop = box.addChild(new Laya.Sprite()).pos(UI.inset, 108).size(600, 93);
     ui.image(pop, "icon_population", 2, 5, 82, 80);
     // 三位数起将整行让给实际人数和住房容量，避免与“已住满”标签相叠。

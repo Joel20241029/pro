@@ -1,0 +1,716 @@
+{
+  "hero_erjie_down_idle": {
+    "sourceHash": "353bd1f16ee3baececcd07d4ab6d68befcaa7e95f0cf277e5c89201a7e62569b",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fa.png",
+    "masterHash": "b67cba028fb44a8e1cde1a10977500511ca16a34f5d020e4e0e1ff773715d5b2",
+    "masterRect": {
+      "x": 86,
+      "y": 4,
+      "w": 259,
+      "h": 362
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 94,
+      "y": 20
+    },
+    "scaledHeight": 366
+  },
+  "hero_erjie_down_walk_0": {
+    "sourceHash": "5b28819307a6232597cd95f4705e5cda474270b6a5f2d5d3a8988a03442ad5a9",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 101,
+      "y": 2,
+      "w": 348,
+      "h": 485
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_down_walk_1": {
+    "sourceHash": "37d0e3a40e97365f3066039b564ccaa473456e52949d92a2b62a616f79d99ff4",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 581,
+      "y": 2,
+      "w": 348,
+      "h": 486
+    },
+    "cell": 2,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 18
+    },
+    "scaledHeight": 368
+  },
+  "hero_erjie_down_walk_2": {
+    "sourceHash": "4495c9543c5fcd974ded13e1416ffa53212da55b9b0cd35eb17e93c3e20f2689",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 1061,
+      "y": 1,
+      "w": 348,
+      "h": 489
+    },
+    "cell": 3,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_down_walk_3": {
+    "sourceHash": "37130318d6c69850a5f4c97ce9d7097e8ca6fab40468539b516e20a364f91cb1",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 101,
+      "y": 514,
+      "w": 348,
+      "h": 486
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_down_walk_4": {
+    "sourceHash": "bf84c86ee3f55fa574d4d10878ebc21cc5b0f5538919138b144d613bf4b4bb93",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 581,
+      "y": 514,
+      "w": 348,
+      "h": 484
+    },
+    "cell": 5,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 18
+    },
+    "scaledHeight": 368
+  },
+  "hero_erjie_down_walk_5": {
+    "sourceHash": "d96e382be2e3afbb9b2bc6bb2970dd60aecf5ae4c604f38007d768207d90d513",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fw.png",
+    "masterHash": "41b3a07df96fe0aa73c07838922aa93056a3366a72dc378f2837dc33d456ae0c",
+    "masterRect": {
+      "x": 1061,
+      "y": 514,
+      "w": 348,
+      "h": 486
+    },
+    "cell": 6,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_down_attack_0": {
+    "sourceHash": "3ded9f157e0e7713d3ca3e75cbb3e0c5c1a91468090cbdacedb237330f4f2311",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fa.png",
+    "masterHash": "b67cba028fb44a8e1cde1a10977500511ca16a34f5d020e4e0e1ff773715d5b2",
+    "masterRect": {
+      "x": 481,
+      "y": 2,
+      "w": 270,
+      "h": 366
+    },
+    "cell": 2,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 88,
+      "y": 20
+    },
+    "scaledHeight": 366
+  },
+  "hero_erjie_down_attack_1": {
+    "sourceHash": "666c98b4d677e8e49290cb687667b2e8b2012916d56444e7456a9d9009f20eff",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fa.png",
+    "masterHash": "b67cba028fb44a8e1cde1a10977500511ca16a34f5d020e4e0e1ff773715d5b2",
+    "masterRect": {
+      "x": 84,
+      "y": 398,
+      "w": 273,
+      "h": 376
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 88,
+      "y": 10
+    },
+    "scaledHeight": 376
+  },
+  "hero_erjie_down_uppercut_0": {
+    "sourceHash": "28ffb91c096ea814675645ae419f29fa1c99cb1e59d22ce07032ae964d9e6005",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 77,
+      "y": 12,
+      "w": 254,
+      "h": 329
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 40
+    },
+    "scaledHeight": 346
+  },
+  "hero_erjie_down_uppercut_1": {
+    "sourceHash": "bb71c1fdd4fd375f563dbba95c3589a41686b21b76da04cc6dceb248dcd72b81",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 72,
+      "y": 368,
+      "w": 262,
+      "h": 324
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 86,
+      "y": 42
+    },
+    "scaledHeight": 344
+  },
+  "hero_erjie_down_uppercut_2": {
+    "sourceHash": "91052e7cc03b577964ab370aab07a8eb1d1fc12ace12845b0ea02c3c47ca5148",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 748,
+      "y": 384,
+      "w": 265,
+      "h": 323
+    },
+    "cell": 6,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 84,
+      "y": 46
+    },
+    "scaledHeight": 340
+  },
+  "hero_erjie_up_idle": {
+    "sourceHash": "296c655b87d4775f398b0f383b31f2b1d8afeb41ecb32c3a1281abfd1b666bb2",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/ba.png",
+    "masterHash": "0afa08ec654b44a26a7ee04bdc8e8a897a93818d98886b6491390e9392749eb3",
+    "masterRect": {
+      "x": 90,
+      "y": 6,
+      "w": 271,
+      "h": 379
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_up_walk_0": {
+    "sourceHash": "1102f6aeeed1c5efe6631ca7d6cfe02bdfdbd7c69d620b44438662780fd686e5",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 109,
+      "y": 7,
+      "w": 327,
+      "h": 482
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 98,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_up_walk_1": {
+    "sourceHash": "5de41190e1548a97e6a51994dcd7a0e089c95049ff6205f46d3ba635ddb52c7c",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 602,
+      "y": 7,
+      "w": 331,
+      "h": 482
+    },
+    "cell": 2,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 98,
+      "y": 18
+    },
+    "scaledHeight": 368
+  },
+  "hero_erjie_up_walk_2": {
+    "sourceHash": "a6ad8be493587749dfe3645adff764eeb2866a50846e3e3787b75015b46dc3be",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 1101,
+      "y": 7,
+      "w": 328,
+      "h": 479
+    },
+    "cell": 3,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 96,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_up_walk_3": {
+    "sourceHash": "ab04f79168a66583f98a313124e1d4213d8ece71127eb93214c013bb7a916c48",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 106,
+      "y": 521,
+      "w": 330,
+      "h": 481
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 98,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_up_walk_4": {
+    "sourceHash": "c28dfeec06cb445d70a3005431d9e5790be3bf679cd8e29db91f1dcdb4051292",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 602,
+      "y": 521,
+      "w": 332,
+      "h": 480
+    },
+    "cell": 5,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 98,
+      "y": 18
+    },
+    "scaledHeight": 368
+  },
+  "hero_erjie_up_walk_5": {
+    "sourceHash": "ea3c6da011f7634c00eec1b5ead268960b6bd9b58fac3ea44976e6f51f4e909f",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/bw.png",
+    "masterHash": "4bdb78d30a6990afc222990cd53f595898310275a8d6a55c1a7626a02d4f5344",
+    "masterRect": {
+      "x": 1100,
+      "y": 520,
+      "w": 330,
+      "h": 480
+    },
+    "cell": 6,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 96,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_up_attack_0": {
+    "sourceHash": "6e2dec7c66ff84c57e88ddb4947cd89b80a2e1b1098bc7e44b700dbd798c5bb8",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/ba.png",
+    "masterHash": "0afa08ec654b44a26a7ee04bdc8e8a897a93818d98886b6491390e9392749eb3",
+    "masterRect": {
+      "x": 96,
+      "y": 428,
+      "w": 266,
+      "h": 374
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_up_attack_1": {
+    "sourceHash": "78f9036cfcf3cb29a9ba2e48cf25f26cb11f372a8689fd8ffceef3c9e7552b5c",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/ba.png",
+    "masterHash": "0afa08ec654b44a26a7ee04bdc8e8a897a93818d98886b6491390e9392749eb3",
+    "masterRect": {
+      "x": 488,
+      "y": 6,
+      "w": 273,
+      "h": 378
+    },
+    "cell": 2,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_up_uppercut_0": {
+    "sourceHash": "097a5a643916edebf60085bce294863e17652f8c4c51142488478258f009ea0f",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 72,
+      "y": 739,
+      "w": 260,
+      "h": 323
+    },
+    "cell": 7,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 90,
+      "y": 50
+    },
+    "scaledHeight": 336
+  },
+  "hero_erjie_up_uppercut_1": {
+    "sourceHash": "8074b835f778a36493e18c77753e9a894f389d68ab76b1b84b4c54668ff5e9f0",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 72,
+      "y": 1089,
+      "w": 259,
+      "h": 315
+    },
+    "cell": 10,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 88,
+      "y": 56
+    },
+    "scaledHeight": 330
+  },
+  "hero_erjie_up_uppercut_2": {
+    "sourceHash": "3fa2c35cbb767c26710276b3843f346599d3008cf4c372e6b4a3f67bcdc4be9b",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/leaps.png",
+    "masterHash": "c2c141b6e52a0da3f9f239bee2545b9c5474f5873c6a251172b19bbc47279a53",
+    "masterRect": {
+      "x": 746,
+      "y": 1106,
+      "w": 263,
+      "h": 321
+    },
+    "cell": 12,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 86,
+      "y": 50
+    },
+    "scaledHeight": 336
+  },
+  "hero_erjie_right_idle": {
+    "sourceHash": "462f2c1c71e94d7b81ecc6309c0ef3f30bb98241d7c5cf17f27a3ad73bffd030",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guard.png",
+    "masterHash": "f7ff9014e68bb40e0d9479e8fe31e3feb5585bd7df9eeb1767bb0ec481837ccd",
+    "masterRect": {
+      "x": 78,
+      "y": 621,
+      "w": 203,
+      "h": 276
+    },
+    "cell": 7,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 84,
+      "y": 10
+    },
+    "scaledHeight": 376
+  },
+  "hero_erjie_right_walk_0": {
+    "sourceHash": "af00e7ff9b5ca5593b14f5a1475936b2f9e66f88bbbec619470fe695614e3b22",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 147,
+      "y": 18,
+      "w": 321,
+      "h": 458
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 94,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_right_walk_1": {
+    "sourceHash": "34e052ecbe4c1a0b5c0cc0a9895fc6209116eb4162ac7dee89a4e36ebe346d25",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 601,
+      "y": 18,
+      "w": 321,
+      "h": 458
+    },
+    "cell": 2,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 94,
+      "y": 16
+    },
+    "scaledHeight": 370
+  },
+  "hero_erjie_right_walk_2": {
+    "sourceHash": "6cbe76554ae81267e15e72074b00806eedf839727c567f51e1d6b291d7d883de",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 1055,
+      "y": 18,
+      "w": 320,
+      "h": 459
+    },
+    "cell": 3,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_right_walk_3": {
+    "sourceHash": "3603232c187377179ed71aca02eaf2e1a4b12584f76e055da5a9b166ae322bd2",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 147,
+      "y": 531,
+      "w": 321,
+      "h": 458
+    },
+    "cell": 4,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 94,
+      "y": 14
+    },
+    "scaledHeight": 372
+  },
+  "hero_erjie_right_walk_4": {
+    "sourceHash": "f552393b4ca65b424515391da8986f98d4e89cd88439d6f7c6c5c83639548e97",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 601,
+      "y": 531,
+      "w": 321,
+      "h": 458
+    },
+    "cell": 5,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 94,
+      "y": 16
+    },
+    "scaledHeight": 370
+  },
+  "hero_erjie_right_walk_5": {
+    "sourceHash": "a6208d47429f4511df4841ccad007612ca6c36be3e582d1109be69d697056059",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/stride2.png",
+    "masterHash": "7e31122646f9b69eef9c46648361d8e2af203bcbd047643ead13eb6858b84e6f",
+    "masterRect": {
+      "x": 1055,
+      "y": 531,
+      "w": 320,
+      "h": 458
+    },
+    "cell": 6,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 92,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_right_attack_0": {
+    "sourceHash": "47b738ba0cccf316c0940fa59965023e09d17158dbdaed24c0a49cb6c233e673",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guard.png",
+    "masterHash": "f7ff9014e68bb40e0d9479e8fe31e3feb5585bd7df9eeb1767bb0ec481837ccd",
+    "masterRect": {
+      "x": 406,
+      "y": 622,
+      "w": 235,
+      "h": 275
+    },
+    "cell": 8,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 84,
+      "y": 10
+    },
+    "scaledHeight": 376
+  },
+  "hero_erjie_right_attack_1": {
+    "sourceHash": "6b648aafeb7b2493c6a8947468e702628147f89d851f7a1280d1d38cfd93b594",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guard.png",
+    "masterHash": "f7ff9014e68bb40e0d9479e8fe31e3feb5585bd7df9eeb1767bb0ec481837ccd",
+    "masterRect": {
+      "x": 75,
+      "y": 918,
+      "w": 231,
+      "h": 273
+    },
+    "cell": 10,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 80,
+      "y": 12
+    },
+    "scaledHeight": 374
+  },
+  "hero_erjie_right_uppercut_0": {
+    "sourceHash": "423c222607d884f4c10434c8719257b4dadf02009132cf6511127894bb03221e",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guardB.png",
+    "masterHash": "c785989028392639bc276908db42293b17b78c65e5a41fe1b6321013f40301ff",
+    "masterRect": {
+      "x": 82,
+      "y": 739,
+      "w": 230,
+      "h": 301
+    },
+    "cell": 7,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 86,
+      "y": 26
+    },
+    "scaledHeight": 360
+  },
+  "hero_erjie_right_uppercut_1": {
+    "sourceHash": "6bcabac390b8252265432f93c0b7699d99be9fdc5908273fa466f8bdf124ce0e",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guardB.png",
+    "masterHash": "c785989028392639bc276908db42293b17b78c65e5a41fe1b6321013f40301ff",
+    "masterRect": {
+      "x": 82,
+      "y": 1084,
+      "w": 230,
+      "h": 294
+    },
+    "cell": 10,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 86,
+      "y": 34
+    },
+    "scaledHeight": 352
+  },
+  "hero_erjie_right_uppercut_2": {
+    "sourceHash": "6a3a40042fda8b85265c731479453da632f34e95c5e227072b4d92bbe0ed5385",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/guardB.png",
+    "masterHash": "c785989028392639bc276908db42293b17b78c65e5a41fe1b6321013f40301ff",
+    "masterRect": {
+      "x": 771,
+      "y": 1091,
+      "w": 229,
+      "h": 294
+    },
+    "cell": 12,
+    "tool": "OpenAI ImageGen",
+    "registration": {
+      "x": 88,
+      "y": 36
+    },
+    "scaledHeight": 350
+  },
+  "erjie_portrait": {
+    "sourceHash": "9f1b88b8b31f3c2c55f36997a4c328caabfcea00a4f59a51f7e928c46c11435c",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fa.png",
+    "masterHash": "b67cba028fb44a8e1cde1a10977500511ca16a34f5d020e4e0e1ff773715d5b2",
+    "masterRect": {
+      "x": 86,
+      "y": 4,
+      "w": 259,
+      "h": 362
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "crop": "upper64%"
+  },
+  "portrait_hero_erjie_full": {
+    "sourceHash": "315833ebc4286b6c1d8381fe017e3c01c984f23320388a3c0370a6ba99f3a68d",
+    "fullCanvas": true,
+    "master": "source/rendered2d/production/erjie/masters/fa.png",
+    "masterHash": "b67cba028fb44a8e1cde1a10977500511ca16a34f5d020e4e0e1ff773715d5b2",
+    "masterRect": {
+      "x": 86,
+      "y": 4,
+      "w": 259,
+      "h": 362
+    },
+    "cell": 1,
+    "tool": "OpenAI ImageGen",
+    "crop": "full"
+  }
+}

@@ -72,6 +72,9 @@ test('Cao enters the regular pool at 24 victories, costs four cards and freezes 
     assert.equal(state.night.caodazhuangCombat, hero.rule);
     assert.equal(state.night.heroAttack[hero.actorId], 120);
     assert.equal(new BattleSimulation(state).caodazhuang.damage, 120);
+    assert.deepEqual(new BattleSimulation(state).caodazhuang.fieldReach, { windup: 175, hit: 175 });
+    state.night.caodazhuangCombat = 'CAODAZHUANG_BURST_V1';
+    assert.deepEqual(new BattleSimulation(state).caodazhuang.fieldReach, { windup: 205, hit: 205 });
     // An existing wave keeps the damage recorded before the one-star increase.
     state.night.heroAttack[hero.actorId] = 90;
     validateState(state);
@@ -81,8 +84,35 @@ test('Cao enters the regular pool at 24 victories, costs four cards and freezes 
     assert.throws(() => new BattleSimulation(state));
 });
 
+test('planned reach, basic aim and burst aim share the night snapshot without cancelling tracked shots', () => {
+    for (const [rule, range] of [[hero.rule, 175], [hero.legacy.rule, 205]]) {
+        const a = new CaodazhuangSortie(hero.damage, roadFor(undefined), seedFor(11), day, 42, NIGHT_PACE.normal, 10, rule);
+        const p = read('game/HeroScheduler').fieldProfile(hero.actorId, a);
+        assert.deepEqual([p.windup, p.hit], [range, range]);
+        const t = { enemy: { seq: 1, kind: 'enemy_raider', hp: 10000, maxHp: 10000 },
+            at: { x: a.position.x, y: a.position.y - range - 1 } };
+        const order = { at: a.position, target: t };
+        a.advance(0, [t], order);
+        assert.equal(a.motion, 'idle');
+        t.at.y++;
+        a.advance(1, [t], order);
+        assert.equal(a.motion, 'attack');
+        t.at.y--;
+        const contact = 1 + ticks(hero.shot.windup) + ticks(hero.shot.flight);
+        for (let i = 2; i <= contact; i++) a.advance(i, [t], order);
+        assert.equal(t.enemy.hp, 10000 - hero.damage);
+        const first = a.burstStartedAt + ticks(hero.burst.firstRelease);
+        assert(Number.isFinite(first));
+        for (let i = contact + 1; i <= first; i++) a.advance(i, [t], order);
+        assert.equal(a.projectiles.length, 0);
+        t.at.y++;
+        for (let i = first + 1; i <= first + ticks(hero.burst.seconds / hero.burst.maximum); i++) a.advance(i, [t], order);
+        assert.equal(a.projectiles[0].kind, 'burst');
+    }
+});
+
 test('only real single-target contacts roll below 12, and an empty wallet never disables ordinary attacks', () => {
-    assert.equal(hero.shot.range, 205);
+    assert.equal(hero.shot.range, 175);
     for (const [coins, roll, triggers] of [[10, 11, true], [10, 12, false], [0, 11, false]]) {
         const c = encounter(coins, roll);
         while (!c.hits.length && c.tick < ticks(1)) c.advance();

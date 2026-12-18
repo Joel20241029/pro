@@ -87,8 +87,6 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         { title: "训练与升星", body: "用尔币训练可提高伤害、加快就绪。同名卡升星只提高伤害。间隔从砸地后开始计算。" }
     ]);
     if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true), "PatrolDetailBack");
-    ctx.ui.image(box, "resident_panel_grain", 178, 28, 82, 55, false);
-    ctx.ui.image(box, "resident_panel_grain", 490, 28, 82, 55, false).scaleX = -1;
     const scale = Math.min(1, (height - top - 26) / bodyHeight);
     const body = box.addChild(new Laya.Sprite()).size(UI.contentWidth, bodyHeight);
     body.pos((box.width - UI.contentWidth * scale) / 2, top).scale(scale, scale);

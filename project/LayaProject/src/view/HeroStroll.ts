@@ -85,7 +85,7 @@ export class HeroStroll {
     }
 
     advance(delta: number, layout: GameLayout, navigation: VillageNavigation, group?: HeroStroll[]) {
-        const at = this.at ??= this.position(layout);
+        let at = this.at ??= this.position(layout);
         if (this.pause > 0) {
             this.pause = Math.max(0, this.pause - delta);
             return;
@@ -110,20 +110,25 @@ export class HeroStroll {
                 }
             }
         }
-        const goal = this.path[0], dx = goal.x - at.x, dy = goal.y - at.y;
-        const distance = Math.hypot(dx, dy), step = MOTION.speed * delta;
-        this.walkDistance += Math.min(distance, step);
-        this.direction = walkDirection(dx, dy, this.direction);
-        if (distance <= step) {
-            this.at = this.path.shift()!;
+        // 当前帧的剩余行程要跨过寻路拐点，只有走到最终停靠点才停下。
+        let remaining = MOTION.speed * delta;
+        while (remaining > 0 && this.path.length) {
+            const goal = this.path[0], dx = goal.x - at.x, dy = goal.y - at.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance > 0) this.direction = walkDirection(dx, dy, this.direction);
+            this.walkDistance += Math.min(distance, remaining);
+            if (distance > remaining) {
+                at.x += dx * remaining / distance;
+                at.y += dy * remaining / distance;
+                return;
+            }
+            remaining -= distance;
+            at = this.at = { ...this.path.shift()! };
             if (!this.path.length) {
                 this.nextStop = (this.nextStop + 1) % this.points.length;
                 if (this.stop) this.faceGarden();
                 this.pause = MOTION.idleSeconds;
             }
-        } else {
-            at.x += dx * step / distance;
-            at.y += dy * step / distance;
         }
     }
 }

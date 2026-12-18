@@ -1,3 +1,4 @@
+import { ERJIE } from "../config/ErjieHeroConfig";
 import { tacticClock } from "../game/Tactics";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { SibeierVisuals } from "./SibeierVisuals";
@@ -5,8 +6,9 @@ import type { HeroStroll } from "./HeroStroll";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { CAODAZHUANG_TIP, CaodazhuangVisuals } from "./CaodazhuangVisuals";
 import { castSilhouette } from "./HeroGroundShadow";
-import { AirdropVisuals } from "./AirdropVisuals";
+import { AirdropVisuals, HeroChestVisuals } from "./AirdropVisuals";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
+import { ErjieVisuals } from "./ErjieVisuals";
 import { MAGUOCHENG_TIP, MaguochengVisuals, maguochengCarryPose } from "./MaguochengVisuals";
 import { HANDA } from "../config/HandaHeroConfig";
 import { HandaVisuals } from "./HandaVisuals";
@@ -54,7 +56,7 @@ import { gateCapacity } from "../game/Growth";
 import { SpriteFrames, drawTintedFrame } from "./SpriteFrames";
 import { compareDepth, layoutVillage, TOWER_VIEW, VillageNavigation } from "./VillageScene";
 import { GameLayout } from "./GameLayout";
-import { battleActorScale, battleScreenX, drawBattleGround, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleScreenX, battleScreenY, drawBattleGround, projectBattlePoint } from "./BattleProjection";
 import { ProjectileMotion } from "./ProjectileMotion";
 import { C } from "./UiTheme";
 import { AnchoredTip } from "./AnchoredTip";
@@ -110,6 +112,7 @@ export class VillageWorld {
     private nextHeroSpeech: number = HERO_SPEECH.first;
     private nextDeliverySpeech: number = DELIVERY_SPEECH.first;
     private heroSpeechPoint = new Laya.Point();
+    readonly heroChest = new HeroChestVisuals(this.game, this.art, this.ui);
     readonly airdrop = new AirdropVisuals(this.game, this.art, this.ui);
     readonly blast = new TimedBlastVisuals(this.game, this.art, this.ui, this.layout);
     private enemies: Laya.Sprite[] = [];
@@ -140,6 +143,7 @@ export class VillageWorld {
     private readonly sibeierVisuals = new SibeierVisuals(this.world, this.art, this.sibeierTip);
     private readonly heroBodies: Laya.Sprite[];
     private readonly caodazhuangVisuals = new CaodazhuangVisuals(this.world, this.art, this.caodazhuangTip);
+    private readonly erjieVisuals = new ErjieVisuals(this.world, this.art);
     private maguochengVisuals = new MaguochengVisuals(this.world, this.art, this.maguochengTip);
     private mingboVisuals = new MingboVisuals(this.world, this.art, this.ui);
     private handaVisuals = new HandaVisuals(this.world, this.art);
@@ -163,6 +167,7 @@ export class VillageWorld {
         { id: ZHAO.actorId, stroll: this.zhaoVisuals.stroll },
         { id: SIBEIER.actorId, stroll: this.sibeierVisuals.stroll },
         { id: CAODAZHUANG.actorId, stroll: this.caodazhuangVisuals.stroll },
+        { id: ERJIE.actorId, stroll: this.erjieVisuals.stroll },
     ];
     private dayWalkers: HeroStroll[] = [];
     private heroSkills = new HeroSkillEffects(this.world);
@@ -231,7 +236,7 @@ export class VillageWorld {
         this.villageBuildingAmbient.reset();
         const heroBodies = this.heroBodies = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body,
             this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body,
-            this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body,
+            this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body, this.erjieVisuals.body,
             this.caodazhuangVisuals.body, this.sibeierVisuals.body, this.mengzhaoyiVisuals.body, this.handaVisuals.body];
         const clickNodes = [...heroBodies, this.deliveryVisuals.scooter];
         for (const p of this.scene.props) {
@@ -302,13 +307,22 @@ export class VillageWorld {
         const at = this.scene.pads[index];
         return { x: at.x, y: at.y + HUD.tower.top };
     }
+    // 这三位按战场脚点出手。用稳定阵型的门下血条，旋转巡逻占用门下时改放门右侧，避免门楼和耐久读数遮挡近门交战。
+    private fightsAtGate(battle: BattleSimulation) {
+        return this.layout.battlePerspective && !!(battle.maguocheng || battle.caodazhuang || battle.meleeHero(SONGLEI.actorId));
+    }
     /** 返回血条下边沿，复用原2D城门上方布局，不依赖上一帧建筑是否已绘制。 */
     gateAnchor() {
         const battle = this.game.battle;
         const barTop = this.scene.straight ? HUD.gate.stoneArchBarTop : HUD.gate.barTop;
         let barBottom = battle?.patrol?.rapid ? HUD.gate.rapidBarBottom :
-            battle?.scheduler?.stable ? HUD.gate.fieldBarBottom : barTop + HUD.gate.barHeight;
+            battle && (battle.scheduler?.stable || this.fightsAtGate(battle)) ? HUD.gate.fieldBarBottom : barTop + HUD.gate.barHeight;
         const spin = battle?.patrol?.spin;
+        if (spin?.countdownEntry && this.fightsAtGate(battle)) {
+            // 门右侧牌匾下沿，给门前近身动作、门下巡逻和护盾标记各留独立空间。
+            return { x: LAYOUT.width / 2 + (HUD.gateAction.width + HUD.gate.width) / 2,
+                y: this.layout.gateY + HUD.gate.height };
+        }
         if (spin?.countdownEntry) {
             const actorTop = this.layout.worldY(spin.center.y) - PATROL_ACTOR_HEIGHT * battleActorScale(this.layout, spin.center.y);
             barBottom = Math.min(barBottom, actorTop - this.layout.gateY - HUD.gate.spinActorGap);
@@ -334,6 +348,7 @@ export class VillageWorld {
         for (const visual of this.enemyVisuals) visual.groupMark?.destroy(true);
         for (const node of this.enemies) node.destroy(true);
         this.enemies.length = this.enemyVisuals.length = 0;
+        this.heroChest.reset();
         this.airdrop.reset();
         this.projectileVisuals.releaseBattle();
     }
@@ -714,6 +729,7 @@ export class VillageWorld {
             this.longlongVisuals.update(null, this.layout, [], 0);
             this.zhouboVisuals.update(null, this.layout, []);
             this.mingboVisuals.update(null, this.layout, []);
+            this.erjieVisuals.update(null, this.layout);
             this.maguochengVisuals.update(null, this.layout, []);
             this.caodazhuangVisuals.update(null, this.layout, []);
             this.sibeierVisuals.update(null, this.layout, []);
@@ -766,7 +782,7 @@ export class VillageWorld {
         for (const p of this.props)
             if (p.id.startsWith("tower:") && this.scene.pads[Number(p.id.split(":")[1])]) {
                 p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step,
-                    y => this.layout.worldY(y), (x, y) => battleScreenX(this.layout, x, y));
+                    y => battleScreenY(this.layout, y), (x, y) => battleScreenX(this.layout, x, y));
                 const ground = this.towerGrounds.get(p.id);
                 if (ground?.stones.visible) p.visual!.syncTowerShadow(ground.cast, this.art.darkGround ? .13 : .29);
             }
@@ -809,7 +825,7 @@ export class VillageWorld {
                 const bounce = e.generation && presentation.tick-e.born < specialTicks(.32)
                     ? 32*Math.sin(Math.PI*(presentation.tick-e.born)/specialTicks(.32)) : 0;
                 const screen = projectBattlePoint(this.layout, at), y = screen.y;
-                const verticalScale = this.layout.worldY(at.y + 1) - y;
+                const verticalScale = y - battleScreenY(this.layout, at.y - 1);
                 const ahead = enemyPoint({ seq: e.seq, kind: e.kind, progress: e.progress + 1, roadLane: e.roadLane, roadVersion: e.roadVersion });
                 const mirror = !e.floatface && !e.tractor && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x);
                 const scatter = this.feedback.blastScatter(e.seq, this.layout);
@@ -925,6 +941,8 @@ export class VillageWorld {
             dayHero && heroAvailable(s, ZHOUBO.actorId), !this.heroCuesBlocked, !panelOpen);
         const caodazhuangDepth = this.caodazhuangVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, CAODAZHUANG.actorId), !this.heroCuesBlocked, impactLift);
+        const erjieDepth = this.erjieVisuals.update(presentation, this.layout, this.feedback.time,
+            dayHero && heroAvailable(s, ERJIE.actorId), !this.heroCuesBlocked);
         const maguochengDepth = this.maguochengVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, MAGUOCHENG.actorId), !this.heroCuesBlocked);
         const mingboDepth = this.mingboVisuals.update(presentation, this.layout, events, this.feedback.time,
@@ -940,17 +958,18 @@ export class VillageWorld {
             depth.push(...this.princessVisuals.update(presentation, charm, this.layout, [
                 this.heroVisuals.body, this.songLeiVisuals.body, this.deliveryVisuals.body, this.zhaoVisuals.body,
                 this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body,
-                this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body, this.caodazhuangVisuals.body, this.sibeierVisuals.body, this.mengzhaoyiVisuals.body, this.handaVisuals.body]));
+                this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body, this.erjieVisuals.body, this.caodazhuangVisuals.body, this.sibeierVisuals.body, this.mengzhaoyiVisuals.body, this.handaVisuals.body]));
         }
         if (face && presentation && !presentation.outcome && this.art.ready("night")) {
             depth.push(...this.floatfaceVisuals.update(presentation, face, this.layout, [
                 heroDepth, songLeiDepth, deliveryDepth, zhaoDepth, ernanDepth, zhaiyiDepth, erbaiDepth,
-                xuchaoDepth, longlongDepth, zhouboDepth, mingboDepth, caodazhuangDepth, sibeierDepth, maguochengDepth, mengzhaoyiDepth, handaDepth]));
+                xuchaoDepth, longlongDepth, zhouboDepth, mingboDepth, caodazhuangDepth, sibeierDepth, maguochengDepth, erjieDepth, mengzhaoyiDepth, handaDepth]));
         }
+        this.heroChest.update(this.layout, panelOpen);
         if (battle?.airdrop) {
             const allies = [this.heroVisuals.body, this.songLeiVisuals.body, this.deliveryVisuals.body, this.zhaoVisuals.body,
                 this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body,
-                this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body, this.caodazhuangVisuals.body, this.sibeierVisuals.body,
+                this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.maguochengVisuals.body, this.erjieVisuals.body, this.caodazhuangVisuals.body, this.sibeierVisuals.body,
                 this.mengzhaoyiVisuals.body, this.handaVisuals.body, this.xuchaoVisuals.companion];
             for (const item of handaDepth) if (item.node.name.startsWith("HandaCopy:")) allies.push(item.node);
             this.airdrop.update(this.layout, panelOpen, allies);
@@ -960,8 +979,8 @@ export class VillageWorld {
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...overtimeDepth, ...disruptDepth, ...tractorDepth, ...shieldDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...caodazhuangDepth, ...sibeierDepth, ...maguochengDepth, ...mengzhaoyiDepth, ...handaDepth, ...skillDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...overtimeDepth, ...disruptDepth, ...tractorDepth, ...shieldDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...caodazhuangDepth, ...sibeierDepth, ...maguochengDepth, ...erjieDepth, ...mengzhaoyiDepth, ...handaDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...caodazhuangDepth, ...sibeierDepth, ...maguochengDepth, ...mengzhaoyiDepth, ...handaDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...caodazhuangDepth, ...sibeierDepth, ...maguochengDepth, ...erjieDepth, ...mengzhaoyiDepth, ...handaDepth] : depth).sort(compareDepth));
     }
 }
